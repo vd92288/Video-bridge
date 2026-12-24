@@ -1,0 +1,469 @@
+import http from 'node:http';
+import https from 'node:https';
+import fs from 'node:fs';
+import path from 'node:path';
+import net from 'node:net';
+import { randomBytes } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { lookup } from 'node:dns/promises';
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const PORT = Number(process.env.PORT || 3000);
+const MAX_BYTES = 500 * 1024 * 1024;
+const MAX_REDIRECTS = 4;
+const REQUEST_TIMEOUT_MS = 30_000;
+const RATE_WINDOW_MS = 60_000;
+const RATE_LIMIT = 240;
+const X_API_RATE_LIMIT = 10;
+const GEMINI_RATE_LIMIT = 5;
+const rateBuckets = new Map();
+const reviews = new Map();
+const REVIEW_TTL_MS = 30 * 60 * 1000;
+const REVIEW_MAX_BYTES = 12 * 1024 * 1024;
+const REVIEW_STORE_MAX_BYTES = 80 * 1024 * 1024;
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>\"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '\"':'&quot;', "'":'&#39;' }[char]));
+}
+
+function cleanExpiredReviews() {
+  const now = Date.now();
+  for (const [id, review] of reviews) if (review.expiresAt <= now) reviews.delete(id);
+}
+
+function ipv4Public(ip) {
+  const p = ip.split('.').map(Number);
+  if (p.length !== 4 || p.some(n => !Number.isInteger(n) || n < 0 || n > 255)) return false;
+  const [a,b,c] = p;
+  if (a === 0 || a === 10 || a === 127 || a >= 224) return false;
+  if (a === 100 && b >= 64 && b <= 127) return false;
+  if (a === 169 && b === 254) return false;
+  if (a === 172 && b >= 16 && b <= 31) return false;
+  if (a === 192 && (b === 168 || (b === 0 && c === 0) || (b === 0 && c === 2) || (b === 88 && c === 99) || (b === 168))) return false;
+  if (a === 198 && ((b === 18 || b === 19) || (b === 51 && c === 100))) return false;
+  if (a === 203 && b === 0 && c === 113) return false;
+  return true;
+}
+
+function isPublicAddress(ip) {
+  const family = net.isIP(ip);
+  if (family === 4) return ipv4Public(ip);
+  if (family !== 6) return false;
+  const s = ip.toLowerCase().split('%')[0];
+  // IPv4-mapped IPv6 must be checked as IPv4, not treated as global IPv6.
+  const mapped = s.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+  if (mapped) return ipv4Public(mapped[1]);
+  // Only globally-routable unicast space (2000::/3) is accepted.
+  if (!s.startsWith('2') && !s.startsWith('3')) return false;
+  if (s.startsWith('2001:0:') || s.startsWith('2001:2:') || s.startsWith('2001:db8:') || s.startsWith('2001:10:') || s.startsWith('2001:20:') || s.startsWith('2002:') || s.startsWith('3fff:')) return false;
+  return true;
+}
+
+export async function resolvePublicHost(hostname) {
+  if (net.isIP(hostname)) {
+    if (!isPublicAddress(hostname)) throw new Error('Private network addresses are not accepted.');
+    return [{ address: hostname, family: net.isIP(hostname) }];
+  }
+  if (hostname === 'localhost' || hostname.endsWith('.localhost') || hostname.endsWith('.local')) {
+    throw new Error('Private network addresses are not accepted.');
+  }
+  const records = await lookup(hostname, { all: true, verbatim: true }).catch(() => []);
+  if (!records.length || records.some(record => !isPublicAddress(record.address))) {
+    throw new Error('This host is unavailable or resolves to a private or non-public network address.');
+  }
+  return records;
+}
+
+export function normalizeYouTubeUrl(raw) {
+  let url;
+  try { url = new URL(raw); } catch { throw new Error('Enter a valid YouTube video URL.'); }
+  if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Only public YouTube video URLs are supported.');
+  if (url.username || url.password) throw new Error('Links containing embedded credentials are not accepted.');
+  const host = url.hostname.toLowerCase().replace(/^www\./, '');
+  if (!['youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be'].includes(host)) throw new Error('This is not a supported YouTube URL.');
+  let id = '';
+  if (host === 'youtu.be') id = url.pathname.split('/').filter(Boolean)[0] || '';
+  else if (url.pathname === '/watch') id = url.searchParams.get('v') || '';
+  else {
+    const parts = url.pathname.split('/').filter(Boolean);
+    if (['shorts', 'live', 'embed', 'v'].includes(parts[0])) id = parts[1] || '';
+  }
+  if (!/^[A-Za-z0-9_-]{11}$/.test(id)) throw new Error('Could not identify a valid YouTube video ID in that link.');
+  return `https://www.youtube.com/watch?v=${id}`;
+}
+
+export function normalizeXPostUrl(raw) {
+  let url;
+  try { url = new URL(raw); } catch { throw new Error('Enter a valid X post URL.'); }
+  if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Only public X post URLs are supported.');
+  if (url.username || url.password) throw new Error('Links containing embedded credentials are not accepted.');
+  const host = url.hostname.toLowerCase().replace(/^www\./, '');
+  if (!['x.com','twitter.com','mobile.twitter.com','mobile.x.com'].includes(host)) throw new Error('This is not a supported X post URL.');
+  const parts = url.pathname.split('/').filter(Boolean);
+  const statusIndex = parts.findIndex(part => part.toLowerCase() === 'status' || part.toLowerCase() === 'statuses');
+  const postId = statusIndex >= 0 ? (parts[statusIndex + 1] || '') : '';
+  if (!/^\d{1,19}$/.test(postId)) throw new Error('Could not identify a valid X post ID in that link.');
+  return { postId, sourceUrl:`https://x.com/i/web/status/${postId}` };
+}
+
+export async function resolveXVideo(raw, bearerToken, fetchImpl = fetch) {
+  if (!bearerToken) throw new Error('X video access is not configured. Add X_BEARER_TOKEN in the hosting environment.');
+  const { postId, sourceUrl } = normalizeXPostUrl(raw);
+  const endpoint = new URL(`https://api.x.com/2/tweets/${postId}`);
+  endpoint.searchParams.set('expansions','attachments.media_keys');
+  endpoint.searchParams.set('media.fields','variants,type,duration_ms,alt_text');
+  endpoint.searchParams.set('post.fields','text,created_at');
+  const response = await fetchImpl(endpoint, { headers:{ authorization:`Bearer ${bearerToken}` }, signal:AbortSignal.timeout(30_000) });
+  let data;
+  try { data = await response.json(); } catch { throw new Error(`X API returned an unreadable response (HTTP ${response.status}).`); }
+  if (!response.ok) throw new Error(`X could not provide this post's media: ${data?.detail || data?.title || data?.errors?.[0]?.detail || `HTTP ${response.status}`}`);
+  const media = (data?.includes?.media || []).find(item => ['video','animated_gif'].includes(item.type) && Array.isArray(item.variants));
+  if (!media) throw new Error('The X post did not expose a supported video stream. It may contain no video, or the post may be inaccessible to the configured API app.');
+  const variants = media.variants.filter(item => item.content_type === 'video/mp4' && typeof item.url === 'string' && item.url.startsWith('https://'));
+  variants.sort((a,b) => Number(b.bit_rate || 0) - Number(a.bit_rate || 0));
+  if (!variants.length) throw new Error('X did not provide an MP4 video variant for this post.');
+  return { postId, sourceUrl, mediaUrl:variants[0].url, durationMs:Number(media.duration_ms) || null, postText:String(data?.data?.text || '').slice(0,2000) };
+}
+
+function extractInteractionText(data) {
+  if (typeof data?.output_text === 'string' && data.output_text.trim()) return data.output_text.trim();
+  if (typeof data?.interaction?.output_text === 'string' && data.interaction.output_text.trim()) return data.interaction.output_text.trim();
+  const chunks = [];
+  for (const step of data?.steps || data?.interaction?.steps || []) {
+    if (typeof step?.text === 'string') chunks.push(step.text);
+    const content = Array.isArray(step?.content) ? step.content : step?.content ? [step.content] : [];
+    for (const part of content) {
+      if (typeof part?.text === 'string') chunks.push(part.text);
+      for (const nested of part?.parts || []) if (typeof nested?.text === 'string') chunks.push(nested.text);
+    }
+  }
+  return chunks.join('\n').trim();
+}
+
+export async function analyzeFramesWithGemini(frames, prompt, sourceContext, apiKey, fetchImpl = fetch) {
+  if (!apiKey) throw new Error('Gemini is not configured on this server. Add GEMINI_API_KEY in the hosting environment.');
+  if (!Array.isArray(frames) || frames.length < 1 || frames.length > 40) throw new Error('Send between 1 and 40 selected frames.');
+  const input = [{ type:'text', text:[
+    'You are interpreting selected still frames sampled from a video, not the continuous original video. Do not claim these samples represent every event in the source.',
+    'The frames follow in chronological order. Each is preceded by its source-media timestamp.',
+    'Describe only what the supplied frames support. Do not invent motion, dialogue, audio, or events between frames.',
+    'Identify visible actions, objects, text, scene changes, background details, patterns, and plausible interpretations.',
+    'Separate observations from inferences, mark uncertainty, and explain what cannot be determined from still images.',
+    `Original post context (if any): ${String(sourceContext || '').slice(0,2000)}`,
+    `User focus: ${String(prompt || '').trim() || 'What stands out, what may have been overlooked, and what is the strongest evidence-based interpretation?'}`
+  ].join('\n\n') }];
+  for (const frame of frames) {
+    if (typeof frame.data !== 'string' || frame.data.length > 500_000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(frame.data)) throw new Error('A sampled frame was invalid or too large.');
+    const time = Number(frame.timeSeconds);
+    if (!Number.isFinite(time) || time < 0) throw new Error('A frame timestamp was invalid.');
+    input.push({ type:'text', text:`Source-media timestamp: ${String(frame.displayTime || `${Math.floor(time/60)}:${String(Math.floor(time%60)).padStart(2,'0')}`)}` });
+    input.push({ type:'image', data:frame.data, mime_type:'image/jpeg' });
+  }
+  const response = await fetchImpl('https://generativelanguage.googleapis.com/v1beta/interactions', {
+    method:'POST', headers:{ 'content-type':'application/json', 'x-goog-api-key':apiKey },
+    body:JSON.stringify({ model:'gemini-3.1-flash', store:false, input }), signal:AbortSignal.timeout(180_000)
+  });
+  let data;
+  try { data = await response.json(); } catch { throw new Error(`Gemini returned an unreadable response (HTTP ${response.status}).`); }
+  if (!response.ok) throw new Error(`Gemini could not interpret the selected frames: ${data?.error?.message || `HTTP ${response.status}`}`);
+  const outputText = extractInteractionText(data);
+  if (!outputText) throw new Error('Gemini returned no frame interpretation.');
+  return { model:'gemini-3.1-flash', outputText, frameCount:frames.length, createdAt:new Date().toISOString() };
+}
+
+export async function analyzeYouTubeWithGemini(sourceUrl, prompt, apiKey, fetchImpl = fetch) {
+  if (!apiKey) throw new Error('Gemini is not configured on this server. Add GEMINI_API_KEY in the hosting environment.');
+  const videoUrl = normalizeYouTubeUrl(sourceUrl);
+  const instruction = [
+    'You are analyzing the actual public YouTube video supplied as video input. Do not infer content from the title or URL.',
+    'Provide a careful, evidence-led analysis of the full video, including both visual and audible information when available.',
+    'Start with a concise overall summary. Then give a timestamped timeline of significant moments.',
+    'Identify visible actions, objects, people only as visually describable (do not guess identities), on-screen text, scene changes, important background details, spoken words or sounds, and details that may be easy to overlook.',
+    'Separate direct observations from interpretations. Mark uncertainty clearly and never invent missing dialogue, events, or motives.',
+    'When a detail matters, give the closest available timestamp. Finish with unresolved questions and notable limitations.',
+    `User's focus: ${String(prompt || '').trim() || 'What happens in this video, what details may have been overlooked, and what is the most defensible interpretation?'}`
+  ].join('\n\n');
+  const response = await fetchImpl('https://generativelanguage.googleapis.com/v1beta/interactions', {
+    method:'POST',
+    headers:{ 'content-type':'application/json', 'x-goog-api-key':apiKey },
+    body:JSON.stringify({ model:'gemini-helium', store:false, input:[ { type:'video', uri:videoUrl }, { type:'text', text:instruction } ] }),
+    signal:AbortSignal.timeout(180_000)
+  });
+  let data;
+  try { data = await response.json(); } catch { throw new Error(`Gemini returned an unreadable response (HTTP ${response.status}).`); }
+  if (!response.ok) {
+    const detail = data?.error?.message || `HTTP ${response.status}`;
+    throw new Error(`Gemini could not analyze this YouTube video: ${detail}`);
+  }
+  const outputText = extractInteractionText(data);
+  if (!outputText) throw new Error('Gemini returned no video analysis. The video may be unavailable, restricted, or unsupported.');
+  return { sourceUrl:videoUrl, model:'gemini-helium', outputText, createdAt:new Date().toISOString() };
+}
+
+
+export function detectVideoPlatform(raw) {
+  let u;
+  try { u = new URL(raw); } catch { throw new Error('Enter a valid video URL.'); }
+  if (!['http:', 'https:'].includes(u.protocol)) throw new Error('Only http and https URLs are supported.');
+  const host = u.hostname.toLowerCase().replace(/^www\./, '');
+  if (['youtube.com','m.youtube.com','music.youtube.com','youtu.be'].includes(host)) return { platform:'youtube', mode:'gemini_url', supported:true, note:'Public YouTube URLs can be submitted directly to Gemini.' };
+  if (['x.com','mobile.x.com','twitter.com','mobile.twitter.com'].includes(host)) return { platform:'x', mode:'official_api', supported:true, note:'Requires an X developer bearer token with access to the post.' };
+  if (host === 'tiktok.com' || host.endsWith('.tiktok.com')) return { platform:'tiktok', mode:'authorized_or_direct_media', supported:false, note:'TikTok Display API provides authorized creator video metadata and embeds, not a general downloadable stream for arbitrary posts. Supply an authorized media file URL or use an approved creator workflow.' };
+  if (host === 'facebook.com' || host.endsWith('.facebook.com') || host === 'fb.watch') return { platform:'facebook', mode:'authorized_or_direct_media', supported:false, note:'Facebook page links require an authorized Meta video source permission or a direct publicly downloadable video-file URL. Arbitrary public page links are not guaranteed to expose media.' };
+  return { platform:'direct', mode:'direct_media', supported:true, note:'A direct, publicly downloadable video-file URL is required.' };
+}
+export async function validatePublicUrl(raw) {
+  let u;
+  try { u = new URL(raw); } catch { throw new Error('That does not look like a valid video URL.'); }
+  if (!['http:', 'https:'].includes(u.protocol)) throw new Error('Only http and https video links are supported.');
+  if (u.username || u.password) throw new Error('Links containing embedded credentials are not accepted.');
+  if (u.port && (!/^\d+$/.test(u.port) || Number(u.port) < 1 || Number(u.port) > 65535)) throw new Error('Invalid port.');
+  const records = await resolvePublicHost(u.hostname);
+  return { url: u, records };
+}
+
+function pinnedRequest(url, records, range, signal) {
+  return new Promise((resolve, reject) => {
+    const transport = url.protocol === 'https:' ? https : http;
+    const chosen = records[0];
+    const pinnedLookup = (_hostname, options, callback) => {
+      if (options?.all) callback(null, records);
+      else callback(null, chosen.address, chosen.family);
+    };
+    if (signal?.aborted) return reject(new Error('Client disconnected.'));
+    const req = transport.request(url, {
+      method: 'GET',
+      headers: { 'user-agent': 'VideoBridge/1.1 (+link-based video review)', ...(range ? { range } : {}) },
+      lookup: pinnedLookup,
+      servername: net.isIP(url.hostname) ? undefined : url.hostname,
+      timeout: REQUEST_TIMEOUT_MS,
+    }, resolve);
+    req.on('timeout', () => req.destroy(new Error('The source server timed out.')));
+    const abort = () => req.destroy(new Error('Client disconnected.'));
+    signal?.addEventListener('abort', abort, { once:true });
+    req.on('error', reject);
+    req.end();
+  });
+}
+
+async function fetchVideo(raw, range, redirects = 0, signal) {
+  if (redirects > MAX_REDIRECTS) throw new Error('Too many redirects.');
+  const { url, records } = await validatePublicUrl(raw);
+  const upstream = await pinnedRequest(url, records, range, signal);
+  if ([301, 302, 303, 307, 308].includes(upstream.statusCode)) {
+    const location = upstream.headers.location;
+    upstream.resume();
+    if (!location) throw new Error('The source returned an invalid redirect.');
+    return fetchVideo(new URL(location, url).href, range, redirects + 1, signal);
+  }
+  if (![200, 206].includes(upstream.statusCode)) {
+    upstream.resume();
+    throw new Error(`The source refused the request (HTTP ${upstream.statusCode}).`);
+  }
+  let type = (upstream.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+  const ext = path.extname(url.pathname).toLowerCase();
+  const inferred = ({ '.mp4':'video/mp4', '.m4v':'video/mp4', '.webm':'video/webm', '.mov':'video/quicktime', '.ogv':'video/ogg', '.ogg':'video/ogg' })[ext];
+  if (type === 'application/octet-stream' && inferred) type = inferred;
+  if (!type.startsWith('video/')) { upstream.resume(); throw new Error('This link did not return a recognizable video file. Use a direct MP4, WebM, MOV, or Ogg video URL.'); }
+  const len = Number(upstream.headers['content-length'] || 0);
+  const total = Number((upstream.headers['content-range'] || '').match(/\/(\d+)$/)?.[1] || 0);
+  if ((len && len > MAX_BYTES) || (total && total > MAX_BYTES)) { upstream.resume(); throw new Error('Video is larger than the 500 MB limit for this starter build.'); }
+  return { response: upstream, contentType: type };
+}
+
+function setSecurityHeaders(res) {
+  res.setHeader('x-content-type-options', 'nosniff');
+  res.setHeader('referrer-policy', 'no-referrer');
+  res.setHeader('x-frame-options', 'DENY');
+  res.setHeader('permissions-policy', 'camera=(), microphone=(), display-capture=()');
+  res.setHeader('content-security-policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
+}
+
+function rateLimited(ip, limit = RATE_LIMIT) {
+  const now = Date.now();
+  const bucket = rateBuckets.get(ip);
+  if (!bucket || now - bucket.start >= RATE_WINDOW_MS) {
+    rateBuckets.set(ip, { start: now, count: 1 });
+    if (rateBuckets.size > 5000) for (const [key, value] of rateBuckets) if (now - value.start >= RATE_WINDOW_MS) rateBuckets.delete(key);
+    return false;
+  }
+  bucket.count++;
+  return bucket.count > limit;
+}
+
+
+async function readJsonBody(req, limit = REVIEW_MAX_BYTES) {
+  const chunks = []; let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > limit) throw new Error('Review package is too large. Keep the selected frames under 12 MB.');
+    chunks.push(chunk);
+  }
+  try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); }
+  catch { throw new Error('Invalid review package.'); }
+}
+
+function renderReviewPage(review) {
+  const frameCards = review.frames.map(frame => `<figure><img src="${frame.imageData}" alt="Frame at ${escapeHtml(frame.displayTime)}"><figcaption><strong>${escapeHtml(frame.displayTime)}</strong> · visual-change score ${(frame.score * 100).toFixed(1)}%</figcaption></figure>`).join('');
+  const sourceLink = review.sourceUrl ? `<p><strong>Original video:</strong> <a href="${escapeHtml(review.sourceUrl)}" target="_blank" rel="noopener noreferrer">Open source video</a></p>` : '';
+  const stats = review.duration || review.sampledFrames ? `<p><strong>Duration:</strong> ${escapeHtml(review.duration)} seconds · <strong>Frames sampled:</strong> ${review.sampledFrames}</p>` : '';
+  const sourceContext = review.sourceContext ? `<section class="panel"><p class="eyebrow">POST CONTEXT</p><h2>Original post text</h2><pre class="analysis-copy">${escapeHtml(review.sourceContext)}</pre></section>` : '';
+  const analysis = review.analysisText ? `<section class="panel ai-report"><p class="eyebrow">AI VIDEO ANALYSIS · ${escapeHtml(review.analysisModel || 'Gemini')}</p><h2>What the video contains</h2><pre class="analysis-copy">${escapeHtml(review.analysisText)}</pre></section>` : '';
+  const frames = frameCards ? `<section class="results"><div class="section-head"><div><p class="eyebrow">SELECTED FRAMES</p><h2>Candidate moments</h2></div><span class="count">${review.frames.length} frames</span></div><div class="frames">${frameCards}</div></section>` : '';
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Video Bridge review</title><link rel="stylesheet" href="/style.css"></head><body><header class="top"><span class="brand"><span class="mark">VB</span><span>VIDEO BRIDGE REVIEW</span></span><span class="privacy">TEMPORARY · EXPIRES IN 30 MINUTES</span></header><main><section class="hero"><p class="eyebrow">REVIEW EVIDENCE</p><h1>Video moments<br><span>for closer inspection.</span></h1><p class="sub">This temporary page contains AI analysis and/or selected still frames. It does not contain the original video file.</p></section><section class="panel"><p><strong>Source:</strong> ${escapeHtml(review.source)}</p>${sourceLink}${stats}<p><strong>Created:</strong> ${escapeHtml(review.createdAt)}</p><p class="hint">AI analysis is model-generated and should be checked against the original video. Visual-change scores are triage signals, not proof.</p></section>${sourceContext}${analysis}${frames}</main><footer>VIDEO BRIDGE · TEMPORARY REVIEW LINK · EXPIRES AUTOMATICALLY</footer></body></html>`;
+}
+
+const server = http.createServer(async (req, res) => {
+  setSecurityHeaders(res);
+  let url;
+  try { url = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400); return res.end('Bad request.'); }
+  if (req.method === 'GET' && url.pathname === '/api/health') {
+    res.writeHead(200, { 'content-type':'application/json', 'cache-control':'no-store' });
+    return res.end(JSON.stringify({ ok:true, version:'1.5.0', features:['direct-video-url','local-frame-analysis','youtube-gemini-analysis','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
+  }
+  if (req.method === 'POST' && url.pathname === '/api/platform') {
+    try {
+      const body = await readJsonBody(req, 8 * 1024);
+      const result = detectVideoPlatform(String(body.url || ''));
+      res.writeHead(200, { 'content-type':'application/json', 'cache-control':'no-store' });
+      return res.end(JSON.stringify(result));
+    } catch (error) {
+      res.writeHead(400, { 'content-type':'application/json', 'cache-control':'no-store' });
+      return res.end(JSON.stringify({ error:error.message || 'Could not identify this video platform.' }));
+    }
+  }
+  if (req.method === 'POST' && url.pathname === '/api/analyze-frames') {
+    if (rateLimited(`frames:${req.socket.remoteAddress || 'unknown'}`, GEMINI_RATE_LIMIT)) { res.writeHead(429, { 'retry-after':'60', 'content-type':'application/json' }); return res.end(JSON.stringify({ error:'Too many Gemini analysis requests. Please wait one minute.' })); }
+    try {
+      const body = await readJsonBody(req, 12 * 1024 * 1024);
+      const result = await analyzeFramesWithGemini(body.frames, String(body.prompt || '').slice(0,6000), String(body.sourceContext || '').slice(0,2000), process.env.GEMINI_API_KEY);
+      res.writeHead(200, { 'content-type':'application/json', 'cache-control':'no-store' });
+      return res.end(JSON.stringify(result));
+    } catch (error) {
+      const status = /not configured/i.test(error.message) ? 503 : /timed out|TimeoutError/i.test(error.message) ? 504 : 400;
+      res.writeHead(status, { 'content-type':'application/json', 'cache-control':'no-store' });
+      return res.end(JSON.stringify({ error:error.message || 'Unable to interpret these frames.' }));
+    }
+  }
+  if (req.method === 'POST' && url.pathname === '/api/resolve-x') {
+    if (rateLimited(`xapi:${req.socket.remoteAddress || 'unknown'}`, X_API_RATE_LIMIT)) { res.writeHead(429, { 'retry-after':'60', 'content-type':'application/json' }); return res.end(JSON.stringify({ error:'Too many X API requests. Please wait one minute.' })); }
+    try {
+      const body = await readJsonBody(req, 8 * 1024);
+      const result = await resolveXVideo(String(body.url || ''), process.env.X_BEARER_TOKEN);
+      res.writeHead(200, { 'content-type':'application/json', 'cache-control':'no-store' });
+      return res.end(JSON.stringify(result));
+    } catch (error) {
+      const status = /not configured/i.test(error.message) ? 503 : /timed out|TimeoutError/i.test(error.message) ? 504 : 400;
+      res.writeHead(status, { 'content-type':'application/json', 'cache-control':'no-store' });
+      return res.end(JSON.stringify({ error:error.message || 'Unable to resolve this X video.' }));
+    }
+  }
+  if (req.method === 'POST' && url.pathname === '/api/analyze-youtube') {
+    if (rateLimited(`gemini:${req.socket.remoteAddress || 'unknown'}`, GEMINI_RATE_LIMIT)) { res.writeHead(429, { 'retry-after':'60', 'content-type':'application/json' }); return res.end(JSON.stringify({ error:'Too many analysis requests. Please wait one minute.' })); }
+    try {
+      const body = await readJsonBody(req, 24 * 1024);
+      const prompt = String(body.prompt || '').slice(0, 6000);
+      const result = await analyzeYouTubeWithGemini(String(body.url || ''), prompt, process.env.GEMINI_API_KEY);
+      res.writeHead(200, { 'content-type':'application/json', 'cache-control':'no-store' });
+      return res.end(JSON.stringify(result));
+    } catch (error) {
+      const status = /not configured/i.test(error.message) ? 503 : /timed out|TimeoutError/i.test(error.message) ? 504 : 400;
+      res.writeHead(status, { 'content-type':'application/json', 'cache-control':'no-store' });
+      return res.end(JSON.stringify({ error:error.message || 'Unable to analyze this YouTube video.' }));
+    }
+  }
+  if (req.method === 'POST' && url.pathname === '/api/reviews') {
+    if (rateLimited(req.socket.remoteAddress || 'unknown')) { res.writeHead(429, { 'retry-after':'60' }); return res.end(JSON.stringify({ error:'Too many requests. Please wait one minute.' })); }
+    try {
+      cleanExpiredReviews();
+      const body = await readJsonBody(req);
+      if (!Array.isArray(body.frames) || body.frames.length > 40) throw new Error('A review can contain up to 40 selected frames.');
+      const analysisText = String(body.analysisText || '').slice(0, 60000);
+      if (!body.frames.length && !analysisText) throw new Error('A review needs analysis text or at least one selected frame.');
+      let sourceUrl = '';
+      if (body.sourceUrl) { try { const parsed = new URL(body.sourceUrl); if (['youtube.com','www.youtube.com','m.youtube.com','youtu.be'].includes(parsed.hostname.toLowerCase())) sourceUrl = normalizeYouTubeUrl(parsed.href); else if (['x.com','www.x.com','twitter.com','www.twitter.com'].includes(parsed.hostname.toLowerCase())) sourceUrl = normalizeXPostUrl(parsed.href).sourceUrl; } catch {} }
+      const frames = body.frames.map(frame => {
+        if (typeof frame.imageData !== 'string' || !/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(frame.imageData)) throw new Error('A frame image was invalid.');
+        if (frame.imageData.length > 500_000) throw new Error('An individual frame is too large.');
+        const score = Number(frame.score); const timeSeconds = Number(frame.timeSeconds);
+        if (!Number.isFinite(score) || score < 0 || score > 1 || !Number.isFinite(timeSeconds) || timeSeconds < 0) throw new Error('Frame metadata was invalid.');
+        return { imageData:frame.imageData, score, timeSeconds, displayTime:String(frame.displayTime || `${Math.floor(timeSeconds / 60)}:${String(Math.floor(timeSeconds % 60)).padStart(2,'0')}`) };
+      });
+      const reviewBytes = frames.reduce((sum, frame) => sum + frame.imageData.length, 0) + analysisText.length;
+      if (reviewBytes > REVIEW_MAX_BYTES) throw new Error('Review package is too large.');
+      let storedBytes = [...reviews.values()].reduce((sum, review) => sum + review.bytes, 0);
+      while (storedBytes + reviewBytes > REVIEW_STORE_MAX_BYTES && reviews.size) {
+        const oldestId = reviews.keys().next().value; const oldest = reviews.get(oldestId);
+        storedBytes -= oldest.bytes; reviews.delete(oldestId);
+      }
+      const id = randomBytes(24).toString('base64url');
+      const review = { source:String(body.source || (sourceUrl ? 'YouTube' : 'Direct video URL')).slice(0,200), sourceUrl, duration:Number(body.duration) || 0, sampledFrames:Number(body.sampledFrames) || frames.length, frames, analysisText, analysisModel:String(body.analysisModel || '').slice(0,80), sourceContext:String(body.sourceContext || '').slice(0,2000), bytes:reviewBytes, createdAt:new Date().toISOString(), expiresAt:Date.now() + REVIEW_TTL_MS };
+      reviews.set(id, review);
+      res.writeHead(201, { 'content-type':'application/json', 'cache-control':'no-store' });
+      return res.end(JSON.stringify({ url:`/review/${id}`, expiresInSeconds:1800 }));
+    } catch (error) {
+      res.writeHead(400, { 'content-type':'application/json', 'cache-control':'no-store' });
+      return res.end(JSON.stringify({ error:error.message || 'Could not create review link.' }));
+    }
+  }
+  if (req.method === 'GET' && url.pathname.startsWith('/review/')) {
+    cleanExpiredReviews();
+    const id = url.pathname.slice('/review/'.length);
+    const review = reviews.get(id);
+    if (!review || !/^[A-Za-z0-9_-]{32}$/.test(id)) { res.writeHead(404, { 'content-type':'text/plain; charset=utf-8', 'cache-control':'no-store' }); return res.end('This temporary review link has expired or does not exist.'); }
+    res.writeHead(200, { 'content-type':'text/html; charset=utf-8', 'cache-control':'no-store', 'x-robots-tag':'noindex, nofollow, noarchive' });
+    return res.end(renderReviewPage(review));
+  }
+  if (req.method === 'GET' && url.pathname === '/api/video') {
+    const source = url.searchParams.get('url');
+    if (!source) { res.writeHead(400); return res.end('Missing url parameter.'); }
+    if (rateLimited(req.socket.remoteAddress || 'unknown')) { res.writeHead(429, { 'retry-after':'60' }); return res.end('Too many requests. Please wait one minute.'); }
+    let upstream;
+    const controller = new AbortController();
+    res.on('close', () => controller.abort());
+    try {
+      const range = req.headers.range;
+      const rangeParts = range ? /^bytes=(\d*)-(\d*)$/.exec(range) : null;
+      if (range && (!rangeParts || (!rangeParts[1] && !rangeParts[2]) || (rangeParts[1] && rangeParts[2] && BigInt(rangeParts[2]) < BigInt(rangeParts[1])))) { res.writeHead(416, { 'content-range':'bytes */*' }); return res.end('Only a valid single byte range is supported.'); }
+      const result = await fetchVideo(source, range, 0, controller.signal);
+      upstream = result.response;
+      const out = { 'content-type':result.contentType, 'cache-control':'no-store', 'accept-ranges':upstream.headers['accept-ranges'] || 'bytes' };
+      for (const h of ['content-length','content-range']) if (upstream.headers[h]) out[h] = upstream.headers[h];
+      res.writeHead(upstream.statusCode, out);
+      let sent = 0;
+      upstream.on('data', chunk => {
+        sent += chunk.length;
+        if (sent > MAX_BYTES) { upstream.destroy(); if (!res.destroyed) res.destroy(new Error('Video exceeds the 500 MB streaming limit.')); }
+      });
+      upstream.on('error', () => { if (!res.destroyed) res.destroy(); });
+      res.on('close', () => { if (!res.writableEnded) upstream.destroy(); });
+      upstream.pipe(res);
+    } catch (error) {
+      if (upstream && !upstream.destroyed) upstream.destroy();
+      if (!res.destroyed && !res.headersSent) { res.writeHead(400, { 'content-type':'application/json', 'cache-control':'no-store' }); res.end(JSON.stringify({ error:error.message || 'Unable to retrieve this video.' })); }
+    }
+    return;
+  }
+  if (req.method === 'GET' || req.method === 'HEAD') {
+    let requested;
+    try { requested = url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname); }
+    catch { res.writeHead(400); return res.end('Bad path.'); }
+    const publicRoot = path.resolve(ROOT, 'public');
+    const target = path.resolve(publicRoot, `.${requested}`);
+    if (target !== publicRoot && !target.startsWith(publicRoot + path.sep)) { res.writeHead(403); return res.end(); }
+    fs.stat(target, (err, stat) => {
+      if (err || !stat.isFile()) { res.writeHead(404); return res.end('Not found'); }
+      const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.webmanifest':'application/manifest+json' };
+      res.writeHead(200, { 'content-type':types[path.extname(target)] || 'application/octet-stream', 'cache-control':target.endsWith('.html') ? 'no-cache' : 'public, max-age=3600' });
+      if (req.method === 'HEAD') return res.end();
+      fs.createReadStream(target).pipe(res);
+    });
+    return;
+  }
+  res.writeHead(405, { allow:'GET, HEAD' }); res.end('Method not allowed');
+});
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  server.listen(PORT, '0.0.0.0', () => console.log(`Video Bridge listening on http://localhost:${PORT}`));
+}
+export { server, isPublicAddress, pinnedRequest };

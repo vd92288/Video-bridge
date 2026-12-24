@@ -1,0 +1,35 @@
+VIDEO BRIDGE 1.4.1 — START HERE
+
+WHAT THIS DOES
+Paste a public YouTube URL into Video Bridge. The server sends that URL to Google's Gemini video-understanding API and returns a timestamped analysis. The original video is not downloaded or uploaded to this app. The app also includes direct-video URL sampling and optional X support, but YouTube is the simplest first test.
+
+ONE-TIME REQUIREMENT
+You need Node.js 20 or newer and a Gemini API key. The key is stored only as a server environment variable; it is never sent to the browser. For your Fold 4-only workflow, use a hosted Node service (see the Deploy section in README.md) rather than trying to run Node locally on Android.
+Get Node.js: https://nodejs.org/
+Get a Gemini API key: https://aistudio.google.com/apikey
+
+WINDOWS
+1. Extract this ZIP.
+2. Open the extracted video-bridge-v1 folder.
+3. Double-click START-WINDOWS.bat.
+4. Paste your Gemini API key when prompted.
+5. Leave the black terminal window open.
+6. Open http://localhost:3000 in your browser.
+7. Paste a public YouTube URL and run the analysis.
+
+MAC / LINUX
+1. Extract this ZIP and open a terminal in the video-bridge-v1 folder.
+2. Run: chmod +x start-mac-linux.sh
+3. Run: ./start-mac-linux.sh
+4. Paste your Gemini API key when prompted.
+5. Open http://localhost:3000 in your browser.
+
+STOPPING
+Close the terminal window or press Ctrl+C.
+
+IMPORTANT
+- No Video Bridge account, YouTube sign-in, X sign-in, database, or npm install is needed for the YouTube-first local test.
+- The Gemini API key is required for actual video understanding. Google controls API availability, quotas, and any applicable billing.
+- This local address works on the same computer running the server. To access it from another device or share it publicly, hosting is a separate later step. We are not doing that until the local test passes.
+- X support is optional and requires a separate X API bearer token. Ignore it for the first test.
+- Do not share your API key with anyone or paste it into the website page.
