@@ -62,3 +62,45 @@ click-to-verify original YouTube links for timeline observations on both the
 main page and the temporary review. Link generation is not evidence that the
 model's descriptions are correct. No player, downloads or additional model
 requests are needed. Live validation of the new revision is pending.
+
+## v1.5.4 browser and longer-video validation
+
+- USGS Caldera Demonstration Model, https://www.youtube.com/watch?v=BBGmXsZHInw,
+  completed via the live browser interface in about 17 seconds. Ten safe
+  source timestamp links rendered. Official public-domain reference:
+  https://www.usgs.gov/media/videos/caldera-demonstration-model
+  (132.47 s, 316×226). Fourteen independently sampled frames confirmed title,
+  presenter, table and flour container, Crater Lake label, bulging flour and
+  cracks, collapse and closing credits. Minor title transition ambiguity;
+  meaningful content pass.
+- USGS Mammoth Hot Springs monthly update, https://www.youtube.com/watch?v=xyI59gYMNjs,
+  completed using the primary model on the verified v1.5.4 revision.
+  Exact elapsed time was not recorded; the job completed during the initial
+  polling sequence. Official public-domain reference:
+  https://www.usgs.gov/media/videos/monthly-update-activity-yellowstone-volcano-august-1-2022-mammoth-hot-springs
+  (434.63 s, 1280×720). Twenty-two independently sampled frames confirmed
+  opening logo and speaker title; speaker beside Cupid Spring, terraces,
+  geological graphics, July earthquake map at 2:23, deformation graphs at
+  3:40–5:37, Steamboat Geyser at 5:38, temperature chart at 5:43 and final
+  alert-level card at 7:07. Model incorrectly described a baseball cap on
+  the bareheaded presenter; at 0:45 a hot spring is visible instead of
+  diagrams, and at 3:10 the earthquake map remains visible instead of GPS
+  graphs. At 6:42 the temperature chart is still transitioning. These
+  precision errors mean content is partial, not a clean pass. Transport
+  remains successful for this first seven-minute video.
+
+## Repeatable staging probe
+
+Run one explicitly authorized, independently verifiable public-domain or
+silent ordinary video at a time. The probe checks the exact staging commit
+and configuration before sending any inference request and never resubmits
+a job automatically. It records elapsed seconds, model, result, and
+candidate anchors (including out-of-duration anchors when a reference
+duration is specified). Content always starts ungraded; compare against
+independent ground truth before adding a pass. No original media is
+downloaded by the probe. Example usage (replace SHA and URL):
+```sh
+node scripts/validate-youtube.mjs --live '<ordinary-watch-url>' '<staging-commit-sha>' 434.63
+```
+The `--live` flag is required to avoid accidental inference calls.
+`npm test` exercises the probe with mocked requests; no external API calls.

@@ -1,0 +1,89 @@
+import { pathToFileURL } from 'node:url';
+import { performance } from 'node:perf_hooks';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { youtubeEvidenceLinks } from '../public/youtube-evidence.js';
+
+export const STAGING = 'https://video-bridge-test.onrender.com';
+export const PROMPT = 'Describe the visual sequence from beginning to end, with at least three distinct timestamps and specific visible details at each. Distinguish observed features from interpretation. Do not quote speech or music.';
+
+// Explicit one-video staging probe. Never resubmit on errors; content grading
+// requires independent human evidence. No credentials or original media needed.
+export async function validateYouTube({ url, revision, durationSeconds = null }, {
+  fetchImpl = fetch, now = () => performance.now(), wait = sleep,
+  maxWaitMs = 200_000, pollMs = 4_000
+} = {}) {
+  const source = new URL(url);
+  if (!((source.origin === 'https://www.youtube.com' && source.pathname === '/watch' &&
+      /^[A-Za-z0-9_-]{11}$/.test(source.searchParams.get('v') || '')) ||
+      (source.origin === 'https://youtu.be' && /^\/[A-Za-z0-9_-]{11}$/.test(source.pathname))) ||
+      source.username || source.password) throw new Error('Use an ordinary public YouTube link.');
+  if (!/^[a-f0-9]{40}$/i.test(revision || '')) throw new Error('Expected staging commit SHA is required.');
+  if (durationSeconds !== null && (!Number.isFinite(durationSeconds) || durationSeconds <= 0))
+    throw new Error('Reference duration must be positive.');
+  const report = { sourceUrl: source.href, expectedRevision: revision,
+    checkedAt: new Date().toISOString(), referenceDurationSeconds: durationSeconds,
+    transport: 'not_started', content: 'ungraded' };
+  const call = async (path, init = {}, timeout = 25_000) => {
+    const response = await fetchImpl(STAGING + path, { ...init, signal: AbortSignal.timeout(timeout), redirect: 'error' });
+    let body;
+    try { body = await response.json(); } catch { throw new Error('Unreadable HTTP ' + response.status + ' response'); }
+    if (!response.ok) throw new Error('HTTP ' + response.status + ': ' + String(body.error || 'Request failed'));
+    return body;
+  };
+  let started = null;
+  try {
+    const health = await call('/api/health', {}, 60_000);
+    report.revision = health.revision;
+    report.version = health.version;
+    if (!health.ok || health.revision !== revision || !health.geminiConfigured)
+      throw new Error('Staging revision or configuration does not match; no submission made.');
+    started = now();
+    report.transport = 'unknown';
+    const path = '/api/analyze-youtube/jobs';
+    const job = await call(path, { method: 'POST', headers: {'content-type':'application/json'},
+      body: JSON.stringify({ url: source.href, prompt: PROMPT }) });
+    if (!/^[A-Za-z0-9_-]{32}$/.test(job.jobId || '')) throw new Error('Invalid job ID; no resubmission.');
+    while (now() - started < maxWaitMs) {
+      const remaining = maxWaitMs - (now() - started);
+      await wait(Math.min(pollMs, remaining));
+      if (now() - started >= maxWaitMs) break;
+      const state = await call(path + '/' + job.jobId, {}, Math.max(1, Math.min(25_000, maxWaitMs - (now() - started))));
+      if (state.state === 'pending') continue;
+      if (state.state === 'failed') {
+        report.transport = 'failed';
+        report.error = String(state.error || 'Analysis failed');
+        return report;
+      }
+      if (state.state !== 'complete' || typeof state.result?.outputText !== 'string' || !state.result.outputText.trim())
+        throw new Error('Unexpected or empty completion; no resubmission.');
+      report.transport = 'complete';
+      report.model = state.result.model;
+      report.outputText = state.result.outputText;
+      const anchors = youtubeEvidenceLinks(state.result.sourceUrl, state.result.outputText);
+      report.anchors = anchors;
+      if (durationSeconds !== null) report.anchorsBeyondReference = anchors.filter(a => a.seconds >= durationSeconds);
+      return report;
+    }
+    report.error = 'Polling window ended; job completion remains unknown. No resubmission.';
+    return report;
+  } catch (error) {
+    report.error = String(error.message || error);
+    return report;
+  } finally {
+    if (started !== null) report.elapsedSeconds = Math.round((now() - started) / 10) / 100;
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [flag, url, revision, duration] = process.argv.slice(2);
+  if (flag !== '--live' || !url || !revision) {
+    console.error('Usage: node scripts/validate-youtube.mjs --live <ordinary-public-youtube-url> <expected-staging-sha> [reference-duration-seconds]');
+    process.exitCode = 2;
+  } else {
+    try {
+      const report = await validateYouTube({ url, revision, durationSeconds: duration === undefined ? null : Number(duration) });
+      console.log(JSON.stringify(report, null, 2));
+      if (report.transport !== 'complete') process.exitCode = 1;
+    } catch (error) { console.error(error.message); process.exitCode = 2; }
+  }
+}
