@@ -7,8 +7,8 @@ Video Bridge is an Android-friendly, read-only video analysis workspace. Paste a
 ### Public YouTube links — actual video understanding
 
 1. Paste a public YouTube watch, Shorts, youtu.be, live, or embed link.
-2. The server validates and normalizes the YouTube URL, then passes it as a video input to Google's Gemini Interactions API video-understanding endpoint (`gemini-helium`). Requests explicitly set `store: false` so Gemini does not retain an interaction record for seven days.
-3. Gemini analyzes the video itself and returns a timestamped, evidence-led report. Video Bridge does not download, proxy, or store the original YouTube video.
+2. The server validates and normalizes the YouTube URL, then passes it as a video input to Google's Gemini Interactions API video-understanding endpoint (`gemini-3.5-flash-lite`, with one capacity-only `gemini-3.6-flash` fallback). Requests explicitly set `store: false` so Gemini does not retain an interaction record for seven days.
+3. Gemini is asked to analyze sampled visual frames at 1 FPS and returns a timestamped, evidence-led report. Audio and speech are not analyzed in this version; rapid actions and tiny details may be missed. Video Bridge does not download, proxy, or store the original YouTube video.
 4. Create a temporary ChatGPT review link. It contains Gemini's analysis and the original YouTube URL, not the video file. Paste that review link into ChatGPT to discuss the findings.
 
 Google currently documents YouTube URL input as a preview feature available at no charge. The free tier is limited to 8 hours of YouTube video input per day; only public videos are supported. Preview availability, pricing, model names, and limits may change. See [Gemini video understanding — Pass YouTube URLs](https://aistudio.google.com/docs/video-understanding#youtube).

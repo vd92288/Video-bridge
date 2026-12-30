@@ -58,6 +58,8 @@ export async function validateYouTube({ url, revision, durationSeconds = null },
         throw new Error('Unexpected or empty completion; no resubmission.');
       report.transport = 'complete';
       report.model = state.result.model;
+      report.analysisMode = state.result.analysisMode || null;
+      report.samplingFps = state.result.samplingFps || null;
       report.outputText = state.result.outputText;
       const anchors = youtubeEvidenceLinks(state.result.sourceUrl, state.result.outputText);
       report.anchors = anchors;

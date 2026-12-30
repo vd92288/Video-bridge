@@ -192,15 +192,15 @@ export async function analyzeYouTubeWithGemini(sourceUrl, prompt, apiKey, fetchI
   if (!apiKey) throw new Error('Gemini is not configured on this server. Add GEMINI_API_KEY in the hosting environment.');
   const videoUrl = normalizeYouTubeUrl(sourceUrl);
   const instruction = [
-    'You are analyzing the actual public YouTube video supplied as video input. Do not infer content from the title or URL.',
+    'You are analyzing sampled visual frames from the actual public YouTube video. Do not infer content from the title or URL. Audio and speech are not supplied; do not claim to hear dialogue, sound or music.',
     'Provide an evidence-led analysis of the available video input. Sampling may omit subtle or brief changes; do not imply that every frame was inspected.',
     'Start with a concise overall summary. Then give a timestamped timeline of significant moments.',
-    'Identify visible actions, objects, on-screen text, scene changes, important background details, and audible events when available. Paraphrase speech and describe sound; do not reproduce music or lyrics.',
-    'Use observable descriptions before assigning names to objects, places, people or scientific subjects. Only assert an exact name, ID or label if it is clearly visible or spoken in the source; otherwise say the identity is unconfirmed. Never guess a specific identifier from visual similarity.',
+    'Identify visible actions, objects, on-screen text, scene changes, and important background details. If the user asks about audio or dialogue, state that this visual-only analysis cannot assess it. Do not reproduce lyrics.',
+    'Use observable descriptions before assigning names to objects, places, people or scientific subjects. Only assert an exact name, ID or label if it is clearly visible in the sampled frames; otherwise say the identity is unconfirmed. Never guess a specific identifier from visual similarity.',
     'Compare the beginning, middle and end. Distinguish camera movement, edits and changes of color or position from actual movement of the subject; if the motion is too subtle to judge, say so.',
-    'Separate direct observations from interpretations. Mark uncertainty clearly and never invent missing dialogue, events, or motives.',
+    'Separate direct observations from interpretations. Mark uncertain small details as unclear; omit unsupported claims about clothing, accessories or other fine details. Never invent dialogue, events, or motives.',
     'Give approximate playback-time ranges (MM:SS–MM:SS) when the precise second is uncertain, and keep source-camera time overlays distinct from playback timestamps. Put each timeline observation on its own line beginning with the playback time or range. Describe title cards and cuts as distinct events; do not assign later actions to a title card or imply a precise beginning you cannot verify. Finish with unresolved questions and notable limitations.',
-    `User's focus: ${String(prompt || '').trim() || 'What happens in this video, what details may have been overlooked, and what is the most defensible interpretation?'}`
+    `User's focus (within the visual-only evidence limits above): ${String(prompt || '').trim() || 'What happens in this video, what details may have been overlooked, and what is the most defensible interpretation?'}`
   ].join('\n\n');
   // Try one documented, video-capable fallback only if Google explicitly
   // reports temporary capacity trouble. No duplicate requests on quota,
@@ -212,7 +212,7 @@ export async function analyzeYouTubeWithGemini(sourceUrl, prompt, apiKey, fetchI
       response = await fetchImpl('https://generativelanguage.googleapis.com/v1beta/interactions', {
         method:'POST',
         headers:{ 'content-type':'application/json', 'x-goog-api-key':apiKey },
-        body:JSON.stringify({ model, store:false, generation_config:{ thinking_level:'minimal', max_output_tokens:2000 }, input:[ { type:'video', uri:videoUrl }, { type:'text', text:instruction } ] }),
+        body:JSON.stringify({ model, store:false, generation_config:{ thinking_level:'minimal', max_output_tokens:2000 }, input:[ { type:'video', uri:videoUrl, processing:{type:'static',fps:1,content_layers:['frames']} }, { type:'text', text:instruction } ] }),
         signal:AbortSignal.timeout(90_000)
       });
     } catch (error) {
@@ -236,7 +236,7 @@ export async function analyzeYouTubeWithGemini(sourceUrl, prompt, apiKey, fetchI
     }
     const outputText = extractInteractionText(data);
     if (!outputText) throw new Error('Gemini returned no video analysis. The video may be unavailable, restricted, or unsupported.');
-    return { sourceUrl:videoUrl, model, outputText, createdAt:new Date().toISOString() };
+    return { sourceUrl:videoUrl, model, analysisMode:'sampled-visual-frames', samplingFps:1, outputText, createdAt:new Date().toISOString() };
   }
 }
 
@@ -350,7 +350,8 @@ function renderReviewPage(review) {
   const sourceContext = review.sourceContext ? `<section class="panel"><p class="eyebrow">POST CONTEXT</p><h2>Original post text</h2><pre class="analysis-copy">${escapeHtml(review.sourceContext)}</pre></section>` : '';
   const timeLinks = youtubeEvidenceLinks(review.sourceUrl, review.analysisText);
   const evidenceLinks = timeLinks.length ? '<p class="hint">Check approximate times against the original video.</p><div class="evidence-links">'+timeLinks.map(link=>`<a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.label)}</a>`).join('')+'</div>' : '';
-  const analysis = review.analysisText ? `<section class="panel ai-report"><p class="eyebrow">AI VIDEO ANALYSIS · ${escapeHtml(review.analysisModel || 'Gemini')}</p><h2>What the video contains</h2><pre class="analysis-copy">${escapeHtml(review.analysisText)}</pre>${evidenceLinks}</section>` : '';
+  const visualMode = review.analysisMode === 'sampled-visual-frames' ? '<p class="hint">Sampled visual frames, about one per second. Audio and dialogue were not analyzed.</p>' : '';
+  const analysis = review.analysisText ? `<section class="panel ai-report"><p class="eyebrow">AI VIDEO ANALYSIS · ${escapeHtml(review.analysisModel || 'Gemini')}</p><h2>What the video contains</h2>${visualMode}<pre class="analysis-copy">${escapeHtml(review.analysisText)}</pre>${evidenceLinks}</section>` : '';
   const frames = frameCards ? `<section class="results"><div class="section-head"><div><p class="eyebrow">SELECTED FRAMES</p><h2>Candidate moments</h2></div><span class="count">${review.frames.length} frames</span></div><div class="frames">${frameCards}</div></section>` : '';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Video Bridge review</title><link rel="stylesheet" href="/style.css"></head><body><header class="top"><span class="brand"><span class="mark">VB</span><span>VIDEO BRIDGE REVIEW</span></span><span class="privacy">TEMPORARY · EXPIRES IN 30 MINUTES</span></header><main><section class="hero"><p class="eyebrow">REVIEW EVIDENCE</p><h1>Video moments<br><span>for closer inspection.</span></h1><p class="sub">This temporary page contains AI analysis and/or selected still frames. It does not contain the original video file.</p></section><section class="panel"><p><strong>Source:</strong> ${escapeHtml(review.source)}</p>${sourceLink}${stats}<p><strong>Created:</strong> ${escapeHtml(review.createdAt)}</p><p class="hint">AI analysis is model-generated and should be checked against the original video. Visual-change scores are triage signals, not proof.</p></section>${sourceContext}${analysis}${frames}</main><footer>VIDEO BRIDGE · TEMPORARY REVIEW LINK · EXPIRES AUTOMATICALLY</footer></body></html>`;
 }
@@ -361,7 +362,7 @@ const server = http.createServer(async (req, res) => {
   try { url = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400); return res.end('Bad request.'); }
   if (req.method === 'GET' && url.pathname === '/api/health') {
     res.writeHead(200, { 'content-type':'application/json', 'cache-control':'no-store' });
-    return res.end(JSON.stringify({ ok:true, version:'1.5.4', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','local-frame-analysis','youtube-gemini-analysis','youtube-analysis-jobs','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
+    return res.end(JSON.stringify({ ok:true, version:'1.5.5', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','local-frame-analysis','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
   }
   if (req.method === 'POST' && url.pathname === '/api/platform') {
     try {
@@ -478,7 +479,7 @@ const server = http.createServer(async (req, res) => {
         storedBytes -= oldest.bytes; reviews.delete(oldestId);
       }
       const id = randomBytes(24).toString('base64url');
-      const review = { source:String(body.source || (sourceUrl ? 'YouTube' : 'Direct video URL')).slice(0,200), sourceUrl, duration:Number(body.duration) || 0, sampledFrames:Number(body.sampledFrames) || frames.length, frames, analysisText, analysisModel:String(body.analysisModel || '').slice(0,80), sourceContext:String(body.sourceContext || '').slice(0,2000), bytes:reviewBytes, createdAt:new Date().toISOString(), expiresAt:Date.now() + REVIEW_TTL_MS };
+      const review = { source:String(body.source || (sourceUrl ? 'YouTube' : 'Direct video URL')).slice(0,200), sourceUrl, duration:Number(body.duration) || 0, sampledFrames:Number(body.sampledFrames) || frames.length, frames, analysisText, analysisModel:String(body.analysisModel || '').slice(0,80), analysisMode:body.analysisMode === 'sampled-visual-frames' ? 'sampled-visual-frames' : '', sourceContext:String(body.sourceContext || '').slice(0,2000), bytes:reviewBytes, createdAt:new Date().toISOString(), expiresAt:Date.now() + REVIEW_TTL_MS };
       reviews.set(id, review);
       res.writeHead(201, { 'content-type':'application/json', 'cache-control':'no-store' });
       return res.end(JSON.stringify({ url:`/review/${id}`, expiresInSeconds:1800 }));

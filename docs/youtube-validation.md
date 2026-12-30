@@ -104,3 +104,35 @@ node scripts/validate-youtube.mjs --live '<ordinary-watch-url>' '<staging-commit
 ```
 The `--live` flag is required to avoid accidental inference calls.
 `npm test` exercises the probe with mocked requests; no external API calls.
+
+## Seventh independent sample; visual-only input candidate
+
+- NOAA Ocean Exploration, A Ghostly Find: Bigfin Squid,
+  https://youtu.be/Z72Sji4sykE, completed in 10.49 seconds using the repeatable
+  staging probe, exact revision 3703743d583b2e893e5ab2d3af1556217cf2a78f,
+  primary model. Official public-domain reference (credit NOAA Ocean
+  Exploration, Windows to the Deep 2021):
+  https://oceanexplorer.noaa.gov/multimedia/video-playlist-ex2107-bigfinsquid/
+  (93.46s, 640×360). Sixteen independent sampled frames confirmed the
+  opening ridge and blue title at 0:04, long trailing filaments and fins
+  throughout the water-column sequence, speaker attribution at 0:29,
+  curling arms near 1:19, closing blue screen and specific NOAA credits
+  at 1:32. Four canonical anchors were generated, none beyond the reference
+  duration. Broad visual sequence passes; spoken details were not independently
+  checked. Seven distinct videos completed transport; not seven content passes.
+
+- v1.5.5 requests the documented static frames-only content layer at 1 FPS
+  on both models. This makes input scope explicit, avoids requesting audio
+  from arbitrary links, and disallows invented speech and uncertain small
+  visual claims. It intentionally cannot analyze dialogue; display and
+  review labeling describe this limitation. No higher FPS or resolution
+  change yet, to avoid variable confounding and excess token use. The provider
+  supports static sampling and layer selection per its current documentation:
+  https://aistudio.google.com/docs/video-understanding#customize-video-processing
+  and https://aistudio.google.com/api-reference/interactions-api (beta reference).
+  Native YouTube integration and accuracy of this specific configuration still
+  require a live test; no unsupported fallback to audio is permitted.
+  All 20 mocked/local tests pass. Next: verify v1.5.5 and compare the same
+  public-domain squid or previously problematic seven-minute sample; check
+  that no spoken evidence is asserted. A new clean result is needed before
+  counting the change as validated.

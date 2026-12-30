@@ -19,17 +19,21 @@ test('reports the model actually requested and sends the video, not metadata', a
     assert.equal(body.model, 'gemini-3.5-flash-lite');
     assert.equal(body.store, false);
     assert.deepEqual(body.generation_config, {thinking_level:'minimal',max_output_tokens:2000});
-    assert.deepEqual(body.input[0], { type: 'video', uri: url });
+    assert.deepEqual(body.input[0], { type: 'video', uri: url, processing:{type:'static',fps:1,content_layers:['frames']} });
     return response(200, { output_text: 'Visible content at 00:03.' });
   });
   assert.equal(result.model, 'gemini-3.5-flash-lite');
+  assert.equal(result.analysisMode, 'sampled-visual-frames');
+  assert.equal(result.samplingFps, 1);
   assert.equal(result.outputText, 'Visible content at 00:03.');
 });
 
 test('falls back once on provider overload and labels the fallback correctly', async () => {
   const attempts = [];
   const result = await analyzeYouTubeWithGemini(url, '', key, async (_, options) => {
-    attempts.push(JSON.parse(options.body).model);
+    const body = JSON.parse(options.body);
+    attempts.push(body.model);
+    assert.deepEqual(body.input[0].processing,{type:'static',fps:1,content_layers:['frames']});
     return attempts.length === 1 ? response(400, overload) : response(200, { output_text: 'Visual observation.' });
   });
   assert.deepEqual(attempts, ['gemini-3.5-flash-lite', 'gemini-3.6-flash']);
@@ -106,8 +110,10 @@ test('does not mistake a thought-only or incomplete provider response for analys
 test('asks for visible evidence before asserting specific identifiers and acknowledges sampling', async () => {
   await analyzeYouTubeWithGemini(url, '', key, async (_,options) => {
     const prompt=JSON.parse(options.body).input[1].text;
-    assert.match(prompt,/Only assert an exact name, ID or label if it is clearly visible or spoken/);
+    assert.match(prompt,/Only assert an exact name, ID or label if it is clearly visible in the sampled frames/);
     assert.match(prompt,/Sampling may omit subtle or brief changes/);
+    assert.match(prompt,/Audio and speech are not supplied/);
+    assert.match(prompt,/omit unsupported claims about clothing/);
     assert.match(prompt,/Compare the beginning, middle and end/);
     return response(200,{output_text:'Visible details only.'});
   });

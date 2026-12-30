@@ -55,7 +55,7 @@ async function loadVideo(){
 }
 async function analyzeYouTube(source){
  $('analysisControls').hidden=true;$('playerWrap').hidden=true;$('results').hidden=true;$('youtubeResult').hidden=true;
- setStatus('Sending the public YouTube URL to Google Gemini for video and audio analysis…');
+ setStatus('Sending the public YouTube URL to Google Gemini for sampled visual analysis…');
  const response=await fetch('/api/analyze-youtube/jobs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:source,prompt:$('analysisPrompt').value}),signal:AbortSignal.timeout(30000)});
  const started=await response.json().catch(()=>({error:`Gemini request failed (HTTP ${response.status}).`}));
  if(!response.ok||!started.jobId)throw Error(started.error||'Could not start video analysis.');
@@ -159,7 +159,7 @@ $('shareYouTubeBtn').addEventListener('click',async()=>{
  if(!youtubeAnalysis){output.textContent='Analyze a YouTube video first.';return;}
  button.disabled=true;output.textContent='Creating a temporary review link…';
  try{
-  const payload={source:'YouTube',sourceUrl:youtubeAnalysis.sourceUrl,analysisText:youtubeAnalysis.outputText,analysisModel:youtubeAnalysis.model,frames:[]};
+  const payload={source:'YouTube',sourceUrl:youtubeAnalysis.sourceUrl,analysisText:youtubeAnalysis.outputText,analysisModel:youtubeAnalysis.model,analysisMode:youtubeAnalysis.analysisMode,frames:[]};
   const response=await fetch('/api/reviews',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
   const data=await response.json();if(!response.ok)throw Error(data.error||'Could not create a review link.');
   const link=`${location.origin}${data.url}`;
