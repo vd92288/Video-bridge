@@ -84,3 +84,24 @@ test('rejects invalid or unbounded thinking experiments before network access',a
   }
   assert.equal(m.calls.length,0);
 });
+
+test('evidence-window probe records distinct requested scope; does not create guessed anchors',async()=>{
+  const evidenceWindow={startSeconds:25,endSeconds:30};
+  const m=mock([health,{jobId:'x'.repeat(32)},{...complete,result:{...complete.result,analysisMode:'sampled-visual-window',evidenceWindow}}]);
+  const r=await validateYouTube({url,revision,durationSeconds:100,evidenceWindow},m.dependencies);
+  assert.deepEqual(JSON.parse(m.calls[1][2]).evidenceWindow,evidenceWindow);
+  assert.equal(r.configurationMatched,true);assert.deepEqual(r.anchors,[]);
+  assert.equal(r.content,'ungraded');
+});
+test('wrong or missing returned window cannot be graded as a matched test',async()=>{
+  const m=mock([health,{jobId:'x'.repeat(32)},complete]);
+  const r=await validateYouTube({url,revision,durationSeconds:100,evidenceWindow:{startSeconds:25,endSeconds:30}},m.dependencies);
+  assert.equal(r.configurationMatched,false);assert.deepEqual(r.anchors,[]);
+});
+test('window validation rejects missing duration, out-of-duration, or incompatible settings',async()=>{
+  const m=mock([]);
+  for(const args of [{evidenceWindow:{startSeconds:25,endSeconds:30}},{evidenceWindow:{startSeconds:25,endSeconds:30},durationSeconds:29},{evidenceWindow:{startSeconds:25,endSeconds:30},durationSeconds:100,detail:'high'},{evidenceWindow:{startSeconds:25,endSeconds:26},durationSeconds:100}]){
+    await assert.rejects(validateYouTube({url,revision,...args},m.dependencies),/evidence window/i);
+  }
+  assert.equal(m.calls.length,0);
+});

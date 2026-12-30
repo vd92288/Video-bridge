@@ -188,15 +188,28 @@ export async function analyzeFramesWithGemini(frames, prompt, sourceContext, api
   return { model:'gemini-3.1-flash', outputText, frameCount:frames.length, createdAt:new Date().toISOString() };
 }
 
-export async function analyzeYouTubeWithGemini(sourceUrl, prompt, apiKey, fetchImpl = fetch, detail = 'standard', samplingFps = 1, thinkingLevel = 'minimal') {
+export async function analyzeYouTubeWithGemini(sourceUrl, prompt, apiKey, fetchImpl = fetch, detail = 'standard', samplingFps = 1, thinkingLevel = 'minimal', evidenceWindow = null) {
   if (!apiKey) throw new Error('Gemini is not configured on this server. Add GEMINI_API_KEY in the hosting environment.');
   const videoUrl = normalizeYouTubeUrl(sourceUrl);
   if (!['standard','high'].includes(detail)) throw new Error('Invalid visual detail setting.');
   if (![1,2].includes(samplingFps) || (detail === 'high' && samplingFps !== 1)) throw new Error('Invalid sampling FPS setting. Use 1 or 2; high detail requires 1 FPS.');
   if (!['minimal','low'].includes(thinkingLevel) || (thinkingLevel === 'low' && (detail !== 'standard' || samplingFps !== 1))) throw new Error('Invalid thinking level: low requires standard detail and 1 FPS.');
+  if (evidenceWindow !== null) {
+    const {startSeconds,endSeconds} = evidenceWindow;
+    if (!Number.isSafeInteger(startSeconds) || !Number.isSafeInteger(endSeconds) || startSeconds < 0 || endSeconds - startSeconds < 2 || endSeconds - startSeconds > 15 || detail !== 'standard' || samplingFps !== 1 || thinkingLevel !== 'minimal') throw new Error('Invalid evidence window: use a 2–15 second whole-second interval, standard detail, 1 FPS and minimal thinking.');
+  }
   const videoInput = {type:'video',uri:videoUrl,processing:{type:'static',fps:samplingFps,content_layers:['frames']}};
   if (detail === 'high') videoInput.resolution = 'high';
-  const instruction = [
+  if (evidenceWindow !== null) {
+    videoInput.processing.start_offset = evidenceWindow.startSeconds + 's';
+    videoInput.processing.end_offset = evidenceWindow.endSeconds + 's';
+  }
+  const instruction = evidenceWindow !== null ? [
+    'Analyze only the sampled visual frames of the supplied bounded video excerpt. Do not use the title, URL, prior knowledge, or guess the rest of the video. Do not estimate playback timestamps or produce a whole-video timeline.',
+    'Describe the visible scene(s), actions, objects and readable on-screen text. Note whether the excerpt changes scenes or fades to black. If content is blurred or uncertain, say so. Distinguish observed content from inference; never invent an identity or label.',
+    'Audio and dialogue were not analyzed; their presence or absence is unknown. Never claim to hear speech or music or infer whether the source is silent. Do not reproduce lyrics.',
+    'Keep the answer concise and report uncertainty. Do not claim to have verified the requested source interval: it is a processing request, not independently established evidence.',
+  ].join('\n\n') : [
     'You are analyzing sampled visual frames from the actual public YouTube video. Do not infer content from the title or URL. Audio and speech are not supplied; do not claim to hear dialogue, sound or music. Missing audio input is NOT evidence that the original video is silent. Never assert that sound, dialogue, music or narration is present OR absent in the original video. The only supported audio limitation is: Audio and dialogue were not analyzed; their presence or absence is unknown.',
     'Provide an evidence-led analysis of the available video input. Sampling may omit subtle or brief changes; do not imply that every frame was inspected.',
     'Start with a concise overall summary. Then give a timestamped timeline of significant moments.',
@@ -241,7 +254,7 @@ export async function analyzeYouTubeWithGemini(sourceUrl, prompt, apiKey, fetchI
     }
     const outputText = extractInteractionText(data);
     if (!outputText) throw new Error('Gemini returned no video analysis. The video may be unavailable, restricted, or unsupported.');
-    return { sourceUrl:videoUrl, model, analysisMode:'sampled-visual-frames', samplingFps, visualDetail:detail, thinkingLevel, outputText, createdAt:new Date().toISOString() };
+    return { sourceUrl:videoUrl, model, analysisMode:evidenceWindow === null ? 'sampled-visual-frames' : 'sampled-visual-window', evidenceWindow, samplingFps, visualDetail:detail, thinkingLevel, outputText, createdAt:new Date().toISOString() };
   }
 }
 
@@ -367,7 +380,7 @@ const server = http.createServer(async (req, res) => {
   try { url = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400); return res.end('Bad request.'); }
   if (req.method === 'GET' && url.pathname === '/api/health') {
     res.writeHead(200, { 'content-type':'application/json', 'cache-control':'no-store' });
-    return res.end(JSON.stringify({ ok:true, version:'1.5.10', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','local-frame-analysis','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
+    return res.end(JSON.stringify({ ok:true, version:'1.5.11', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','local-frame-analysis','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
   }
   if (req.method === 'POST' && url.pathname === '/api/platform') {
     try {
@@ -423,6 +436,13 @@ const server = http.createServer(async (req, res) => {
       const thinkingLevel = body.thinkingLevel ?? 'minimal';
       if (!['minimal','low'].includes(thinkingLevel) || (thinkingLevel === 'low' && (detail !== 'standard' || samplingFps !== 1))) throw new Error('Invalid thinking level: low requires standard detail and 1 FPS.');
       if (thinkingLevel === 'low' && (!Number.isFinite(body.referenceDurationSeconds) || body.referenceDurationSeconds <= 0 || body.referenceDurationSeconds > 120)) throw new Error('Low-thinking experiments require a positive reference duration of at most 120 seconds.');
+      let evidenceWindow = body.evidenceWindow ?? null;
+      if (evidenceWindow !== null) {
+        const {startSeconds,endSeconds} = evidenceWindow;
+        if (!Number.isSafeInteger(startSeconds) || !Number.isSafeInteger(endSeconds) || startSeconds < 0 || endSeconds - startSeconds < 2 || endSeconds - startSeconds > 15 || detail !== 'standard' || samplingFps !== 1 || thinkingLevel !== 'minimal') throw new Error('Invalid evidence window: use a 2–15 second whole-second interval, standard detail, 1 FPS and minimal thinking.');
+        if (!Number.isFinite(body.referenceDurationSeconds) || body.referenceDurationSeconds <= 0 || endSeconds > body.referenceDurationSeconds) throw new Error('Evidence window must be within the positive reference duration.');
+        evidenceWindow = {startSeconds,endSeconds};
+      }
       if (!process.env.GEMINI_API_KEY) return sendJson(res, 503, { error:'Gemini is not configured on this server.' });
       trimYouTubeJobs();
       const active = [...youtubeJobs.values()].filter(job => job.state === 'pending').length;
@@ -433,7 +453,7 @@ const server = http.createServer(async (req, res) => {
       sendJson(res, 202, { jobId:id, state:job.state });
       void (async () => {
         try {
-          job.result = await analyzeYouTubeWithGemini(video, prompt, process.env.GEMINI_API_KEY, fetch, detail, samplingFps, thinkingLevel);
+          job.result = await analyzeYouTubeWithGemini(video, prompt, process.env.GEMINI_API_KEY, fetch, detail, samplingFps, thinkingLevel, evidenceWindow);
           job.state = 'complete';
         } catch (error) {
           job.error = String(error?.message || 'Video analysis failed.').slice(0,2000);

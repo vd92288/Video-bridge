@@ -205,3 +205,22 @@ test('invalid thinking profile does not reach provider; incomplete output is rej
   },'standard',1,'low'),/no video analysis/);
   assert.equal(calls,1);
 });
+
+test('bounded evidence request clips provider visual input and rejects full-video scope',async()=>{
+  const clip={startSeconds:25,endSeconds:30};
+  const r=await analyzeYouTubeWithGemini(url,'',key,async(_,o)=>{
+    const body=JSON.parse(o.body);
+    assert.deepEqual(body.input[0].processing,{type:'static',fps:1,content_layers:['frames'],start_offset:'25s',end_offset:'30s'});
+    assert.match(body.input[1].text,/only the sampled visual frames of the supplied bounded video excerpt/);
+    assert.match(body.input[1].text,/Do not estimate playback timestamps/);
+    assert.match(body.input[1].text,/Audio and dialogue were not analyzed/);
+    return response(200,{status:'completed',output_text:'A title card.'});
+  },'standard',1,'minimal',clip);
+  assert.equal(r.analysisMode,'sampled-visual-window');assert.deepEqual(r.evidenceWindow,clip);
+});
+test('invalid evidence windows cannot reach the provider',async()=>{
+  for(const w of [{startSeconds:-1,endSeconds:3},{startSeconds:3,endSeconds:4},{startSeconds:3,endSeconds:19},{startSeconds:3.5,endSeconds:9},{startSeconds:'3',endSeconds:9},{}]){
+    await assert.rejects(analyzeYouTubeWithGemini(url,'',key,async()=>assert.fail('unexpected provider call'),'standard',1,'minimal',w),/Invalid evidence window/);
+  }
+  await assert.rejects(analyzeYouTubeWithGemini(url,'',key,async()=>assert.fail('unexpected provider call'),'standard',2,'minimal',{startSeconds:3,endSeconds:9}),/Invalid evidence window/);
+});

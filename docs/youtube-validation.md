@@ -325,3 +325,77 @@ experimental result; incomplete status is rejected, never counted as
 a success or automatically retried. No improvement claimed before
 independent content grading. 34 local tests pass, including rejection
 of invalid settings, incomplete responses and local limiter reset.
+
+## v1.5.10 live reasoning comparison (Dec 30, 6 PM ET)
+
+Four planned requests completed on verified
+c2daf6b100c6592ad415d085d82c9cb7ede87415, all with actual
+gemini-3.5-flash-lite and matching requested standard detail,
+1FPS, frames-only, minimal or low thinking. No retry or fallback.
+Independently sampled 13 polar bear and 14 map reference frames
+at exact claimed anchors and nearby transitions. Strict anchor
+grading requires the main described visual evidence to be visible
+at the linked time; ambiguous detail counts partial, not a pass.
+
+| Fixture | Thinking | Seconds | Strictly supported anchors |
+| --- | --- | ---: | ---: |
+| Polar bear | minimal | 6.76 | 2/7 |
+| Polar bear | low | 11.26 | 1/6 |
+| Kīlauea map | minimal | 16.50 | 2/7 |
+| Kīlauea map | low | 10.46 | 2/6 |
+
+Polar minimal: 5s ice and 62s research card supported; 1s black;
+15s fur/closeup but no clearly visible red meat or other bears;
+23s fading scene rather than card; 40s water but another bear
+not identifiable in that sample; 88s fading location card
+rather than credits. Low: 77s another bear's face supported,
+18s only partly visible red/pink material (20s clearer),
+41s underside of water/ice but another bear unconfirmed at
+that frame, 88s location text not credits, 1/23s still wrong.
+The low summary also assigned a seal identity without clear
+visual evidence; do not count this as confirmed.
+
+Map: 8s title and 58s June 25 map supported in both.
+0s black; 18s pre-eruption; 20s May 16 not May 28;
+60s final map rather than credits. Minimal 49s is June 15
+not June 18 (50s). Same transition failures persist.
+All four correctly disclosed audio unknown and broad summaries,
+but all partial. Eleven distinct transport completions remain;
+neither clip met strict accuracy gate. No basis to increase
+default thinking level. Latency varied in different directions.
+
+## v1.5.11 evidence-window experiment
+
+Instead of asking the model to estimate absolute playback times
+from the entire video repeatedly, experiment with explicitly
+bounded source intervals. Google's official
+https://aistudio.google.com/docs/video-understanding#clipping-intervals
+documents static start_offset/end_offset support for video files;
+https://aistudio.google.com/api-reference/interactions-api
+lists these fields on VideoContent. Need to establish whether a
+YouTube URL actually honors these offsets, not assume it does.
+
+Opt-in async endpoint evidenceWindow {startSeconds,endSeconds}
+uses nonnegative whole-second boundaries, 2–15 seconds long,
+within caller-supplied reference duration, standard detail, 1FPS,
+minimal thinking only. Request remains frames-only, no download.
+A separate excerpt-only prompt asks for observable content
+without absolute playback timestamps or whole-video claims.
+Result explicitly labels sampled-visual-window, returns requested
+window metadata, and probe suppresses model-generated timestamp
+links. Metadata is not proof of provider clipping. No UI/default
+change or audio, and no additional automatic requests.
+CLI optional final two arguments:
+  node scripts/validate-youtube.mjs --live '<ordinary-url>' '<revision>' 102.84 standard 1 minimal 25 30
+
+Next test deliberately dissimilar near-adjacent intervals on the
+same known source and exact revision, using independent frames.
+If clipping is ignored or unsupported, stop treating it as an
+evidence mechanism. Google also documents an 8-hour daily
+YouTube input limit on the free tier; conservatively account for
+whole source durations even for clipped requests until confirmed.
+Do not fill request quota for its own sake.
+
+39 local tests pass, including range validation, provider payload,
+distinct scope metadata, no guessed anchors and configuration
+mismatch checks. Live proof pending.

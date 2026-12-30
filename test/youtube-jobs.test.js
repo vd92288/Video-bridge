@@ -28,7 +28,7 @@ test('job API returns promptly, then exposes completion or honest failure withou
   const url = base+'/api/analyze-youtube/jobs';
   const post = (source,settings={}) => realFetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:source,...settings})});
   const health = await (await realFetch(base+'/api/health')).json();
-  assert.equal(health.version,'1.5.10');
+  assert.equal(health.version,'1.5.11');
   assert.equal(health.revision,'a'.repeat(40));
   assert.ok(health.features.includes('youtube-analysis-jobs'));
   assert.ok(health.features.includes('youtube-sampled-visual-frames'));
@@ -82,6 +82,14 @@ test('job API returns promptly, then exposes completion or honest failure withou
   const thought=await (await realFetch(url+'/'+thoughtJob.jobId)).json();
   assert.equal(thought.state,'complete');assert.equal(thought.result.thinkingLevel,'low');
   assert.equal(requests,4);
+  assert.equal((await post('https://youtu.be/jNQXAC9IVRw',{evidenceWindow:{startSeconds:25,endSeconds:30},referenceDurationSeconds:29})).status,400);
+  assert.equal(requests,4);
+  const windowJob=await (await post('https://youtu.be/jNQXAC9IVRw',{evidenceWindow:{startSeconds:25,endSeconds:30},referenceDurationSeconds:100})).json();
+  await new Promise(resolve=>setImmediate(resolve));
+  const windowResult=await (await realFetch(url+'/'+windowJob.jobId)).json();
+  assert.equal(windowResult.state,'complete');assert.equal(windowResult.result.analysisMode,'sampled-visual-window');
+  assert.deepEqual(windowResult.result.evidenceWindow,{startSeconds:25,endSeconds:30});
+  assert.equal(requests,5);
   timeMock.mock.restore();
   const page = await realFetch(base+'/');
   const markup=await page.text();
