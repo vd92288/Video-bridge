@@ -28,7 +28,7 @@ test('job API returns promptly, then exposes completion or honest failure withou
   const url = base+'/api/analyze-youtube/jobs';
   const post = source => realFetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:source})});
   const health = await (await realFetch(base+'/api/health')).json();
-  assert.equal(health.version,'1.5.3');
+  assert.equal(health.version,'1.5.4');
   assert.equal(health.revision,'a'.repeat(40));
   assert.ok(health.features.includes('youtube-analysis-jobs'));
   assert.equal((await post('https://example.com/video')).status,400);
@@ -58,4 +58,19 @@ test('job API returns promptly, then exposes completion or honest failure withou
   assert.equal(failed.state,'failed');
   assert.match(failed.error,/Permission denied/);
   assert.equal(requests,2);
+  const page = await realFetch(base+'/');
+  assert.match(await page.text(),/id="youtubeEvidenceLinks"/);
+  const helper = await realFetch(base+'/youtube-evidence.js');
+  assert.equal(helper.status,200);
+  assert.match(helper.headers.get('content-type'),/javascript/);
+  const review = await realFetch(base+'/api/reviews',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
+    sourceUrl:'https://youtu.be/jNQXAC9IVRw',frames:[],analysisText:'- **00:05:** <script>alert(1)</script>'
+  })});
+  assert.equal(review.status,201);
+  const saved=await review.json();
+  const rendered=await (await realFetch(base+saved.url)).text();
+  assert.match(rendered,/youtube\.com\/watch\?v=jNQXAC9IVRw&amp;t=5s/);
+  assert.match(rendered,/Check approximate times against the original video/);
+  assert.match(rendered,/&lt;script&gt;alert/);
+  assert.doesNotMatch(rendered,/<script>alert/);
 });

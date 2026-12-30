@@ -2,3 +2,5 @@
 .frames figure{margin:0;background:#111e30;border:1px solid #293c55;border-radius:12px;overflow:hidden}.frames figure img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#05080d}.frames figcaption{padding:9px 10px;color:#c5d3e5;font-size:12px}.frames figcaption strong{color:#fff}.panel p{overflow-wrap:anywhere}
 
 .analysis-copy{white-space:pre-wrap;overflow-wrap:anywhere;color:#d8e5f4;background:#0a1422;border:1px solid #2b4058;border-radius:12px;padding:18px;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;max-height:none}.ai-report{margin:26px 0}.focus-label{display:block;margin-top:18px;font-size:10px;letter-spacing:.16em;color:#a8b8cc;font-weight:800}textarea{display:block;width:100%;resize:vertical;background:#0a1422;border:1px solid #34465f;border-radius:10px;color:var(--text);padding:13px;font:13px/1.5 system-ui,sans-serif}
+
+.evidence-links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.evidence-links a{display:inline-block;border:1px solid #34465f;border-radius:8px;padding:8px 12px;color:#b9defd;background:#0a1422;text-decoration:underline;font-size:14px}

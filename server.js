@@ -1,3 +1,4 @@
+import { youtubeEvidenceLinks } from './public/youtube-evidence.js';
 import http from 'node:http';
 import https from 'node:https';
 import fs from 'node:fs';
@@ -198,7 +199,7 @@ export async function analyzeYouTubeWithGemini(sourceUrl, prompt, apiKey, fetchI
     'Use observable descriptions before assigning names to objects, places, people or scientific subjects. Only assert an exact name, ID or label if it is clearly visible or spoken in the source; otherwise say the identity is unconfirmed. Never guess a specific identifier from visual similarity.',
     'Compare the beginning, middle and end. Distinguish camera movement, edits and changes of color or position from actual movement of the subject; if the motion is too subtle to judge, say so.',
     'Separate direct observations from interpretations. Mark uncertainty clearly and never invent missing dialogue, events, or motives.',
-    'When a detail matters, give the closest available timestamp. Finish with unresolved questions and notable limitations.',
+    'Give approximate playback-time ranges (MM:SS–MM:SS) when the precise second is uncertain, and keep source-camera time overlays distinct from playback timestamps. Put each timeline observation on its own line beginning with the playback time or range. Describe title cards and cuts as distinct events; do not assign later actions to a title card or imply a precise beginning you cannot verify. Finish with unresolved questions and notable limitations.',
     `User's focus: ${String(prompt || '').trim() || 'What happens in this video, what details may have been overlooked, and what is the most defensible interpretation?'}`
   ].join('\n\n');
   // Try one documented, video-capable fallback only if Google explicitly
@@ -347,7 +348,9 @@ function renderReviewPage(review) {
   const sourceLink = review.sourceUrl ? `<p><strong>Original video:</strong> <a href="${escapeHtml(review.sourceUrl)}" target="_blank" rel="noopener noreferrer">Open source video</a></p>` : '';
   const stats = review.duration || review.sampledFrames ? `<p><strong>Duration:</strong> ${escapeHtml(review.duration)} seconds · <strong>Frames sampled:</strong> ${review.sampledFrames}</p>` : '';
   const sourceContext = review.sourceContext ? `<section class="panel"><p class="eyebrow">POST CONTEXT</p><h2>Original post text</h2><pre class="analysis-copy">${escapeHtml(review.sourceContext)}</pre></section>` : '';
-  const analysis = review.analysisText ? `<section class="panel ai-report"><p class="eyebrow">AI VIDEO ANALYSIS · ${escapeHtml(review.analysisModel || 'Gemini')}</p><h2>What the video contains</h2><pre class="analysis-copy">${escapeHtml(review.analysisText)}</pre></section>` : '';
+  const timeLinks = youtubeEvidenceLinks(review.sourceUrl, review.analysisText);
+  const evidenceLinks = timeLinks.length ? '<p class="hint">Check approximate times against the original video.</p><div class="evidence-links">'+timeLinks.map(link=>`<a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.label)}</a>`).join('')+'</div>' : '';
+  const analysis = review.analysisText ? `<section class="panel ai-report"><p class="eyebrow">AI VIDEO ANALYSIS · ${escapeHtml(review.analysisModel || 'Gemini')}</p><h2>What the video contains</h2><pre class="analysis-copy">${escapeHtml(review.analysisText)}</pre>${evidenceLinks}</section>` : '';
   const frames = frameCards ? `<section class="results"><div class="section-head"><div><p class="eyebrow">SELECTED FRAMES</p><h2>Candidate moments</h2></div><span class="count">${review.frames.length} frames</span></div><div class="frames">${frameCards}</div></section>` : '';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Video Bridge review</title><link rel="stylesheet" href="/style.css"></head><body><header class="top"><span class="brand"><span class="mark">VB</span><span>VIDEO BRIDGE REVIEW</span></span><span class="privacy">TEMPORARY · EXPIRES IN 30 MINUTES</span></header><main><section class="hero"><p class="eyebrow">REVIEW EVIDENCE</p><h1>Video moments<br><span>for closer inspection.</span></h1><p class="sub">This temporary page contains AI analysis and/or selected still frames. It does not contain the original video file.</p></section><section class="panel"><p><strong>Source:</strong> ${escapeHtml(review.source)}</p>${sourceLink}${stats}<p><strong>Created:</strong> ${escapeHtml(review.createdAt)}</p><p class="hint">AI analysis is model-generated and should be checked against the original video. Visual-change scores are triage signals, not proof.</p></section>${sourceContext}${analysis}${frames}</main><footer>VIDEO BRIDGE · TEMPORARY REVIEW LINK · EXPIRES AUTOMATICALLY</footer></body></html>`;
 }
@@ -358,7 +361,7 @@ const server = http.createServer(async (req, res) => {
   try { url = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400); return res.end('Bad request.'); }
   if (req.method === 'GET' && url.pathname === '/api/health') {
     res.writeHead(200, { 'content-type':'application/json', 'cache-control':'no-store' });
-    return res.end(JSON.stringify({ ok:true, version:'1.5.3', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','local-frame-analysis','youtube-gemini-analysis','youtube-analysis-jobs','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
+    return res.end(JSON.stringify({ ok:true, version:'1.5.4', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','local-frame-analysis','youtube-gemini-analysis','youtube-analysis-jobs','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
   }
   if (req.method === 'POST' && url.pathname === '/api/platform') {
     try {

@@ -1,3 +1,4 @@
+import { youtubeEvidenceLinks } from './youtube-evidence.js';
 const $ = id => document.getElementById(id);
 const urlInput=$('videoUrl'), loadBtn=$('loadBtn'), player=$('player'), status=$('status');
 let currentSource='', frames=[], analysisMeta=null, selectedFrames=[], youtubeAnalysis=null, sourceContext='';
@@ -79,6 +80,10 @@ async function analyzeYouTube(source){
  }
  if(!data)throw Error('Analysis took longer than expected. No automatic resubmission was made.');
  youtubeAnalysis=data;$('youtubeAnalysisText').textContent=data.outputText;$('youtubeShareStatus').textContent='';$('youtubeResult').hidden=false;
+ const evidence=$('youtubeEvidenceLinks');evidence.replaceChildren();
+ const links=youtubeEvidenceLinks(data.sourceUrl,data.outputText);
+ for(const link of links){const anchor=document.createElement('a');anchor.href=link.url;anchor.target='_blank';anchor.rel='noopener noreferrer';anchor.textContent=link.label;evidence.append(anchor);}
+ $('youtubeEvidence').hidden=links.length===0;
  setStatus('Gemini finished analyzing the public YouTube video. Review the timeline and observations below.','good');
 }
 function canvasBlob(canvas){return new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.78));}

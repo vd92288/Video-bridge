@@ -41,3 +41,24 @@ Independent references:
 v1.5.3 tightens evidence and identification instructions and rejects incomplete
 or thought-only model responses. Twelve local tests pass. Live accuracy remains
 to be checked; prompt changes alone are not proof of resolution.
+
+## v1.5.3 live retest and fourth independent sample
+
+- Arp 107 retest: 6.4s, primary model. No misidentified exact name; correct
+  visual intervals checked with official NASA still frames at 0, 4, 10, 20,
+  23, 30 and 36 seconds. Estimated end 38s slightly exceeds source 36.97s.
+- USGS Polar Bear POV Cams (2016), https://www.youtube.com/watch?v=-lmhapQ0Glk:
+  completed in 11.4s, primary model. Actual duration 102.87s. Official
+  public-domain source https://www.usgs.gov/media/videos/polar-bear-pov-cams-spring-2016.
+  Confirmed 5s walking across broken ice with matching date; another bear at
+  51s; walking/ice at 70s and closing credits by 97s. Model described swimming
+  at 31s but this is a title card from approximately 25–31s; underwater footage
+  is visible at 42s and 45s. Feeding behavior at 10s was not verified in
+  that frame. Opening logo not visible at 0–1s. Core content broadly matches,
+  but time anchors are approximate and no clean content pass is claimed.
+
+v1.5.4 proposes ranges rather than unsupported exact times and adds safe
+click-to-verify original YouTube links for timeline observations on both the
+main page and the temporary review. Link generation is not evidence that the
+model's descriptions are correct. No player, downloads or additional model
+requests are needed. Live validation of the new revision is pending.
