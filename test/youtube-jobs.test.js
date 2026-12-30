@@ -28,7 +28,7 @@ test('job API returns promptly, then exposes completion or honest failure withou
   const url = base+'/api/analyze-youtube/jobs';
   const post = source => realFetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:source})});
   const health = await (await realFetch(base+'/api/health')).json();
-  assert.equal(health.version,'1.5.1');
+  assert.equal(health.version,'1.5.2');
   assert.equal(health.revision,'a'.repeat(40));
   assert.ok(health.features.includes('youtube-analysis-jobs'));
   assert.equal((await post('https://example.com/video')).status,400);
@@ -48,7 +48,7 @@ test('job API returns promptly, then exposes completion or honest failure withou
   const complete = await (await realFetch(url+'/'+job.jobId)).json();
   assert.equal(complete.state,'complete');
   assert.equal(complete.result.outputText,'00:03: visible detail');
-  assert.equal(complete.result.model,'gemini-3.8-flash');
+  assert.equal(complete.result.model,'gemini-3.5-flash-lite');
   assert.equal(requests,1);
 
   nextResponse = Promise.resolve({ok:false,status:403,json:async()=>({error:{message:'Permission denied'}})});

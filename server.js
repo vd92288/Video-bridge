@@ -198,14 +198,25 @@ export async function analyzeYouTubeWithGemini(sourceUrl, prompt, apiKey, fetchI
   // Try one documented, video-capable fallback only if Google explicitly
   // reports temporary capacity trouble. No duplicate requests on quota,
   // permission, invalid-input or network/timeout failures.
-  const models = ['gemini-3.8-flash', 'gemini-3.6-flash'];
+  const models = ['gemini-3.5-flash-lite', 'gemini-3.6-flash'];
   for (const [index, model] of models.entries()) {
-    const response = await fetchImpl('https://generativelanguage.googleapis.com/v1beta/interactions', {
-      method:'POST',
-      headers:{ 'content-type':'application/json', 'x-goog-api-key':apiKey },
-      body:JSON.stringify({ model, store:false, input:[ { type:'video', uri:videoUrl }, { type:'text', text:instruction } ] }),
-      signal:AbortSignal.timeout(90_000)
-    });
+    let response;
+    try {
+      response = await fetchImpl('https://generativelanguage.googleapis.com/v1beta/interactions', {
+        method:'POST',
+        headers:{ 'content-type':'application/json', 'x-goog-api-key':apiKey },
+        body:JSON.stringify({ model, store:false, generation_config:{ thinking_level:'minimal', max_output_tokens:2000 }, input:[ { type:'video', uri:videoUrl }, { type:'text', text:instruction } ] }),
+        signal:AbortSignal.timeout(90_000)
+      });
+    } catch (error) {
+      // A timed-out request may have consumed provider quota. Do not retry blindly.
+      if (error?.name === 'TimeoutError') {
+        const timeout = new Error(`Gemini model ${model} timed out waiting for video analysis (90 seconds). No automatic retry was made.`);
+        timeout.statusCode = 504;
+        throw timeout;
+      }
+      throw error;
+    }
     let data;
     try { data = await response.json(); } catch { throw new Error(`Gemini returned an unreadable response (HTTP ${response.status}).`); }
     if (!response.ok) {
@@ -341,7 +352,7 @@ const server = http.createServer(async (req, res) => {
   try { url = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400); return res.end('Bad request.'); }
   if (req.method === 'GET' && url.pathname === '/api/health') {
     res.writeHead(200, { 'content-type':'application/json', 'cache-control':'no-store' });
-    return res.end(JSON.stringify({ ok:true, version:'1.5.1', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','local-frame-analysis','youtube-gemini-analysis','youtube-analysis-jobs','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
+    return res.end(JSON.stringify({ ok:true, version:'1.5.2', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','local-frame-analysis','youtube-gemini-analysis','youtube-analysis-jobs','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
   }
   if (req.method === 'POST' && url.pathname === '/api/platform') {
     try {
