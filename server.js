@@ -186,7 +186,7 @@ export async function analyzeYouTubeWithGemini(sourceUrl, prompt, apiKey, fetchI
   const response = await fetchImpl('https://generativelanguage.googleapis.com/v1beta/interactions', {
     method:'POST',
     headers:{ 'content-type':'application/json', 'x-goog-api-key':apiKey },
-    body:JSON.stringify({ model:'gemini-helium', store:false, input:[ { type:'video', uri:videoUrl }, { type:'text', text:instruction } ] }),
+    body:JSON.stringify({ model:'gemini-3.8-flash', store:false, input:[ { type:'video', uri:videoUrl }, { type:'text', text:instruction } ] }),
     signal:AbortSignal.timeout(180_000)
   });
   let data;
