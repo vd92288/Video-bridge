@@ -148,3 +148,22 @@ test('frames-only prompt explicitly forbids concluding the source is silent even
     }, detail);
   }
 });
+
+test('experimental two-FPS sampling changes only requested frame rate and reports it', async () => {
+  const inputs=[];
+  for (const fps of [1,2]) {
+    const r=await analyzeYouTubeWithGemini(url,'same prompt',key,async (_,options)=>{
+      inputs.push(JSON.parse(options.body));
+      return response(200,{output_text:'A visual observation.'});
+    },'standard',fps);
+    assert.equal(r.samplingFps,fps);
+  }
+  assert.equal(inputs[1].input[0].processing.fps,2);
+  inputs[1].input[0].processing.fps=1;
+  assert.deepEqual(inputs[0],inputs[1]);
+});
+test('invalid frame rates or combined high-detail 2FPS cannot reach provider', async () => {
+  for (const [detail,fps] of [['standard',0],['standard',3],['standard','2'],['high',2]]) {
+    await assert.rejects(analyzeYouTubeWithGemini(url,'',key,async()=>assert.fail('unexpected provider request'),detail,fps),/Invalid sampling FPS/);
+  }
+});

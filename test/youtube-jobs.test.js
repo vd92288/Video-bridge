@@ -26,9 +26,9 @@ test('job API returns promptly, then exposes completion or honest failure withou
   });
   const base = 'http://127.0.0.1:'+server.address().port;
   const url = base+'/api/analyze-youtube/jobs';
-  const post = source => realFetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:source})});
+  const post = (source,settings={}) => realFetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:source,...settings})});
   const health = await (await realFetch(base+'/api/health')).json();
-  assert.equal(health.version,'1.5.7');
+  assert.equal(health.version,'1.5.8');
   assert.equal(health.revision,'a'.repeat(40));
   assert.ok(health.features.includes('youtube-analysis-jobs'));
   assert.ok(health.features.includes('youtube-sampled-visual-frames'));
@@ -61,6 +61,15 @@ test('job API returns promptly, then exposes completion or honest failure withou
   assert.equal(failed.state,'failed');
   assert.match(failed.error,/Permission denied/);
   assert.equal(requests,2);
+  // The endpoint limits the experiment before making the provider request.
+  assert.equal((await post('https://youtu.be/jNQXAC9IVRw',{samplingFps:2})).status,400);
+  assert.equal(requests,2);
+  nextResponse=Promise.resolve({ok:true,status:200,json:async()=>({output_text:'00:04: visible detail'})});
+  const motionJob=await (await post('https://youtu.be/jNQXAC9IVRw',{samplingFps:2,referenceDurationSeconds:100})).json();
+  await new Promise(resolve=>setImmediate(resolve));
+  const motion=await (await realFetch(url+'/'+motionJob.jobId)).json();
+  assert.equal(motion.state,'complete');assert.equal(motion.result.samplingFps,2);
+  assert.equal(requests,3);
   const page = await realFetch(base+'/');
   const markup=await page.text();
   assert.match(markup,/id="youtubeEvidenceLinks"/);

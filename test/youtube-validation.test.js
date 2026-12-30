@@ -4,14 +4,14 @@ import { validateYouTube, STAGING } from '../scripts/validate-youtube.mjs';
 const revision = 'a'.repeat(40);
 const url = 'https://www.youtube.com/watch?v=xyI59gYMNjs';
 const health = {ok:true, revision, geminiConfigured:true, version:'1.5.4'};
-const complete = {state:'complete',result:{sourceUrl:url,model:'test',outputText:'00:05: presenter\n07:15: closing'}};
+const complete = {state:'complete',result:{sourceUrl:url,model:'test',analysisMode:'sampled-visual-frames',samplingFps:1,visualDetail:'standard',outputText:'00:05: presenter\n07:15: closing'}};
 function mock(responses) {
   let tick = 0; const calls = [];
   return {calls, dependencies:{
     now:()=>tick, wait:async n=>{tick+=n;}, maxWaitMs:12_000,
     fetchImpl:async (target,init)=>{
       assert.ok(target.startsWith(STAGING+'/'));
-      calls.push([target,init.method || 'GET']);
+      calls.push([target,init.method || 'GET',init.body]);
       const item=responses.shift();
       if(item instanceof Error) throw item;
       return new Response(JSON.stringify(item), {status:200});
@@ -21,7 +21,7 @@ function mock(responses) {
 test('single staging request records transport, elapsed, flags, and ungraded content', async ()=>{
   const m=mock([health,{jobId:'x'.repeat(32)},{state:'pending'},complete]);
   const r=await validateYouTube({url,revision,durationSeconds:434.6},m.dependencies);
-  assert.equal(r.transport,'complete');assert.equal(r.content,'ungraded');
+  assert.equal(r.transport,'complete');assert.equal(r.content,'ungraded');assert.equal(r.configurationMatched,true);
   assert.equal(r.elapsedSeconds,8);assert.equal(r.anchorsBeyondReference.length,1);
   assert.equal(m.calls.filter(c=>c[1]==='POST').length,1);
 });
@@ -51,4 +51,21 @@ test('high-detail probe requires a bounded reference duration', async () => {
  const m=mock([]);
  await assert.rejects(validateYouTube({url,revision,detail:'high',durationSeconds:121},m.dependencies),/at most 120/);
  assert.equal(m.calls.length,0);
+});
+
+test('2FPS probe requires bounded duration, standard resolution and exact numeric rate', async () => {
+ const m=mock([]);
+ for (const args of [{samplingFps:2},{samplingFps:2,durationSeconds:121},{samplingFps:2,durationSeconds:100,detail:'high'},{samplingFps:3}]) {
+  await assert.rejects(validateYouTube({url,revision,...args},m.dependencies),/FPS/);
+ }
+ assert.equal(m.calls.length,0);
+});
+test('2FPS probe sends requested rate once, flags mismatched response configuration', async () => {
+ const m=mock([health,{jobId:'x'.repeat(32)},complete]);
+ const r=await validateYouTube({url,revision,samplingFps:2,durationSeconds:100},m.dependencies);
+ const payload=JSON.parse(m.calls[1][2]);
+ assert.equal(payload.samplingFps,2);assert.equal(payload.referenceDurationSeconds,100);
+ assert.equal(r.transport,'complete');assert.equal(r.requestedSamplingFps,2);
+ assert.equal(r.configurationMatched,false);
+ assert.equal(m.calls.filter(c=>c[1]==='POST').length,1);
 });

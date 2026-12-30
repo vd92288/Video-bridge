@@ -212,3 +212,37 @@ sampling rate. Added a prompt regression test for both detail modes.
 These edits are unvalidated on live inference until a fresh staging
 test verifies the same problematic fixture and an unrelated ordinary
 clip. A response with unsupported claims remains a content failure.
+
+## v1.5.7 live regression results
+
+- Kīlauea lava-flow map standard retest: 5.81s primary. Correctly
+  disclosed audio unknown and described older purple flows, but conflated
+  the pre-eruption and May 16 date label across 17–19s. Partial.
+- Tenth distinct ordinary video: USGS Coastal Change Hazards Rodanthe
+  Tutorial https://www.youtube.com/watch?v=ZvlITDs9PII, 11.61s standard
+  primary. Public-domain official reference:
+  https://www.usgs.gov/media/videos/coastal-change-hazards-rodanthe-tutorial
+  (193.43s, 1280x720). Nine source anchors. Verified 21 sampled frames
+  and 15 anchor/transition frames; exact 1852 and 1997 historical
+  shoreline labels, share dialog URL at 163–166s, damaged coastline
+  intro and return at 174–177s, and closing URL/social handle matched.
+  No material visual error identified; audio not assessed. Visual pass.
+- USGS polar bear repeat: 11.38s standard primary. Ten canonical anchors.
+  Correctly states unknown audio yet again; 31s remains a title card,
+  actual bear visible by 33s and underwater 40–49s. Red tissue visible
+  at 20s rather than confirmed earlier; one credit misspelled. Partial.
+  Ten distinct videos completed transport, not ten visual passes.
+
+## Experimental temporal sampling
+
+v1.5.8 adds an opt-in 2FPS, standard-resolution developer experiment to
+the async job and probe only. The UI and legacy synchronous default are
+unchanged. See
+https://aistudio.google.com/docs/video-understanding#custom-frame-rate
+for the documented static FPS argument. 2FPS is restricted to a supplied
+reference duration of at most 120 seconds (not independent validation of
+the source duration). Combining high detail and 2FPS is rejected. The
+probe records requested/returned configuration and flags a mismatch;
+the returned metadata is what the app requested, not proof of provider
+decoding. Test same fixture and actual model on identical revision,
+with only 1FPS vs 2FPS changed. No audio or new paid service.
