@@ -18,6 +18,7 @@ function platformBlock(host){
 }
 
 async function loadVideo(){
+ if(loadBtn.disabled)return;
  const source=urlInput.value.trim(); if(!source){setStatus('Paste a YouTube, X, TikTok, Facebook, or direct video-file URL first.','error');return;}
  try{const u=new URL(source);if(!['http:','https:'].includes(u.protocol))throw Error();}catch{setStatus('Enter a valid http or https URL.','error');return;}
  loadBtn.disabled=true; $('shareStatus').textContent='';$('youtubeShareStatus').textContent=''; $('analysisControls').hidden=true;$('results').hidden=true;$('youtubeResult').hidden=true;$('playerWrap').hidden=true;youtubeAnalysis=null;sourceContext='';revokeFrames();player.pause();player.removeAttribute('src');player.load();currentSource=source;
@@ -54,9 +55,29 @@ async function loadVideo(){
 async function analyzeYouTube(source){
  $('analysisControls').hidden=true;$('playerWrap').hidden=true;$('results').hidden=true;$('youtubeResult').hidden=true;
  setStatus('Sending the public YouTube URL to Google Gemini for video and audio analysis…');
- const response=await fetch('/api/analyze-youtube',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:source,prompt:$('analysisPrompt').value})});
- const data=await response.json().catch(()=>({error:`Gemini request failed (HTTP ${response.status}).`}));
- if(!response.ok)throw Error(data.error||`Gemini request failed (HTTP ${response.status}).`);
+ const response=await fetch('/api/analyze-youtube/jobs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:source,prompt:$('analysisPrompt').value}),signal:AbortSignal.timeout(30000)});
+ const started=await response.json().catch(()=>({error:`Gemini request failed (HTTP ${response.status}).`}));
+ if(!response.ok||!started.jobId)throw Error(started.error||'Could not start video analysis.');
+ const deadline=Date.now()+220000; let data, failures=0;
+ while(Date.now()<deadline){
+  await new Promise(resolve=>setTimeout(resolve,2500));
+  let poll, progress;
+  try{
+   poll=await fetch(`/api/analyze-youtube/jobs/${encodeURIComponent(started.jobId)}`,{cache:'no-store',signal:AbortSignal.timeout(12000)});
+   if(poll.status>=500)throw Error('Temporary connection failure.');
+   progress=await poll.json();
+   failures=0;
+  }catch(error){
+   if(++failures>=3)throw Error('The server connection was interrupted while checking the analysis. No automatic resubmission was made.');
+   setStatus('Connection interrupted. Reconnecting to the existing analysis…');
+   continue;
+  }
+  if(!poll.ok)throw Error(progress.error||'Analysis could not be retrieved.');
+  if(progress.state==='failed')throw Error(progress.error||'Gemini could not analyze this video.');
+  if(progress.state==='complete'){data=progress.result;break;}
+  setStatus('Gemini is analyzing the video. Waiting for the result…');
+ }
+ if(!data)throw Error('Analysis took longer than expected. No automatic resubmission was made.');
  youtubeAnalysis=data;$('youtubeAnalysisText').textContent=data.outputText;$('youtubeShareStatus').textContent='';$('youtubeResult').hidden=false;
  setStatus('Gemini finished analyzing the public YouTube video. Review the timeline and observations below.','good');
 }

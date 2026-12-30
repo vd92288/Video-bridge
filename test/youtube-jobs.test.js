@@ -1,0 +1,61 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { server } from '../server.js';
+
+test('job API returns promptly, then exposes completion or honest failure without repeating requests', async t => {
+  const realFetch = globalThis.fetch;
+  const originalKey = process.env.GEMINI_API_KEY;
+  const originalRevision = process.env.RENDER_GIT_COMMIT;
+  process.env.GEMINI_API_KEY = 'fake-test-key';
+  process.env.RENDER_GIT_COMMIT = 'a'.repeat(40);
+  let requests = 0, nextResponse;
+  globalThis.fetch = async (url, options) => {
+    if (!String(url).startsWith('https://generativelanguage.googleapis.com/')) return realFetch(url, options);
+    requests++;
+    return await nextResponse;
+  };
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  t.after(async () => {
+    globalThis.fetch=realFetch;
+    if(originalKey===undefined)delete process.env.GEMINI_API_KEY;else process.env.GEMINI_API_KEY=originalKey;
+    if(originalRevision===undefined)delete process.env.RENDER_GIT_COMMIT;else process.env.RENDER_GIT_COMMIT=originalRevision;
+    await new Promise(resolve=>server.close(resolve));
+  });
+  const base = 'http://127.0.0.1:'+server.address().port;
+  const url = base+'/api/analyze-youtube/jobs';
+  const post = source => realFetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:source})});
+  const health = await (await realFetch(base+'/api/health')).json();
+  assert.equal(health.version,'1.5.1');
+  assert.equal(health.revision,'a'.repeat(40));
+  assert.ok(health.features.includes('youtube-analysis-jobs'));
+  assert.equal((await post('https://example.com/video')).status,400);
+  assert.equal(requests,0);
+  assert.equal((await realFetch(url+'/not-a-valid-id')).status,404);
+
+  let finish;
+  nextResponse = new Promise(resolve => { finish=resolve; });
+  const start = await post('https://youtu.be/jNQXAC9IVRw');
+  assert.equal(start.status,202);
+  const job = await start.json();
+  assert.equal(job.state,'pending');
+  assert.equal((await (await realFetch(url+'/'+job.jobId)).json()).state,'pending');
+  assert.equal(requests,1);
+  finish({ok:true,status:200,json:async()=>({output_text:'00:03: visible detail'})});
+  await new Promise(resolve=>setImmediate(resolve));
+  const complete = await (await realFetch(url+'/'+job.jobId)).json();
+  assert.equal(complete.state,'complete');
+  assert.equal(complete.result.outputText,'00:03: visible detail');
+  assert.equal(complete.result.model,'gemini-3.8-flash');
+  assert.equal(requests,1);
+
+  nextResponse = Promise.resolve({ok:false,status:403,json:async()=>({error:{message:'Permission denied'}})});
+  const errorJob = await (await post('https://youtu.be/jNQXAC9IVRw')).json();
+  await new Promise(resolve=>setImmediate(resolve));
+  const failed = await (await realFetch(url+'/'+errorJob.jobId)).json();
+  assert.equal(failed.state,'failed');
+  assert.match(failed.error,/Permission denied/);
+  assert.equal(requests,2);
+});

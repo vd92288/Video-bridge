@@ -18,6 +18,18 @@ const X_API_RATE_LIMIT = 10;
 const GEMINI_RATE_LIMIT = 5;
 const rateBuckets = new Map();
 const reviews = new Map();
+const youtubeJobs = new Map();
+const YOUTUBE_JOB_TTL_MS = 10 * 60 * 1000;
+const YOUTUBE_JOB_MAX = 30;
+const YOUTUBE_JOB_ACTIVE_MAX = 3;
+function trimYouTubeJobs() {
+  const now = Date.now();
+  for (const [id, job] of youtubeJobs) if (job.state !== 'pending' && job.expiresAt <= now) youtubeJobs.delete(id);
+}
+function sendJson(res, status, payload) {
+  res.writeHead(status, {'content-type':'application/json','cache-control':'no-store'});
+  return res.end(JSON.stringify(payload));
+}
 const REVIEW_TTL_MS = 30 * 60 * 1000;
 const REVIEW_MAX_BYTES = 12 * 1024 * 1024;
 const REVIEW_STORE_MAX_BYTES = 80 * 1024 * 1024;
@@ -329,7 +341,7 @@ const server = http.createServer(async (req, res) => {
   try { url = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400); return res.end('Bad request.'); }
   if (req.method === 'GET' && url.pathname === '/api/health') {
     res.writeHead(200, { 'content-type':'application/json', 'cache-control':'no-store' });
-    return res.end(JSON.stringify({ ok:true, version:'1.5.0', features:['direct-video-url','local-frame-analysis','youtube-gemini-analysis','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
+    return res.end(JSON.stringify({ ok:true, version:'1.5.1', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','local-frame-analysis','youtube-gemini-analysis','youtube-analysis-jobs','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
   }
   if (req.method === 'POST' && url.pathname === '/api/platform') {
     try {
@@ -367,6 +379,45 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(status, { 'content-type':'application/json', 'cache-control':'no-store' });
       return res.end(JSON.stringify({ error:error.message || 'Unable to resolve this X video.' }));
     }
+  }
+  // A local ephemeral job keeps long model requests off the HTTP gateway.
+  // A cryptographically random ID is a temporary bearer token, not a public list.
+  if (req.method === 'POST' && url.pathname === '/api/analyze-youtube/jobs') {
+    if (rateLimited(`gemini:${req.socket.remoteAddress || 'unknown'}`, GEMINI_RATE_LIMIT)) return sendJson(res, 429, { error:'Too many analysis requests. Please wait one minute.' });
+    try {
+      const body = await readJsonBody(req, 24 * 1024);
+      const video = normalizeYouTubeUrl(String(body.url || ''));
+      const prompt = String(body.prompt || '').slice(0, 6000);
+      if (!process.env.GEMINI_API_KEY) return sendJson(res, 503, { error:'Gemini is not configured on this server.' });
+      trimYouTubeJobs();
+      const active = [...youtubeJobs.values()].filter(job => job.state === 'pending').length;
+      if (active >= YOUTUBE_JOB_ACTIVE_MAX || youtubeJobs.size >= YOUTUBE_JOB_MAX) return sendJson(res, 503, {error:'Video analysis is busy. Please try again later.'});
+      const id = randomBytes(24).toString('base64url');
+      const job = { state:'pending', expiresAt:0 };
+      youtubeJobs.set(id, job);
+      sendJson(res, 202, { jobId:id, state:job.state });
+      void (async () => {
+        try {
+          job.result = await analyzeYouTubeWithGemini(video, prompt, process.env.GEMINI_API_KEY);
+          job.state = 'complete';
+        } catch (error) {
+          job.error = String(error?.message || 'Video analysis failed.').slice(0,2000);
+          job.state = 'failed';
+        } finally {
+          job.expiresAt = Date.now() + YOUTUBE_JOB_TTL_MS;
+        }
+      })();
+      return;
+    } catch (error) { return sendJson(res, 400, { error:error.message || 'Could not start analysis.' }); }
+  }
+  if (req.method === 'GET' && url.pathname.startsWith('/api/analyze-youtube/jobs/')) {
+    trimYouTubeJobs();
+    const id = url.pathname.slice('/api/analyze-youtube/jobs/'.length);
+    const job = /^[A-Za-z0-9_-]{32}$/.test(id) ? youtubeJobs.get(id) : undefined;
+    if (!job) return sendJson(res, 404, {error:'Analysis expired or the server restarted. Please start a new analysis.'});
+    if (job.state === 'complete') return sendJson(res, 200, { state:job.state, result:job.result });
+    if (job.state === 'failed') return sendJson(res, 200, { state:job.state, error:job.error });
+    return sendJson(res, 200, { state:job.state });
   }
   if (req.method === 'POST' && url.pathname === '/api/analyze-youtube') {
     if (rateLimited(`gemini:${req.socket.remoteAddress || 'unknown'}`, GEMINI_RATE_LIMIT)) { res.writeHead(429, { 'retry-after':'60', 'content-type':'application/json' }); return res.end(JSON.stringify({ error:'Too many analysis requests. Please wait one minute.' })); }
