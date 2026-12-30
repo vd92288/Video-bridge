@@ -28,7 +28,7 @@ test('job API returns promptly, then exposes completion or honest failure withou
   const url = base+'/api/analyze-youtube/jobs';
   const post = (source,settings={}) => realFetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:source,...settings})});
   const health = await (await realFetch(base+'/api/health')).json();
-  assert.equal(health.version,'1.5.9');
+  assert.equal(health.version,'1.5.10');
   assert.equal(health.revision,'a'.repeat(40));
   assert.ok(health.features.includes('youtube-analysis-jobs'));
   assert.ok(health.features.includes('youtube-sampled-visual-frames'));
@@ -70,6 +70,19 @@ test('job API returns promptly, then exposes completion or honest failure withou
   const motion=await (await realFetch(url+'/'+motionJob.jobId)).json();
   assert.equal(motion.state,'complete');assert.equal(motion.result.samplingFps,2);
   assert.equal(requests,3);
+  // Five POSTs have used the local limiter. Use a fake clock only in this
+  // mock test to prove the next window resets, without changing runtime policy.
+  assert.equal((await post('https://youtu.be/jNQXAC9IVRw',{thinkingLevel:'low'})).status,429);
+  const realNow=Date.now;
+  const timeMock=t.mock.method(Date,'now',()=>realNow()+61_000);
+  assert.equal((await post('https://youtu.be/jNQXAC9IVRw',{thinkingLevel:'low'})).status,400);
+  assert.equal(requests,3);
+  const thoughtJob=await (await post('https://youtu.be/jNQXAC9IVRw',{thinkingLevel:'low',referenceDurationSeconds:100})).json();
+  await new Promise(resolve=>setImmediate(resolve));
+  const thought=await (await realFetch(url+'/'+thoughtJob.jobId)).json();
+  assert.equal(thought.state,'complete');assert.equal(thought.result.thinkingLevel,'low');
+  assert.equal(requests,4);
+  timeMock.mock.restore();
   const page = await realFetch(base+'/');
   const markup=await page.text();
   assert.match(markup,/id="youtubeEvidenceLinks"/);

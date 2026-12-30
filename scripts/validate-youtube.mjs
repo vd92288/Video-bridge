@@ -8,7 +8,7 @@ export const PROMPT = 'Describe the visual sequence from beginning to end, with 
 
 // Explicit one-video staging probe. Never resubmit on errors; content grading
 // requires independent human evidence. No credentials or original media needed.
-export async function validateYouTube({ url, revision, durationSeconds = null, detail = 'standard', samplingFps = 1 }, {
+export async function validateYouTube({ url, revision, durationSeconds = null, detail = 'standard', samplingFps = 1, thinkingLevel = 'minimal' }, {
   fetchImpl = fetch, now = () => performance.now(), wait = sleep,
   maxWaitMs = 200_000, pollMs = 4_000
 } = {}) {
@@ -24,7 +24,9 @@ export async function validateYouTube({ url, revision, durationSeconds = null, d
   if (detail === 'high' && (durationSeconds === null || durationSeconds > 120)) throw new Error('High-detail experiments require a reference duration of at most 120 seconds.');
   if (![1,2].includes(samplingFps) || (detail === 'high' && samplingFps !== 1)) throw new Error('Invalid sampling FPS setting. Use 1 or 2; high detail requires 1 FPS.');
   if (samplingFps === 2 && (durationSeconds === null || durationSeconds > 120)) throw new Error('Two-FPS experiments require a reference duration of at most 120 seconds.');
-  const report = { requestedSamplingFps:samplingFps, requestedVisualDetail:detail, sourceUrl: source.href, expectedRevision: revision,
+  if (!['minimal','low'].includes(thinkingLevel) || (thinkingLevel === 'low' && (detail !== 'standard' || samplingFps !== 1))) throw new Error('Invalid thinking level: low requires standard detail and 1 FPS.');
+  if (thinkingLevel === 'low' && (durationSeconds === null || durationSeconds > 120)) throw new Error('Low-thinking experiments require a reference duration of at most 120 seconds.');
+  const report = { requestedThinkingLevel:thinkingLevel, requestedSamplingFps:samplingFps, requestedVisualDetail:detail, sourceUrl: source.href, expectedRevision: revision,
     checkedAt: new Date().toISOString(), referenceDurationSeconds: durationSeconds,
     transport: 'not_started', content: 'ungraded' };
   const call = async (path, init = {}, timeout = 25_000) => {
@@ -45,7 +47,7 @@ export async function validateYouTube({ url, revision, durationSeconds = null, d
     report.transport = 'unknown';
     const path = '/api/analyze-youtube/jobs';
     const job = await call(path, { method: 'POST', headers: {'content-type':'application/json'},
-      body: JSON.stringify({ url: source.href, prompt: PROMPT, detail, samplingFps, referenceDurationSeconds:durationSeconds }) });
+      body: JSON.stringify({ url: source.href, prompt: PROMPT, detail, samplingFps, thinkingLevel, referenceDurationSeconds:durationSeconds }) });
     if (!/^[A-Za-z0-9_-]{32}$/.test(job.jobId || '')) throw new Error('Invalid job ID; no resubmission.');
     while (now() - started < maxWaitMs) {
       const remaining = maxWaitMs - (now() - started);
@@ -65,7 +67,8 @@ export async function validateYouTube({ url, revision, durationSeconds = null, d
       report.analysisMode = state.result.analysisMode || null;
       report.samplingFps = state.result.samplingFps || null;
       report.visualDetail = state.result.visualDetail || null;
-      report.configurationMatched = report.analysisMode === 'sampled-visual-frames' && report.samplingFps === samplingFps && report.visualDetail === detail;
+      report.thinkingLevel = state.result.thinkingLevel || null;
+      report.configurationMatched = report.analysisMode === 'sampled-visual-frames' && report.samplingFps === samplingFps && report.visualDetail === detail && report.thinkingLevel === thinkingLevel;
       report.outputText = state.result.outputText;
       const anchors = youtubeEvidenceLinks(state.result.sourceUrl, state.result.outputText);
       report.anchors = anchors;
@@ -83,13 +86,13 @@ export async function validateYouTube({ url, revision, durationSeconds = null, d
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [flag, url, revision, duration, detail, fps] = process.argv.slice(2);
+  const [flag, url, revision, duration, detail, fps, thinking] = process.argv.slice(2);
   if (flag !== '--live' || !url || !revision) {
-    console.error('Usage: node scripts/validate-youtube.mjs --live <ordinary-public-youtube-url> <expected-staging-sha> [reference-duration-seconds] [standard|high] [1|2]');
+    console.error('Usage: node scripts/validate-youtube.mjs --live <ordinary-public-youtube-url> <expected-staging-sha> [reference-duration-seconds] [standard|high] [1|2] [minimal|low]');
     process.exitCode = 2;
   } else {
     try {
-      const report = await validateYouTube({ url, revision, durationSeconds: duration === undefined ? null : Number(duration), detail:detail || 'standard', samplingFps:fps === undefined ? 1 : Number(fps) });
+      const report = await validateYouTube({ url, revision, durationSeconds: duration === undefined ? null : Number(duration), detail:detail || 'standard', samplingFps:fps === undefined ? 1 : Number(fps), thinkingLevel:thinking || 'minimal' });
       console.log(JSON.stringify(report, null, 2));
       if (report.transport !== 'complete' || !report.configurationMatched) process.exitCode = 1;
     } catch (error) { console.error(error.message); process.exitCode = 2; }

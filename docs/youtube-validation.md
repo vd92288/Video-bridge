@@ -271,3 +271,57 @@ with only 1FPS vs 2FPS changed. No audio or new paid service.
   prompting and that canonical links use the representative time
   instead of the parenthetical range. No arbitrary time shifting,
   no model/FPS/default or frontend change. Live comparison pending.
+
+## v1.5.9 live anchor comparison (Dec 30, 5:30 PM ET)
+
+All three ordinary links completed using the actual primary,
+standard 1FPS, frames-only, exact e8c0a99e60c9417afd7f55269439fbcd4dd42dfe.
+
+- Polar bear, 10.44s; seven links. The underwater observation now
+  points to 40s (water visible) instead of the earlier incorrect 31s
+  title card. However, independently sampled exact frames show 1s
+  black, 10s ice rather than feeding, 23s still fading ice rather
+  than the research text card, 88s beginning a different text card
+  rather than the final credits. Credits are visible around 95s.
+  Fifteen exact/nearby frames checked. Partial, not a clean pass.
+- Kīlauea map, 5.56s; five links. Opening logo still assigned to
+  black 0s, 18s conflates pre-eruption with May 16, 20s is May 16
+  not May 28 (21s), and 60s is final map, not credits (61s).
+  Broad map interpretation correct; persistent timing errors.
+  Partial. No arbitrary offset applied.
+- Eleventh distinct ordinary clip: USGS Gas Hydrates Lab
+  https://www.youtube.com/watch?v=U46XOoU0DrM; 15.92s;
+  404.67s, 1280x720 independent public-domain reference
+  https://www.usgs.gov/media/videos/usgs-gas-hydrates-lab.
+  Ten valid links, no out-of-duration links. Checked 23 exact/
+  nearby frames in addition to initial 30-frame reference review.
+  Main visual sequence and many anchors accurate, including
+  visible Steve Kirby credit at 131s, world map at 151s,
+  laboratory apparatus at 187/211s, magazine covers at 294s,
+  microscopy at 334s. But 2s is black, not the USGS logo;
+  52s shows a scientist in the lab but not the whole cited detail;
+  timeline ends at ~351s and misses final 54s including funding
+  slide at 395s and USGS logo at 403s. Partial visual result.
+  Audio unknown correctly disclosed on all three runs.
+
+Eleven transport completions across distinct videos; content
+reliability gate remains unmet. More representative-anchor prompting
+alone did not solve time errors.
+
+## v1.5.10 controlled reasoning experiment
+
+Google's official https://aistudio.google.com/docs/thinking#thinking-levels
+lists minimal and low as supported for both of our models. The existing
+minimal level is near-off reasoning. Expose opt-in low thinking on
+the async endpoint and staging probe only, for standard 1FPS videos
+with a supplied reference duration <=120s; this duration is a
+caller-provided constraint, not independently verified. No increase in
+output budget, no change in prompt, model, resolution, default,
+UI or audio policy. Probe now checks returned thinkingLevel along with
+other requested configuration. Verify minimal vs low on same staging
+revision and same actual model, with all other variables identical.
+The 2000-token limit includes thought tokens and may truncate the
+experimental result; incomplete status is rejected, never counted as
+a success or automatically retried. No improvement claimed before
+independent content grading. 34 local tests pass, including rejection
+of invalid settings, incomplete responses and local limiter reset.

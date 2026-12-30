@@ -181,3 +181,27 @@ test('YouTube timeline anchors request visible evidence instead of guessed scene
     return response(200,{output_text:'- 00:42: underwater view (approximate scene range 00:35–00:49)'});
   });
 });
+
+test('low thinking changes only configured reasoning level, not visual input or output cap', async()=>{
+  const requests=[];
+  for(const thinking of ['minimal','low']){
+    const r=await analyzeYouTubeWithGemini(url,'',key,async(_,o)=>{
+      requests.push(JSON.parse(o.body));return response(200,{status:'completed',output_text:'00:05: observation'});
+    },'standard',1,thinking);
+    assert.equal(r.thinkingLevel,thinking);
+  }
+  assert.equal(requests[0].generation_config.thinking_level,'minimal');
+  assert.equal(requests[1].generation_config.thinking_level,'low');
+  requests[1].generation_config.thinking_level='minimal';
+  assert.deepEqual(requests[0],requests[1]);
+});
+test('invalid thinking profile does not reach provider; incomplete output is rejected',async()=>{
+  for(const [detail,fps,thinking] of [['standard',1,'high'],['high',1,'low'],['standard',2,'low']]){
+    await assert.rejects(analyzeYouTubeWithGemini(url,'',key,async()=>assert.fail('unexpected provider call'),detail,fps,thinking),/thinking level/);
+  }
+  let calls=0;
+  await assert.rejects(analyzeYouTubeWithGemini(url,'',key,async()=>{
+    calls++;return response(200,{status:'incomplete',output_text:'Truncated'});
+  },'standard',1,'low'),/no video analysis/);
+  assert.equal(calls,1);
+});

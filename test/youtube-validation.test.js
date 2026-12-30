@@ -4,7 +4,7 @@ import { validateYouTube, STAGING } from '../scripts/validate-youtube.mjs';
 const revision = 'a'.repeat(40);
 const url = 'https://www.youtube.com/watch?v=xyI59gYMNjs';
 const health = {ok:true, revision, geminiConfigured:true, version:'1.5.4'};
-const complete = {state:'complete',result:{sourceUrl:url,model:'test',analysisMode:'sampled-visual-frames',samplingFps:1,visualDetail:'standard',outputText:'00:05: presenter\n07:15: closing'}};
+const complete = {state:'complete',result:{sourceUrl:url,model:'test',analysisMode:'sampled-visual-frames',samplingFps:1,visualDetail:'standard',thinkingLevel:'minimal',outputText:'00:05: presenter\n07:15: closing'}};
 function mock(responses) {
   let tick = 0; const calls = [];
   return {calls, dependencies:{
@@ -68,4 +68,19 @@ test('2FPS probe sends requested rate once, flags mismatched response configurat
  assert.equal(r.transport,'complete');assert.equal(r.requestedSamplingFps,2);
  assert.equal(r.configurationMatched,false);
  assert.equal(m.calls.filter(c=>c[1]==='POST').length,1);
+});
+
+test('low-thinking probe is bounded and records matched configuration',async()=>{
+  const m=mock([health,{jobId:'x'.repeat(32)},{...complete,result:{...complete.result,thinkingLevel:'low'}}]);
+  const r=await validateYouTube({url,revision,durationSeconds:100,thinkingLevel:'low'},m.dependencies);
+  assert.equal(JSON.parse(m.calls[1][2]).thinkingLevel,'low');
+  assert.equal(r.thinkingLevel,'low');assert.equal(r.configurationMatched,true);
+  assert.equal(m.calls.filter(c=>c[1]==='POST').length,1);
+});
+test('rejects invalid or unbounded thinking experiments before network access',async()=>{
+  const m=mock([]);
+  for(const args of [{thinkingLevel:'high'},{thinkingLevel:'low'},{thinkingLevel:'low',durationSeconds:121},{thinkingLevel:'low',durationSeconds:100,detail:'high'},{thinkingLevel:'low',durationSeconds:100,samplingFps:2}]) {
+    await assert.rejects(validateYouTube({url,revision,...args},m.dependencies),/thinking/i);
+  }
+  assert.equal(m.calls.length,0);
 });
