@@ -174,3 +174,41 @@ pending; no extra request was sent during this pass.
 ```sh
 node scripts/validate-youtube.mjs --live '<ordinary-watch-url>' '<staging-commit-sha>' 17.650967 high
 ```
+
+## Comparative detail experiment and audio-scope defect
+
+- Uranus high detail on v1.5.6: 17.48s primary, same reference as the
+  standard v1.5.5 result (5.84s). Removed the explicit two-target claim
+  and incorrect SETI credit, but one timeline sentence still used plural
+  highlighted objects. Encouraging, not a controlled comparison across
+  identical revisions; partial.
+- Ninth distinct ordinary link, USGS Kīlauea lava-flow timelapse
+  https://www.youtube.com/watch?v=lr_Gqu7HGPM, independently verified
+  public-domain reference
+  https://www.usgs.gov/media/videos/kilauea-volcano-eruption-lava-flow-timelapse
+  (72.12s, 1920x1080). Standard v1.5.6 on exact revision
+  2136aa770b203967e60917d05c3b0bf5dfe062c1, primary, 10.67s.
+  Six canonical anchors, within reference duration. Correct red flow
+  growth, title and dates, historical flows and PGV, but omitted old
+  purple outlines, misplaced date label, had minor transition errors
+  and incorrectly inferred that audio was absent from frames-only input.
+  Partial content, successful transport.
+- Same fixture and exact revision, high detail, same actual primary
+  model, 11.68s. Twelve valid source links. Correctly distinguished
+  purple old-flow outlines and yellow PGV polygon, removed the false
+  date-position claim. More specific observations, but several
+  transition times are approximately one second early (pre-eruption
+  title at 16s vs map transition 17s, May 16 at 18s vs 19s, May 28 at
+  20s vs 21s, attribution 60s vs 61s). Still inferred audio absence
+  despite frames-only evidence. Partial; higher spatial resolution
+  helped map details but did not fix temporal accuracy or audio scope.
+  This is one matched pair, not sufficient to change the default.
+
+v1.5.7 explicitly forbids both positive and negative source-audio
+claims, provides a fixed scope statement for audio limitations, and
+encourages representative approximate ranges instead of guessed rapid
+transition boundaries. No changes to resolution, model, output cap or
+sampling rate. Added a prompt regression test for both detail modes.
+These edits are unvalidated on live inference until a fresh staging
+test verifies the same problematic fixture and an unrelated ordinary
+clip. A response with unsupported claims remains a content failure.

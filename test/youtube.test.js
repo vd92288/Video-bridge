@@ -131,3 +131,20 @@ test('high visual detail uses documented resolution while retaining frames-only 
 test('invalid detail setting cannot reach provider', async () => {
   await assert.rejects(analyzeYouTubeWithGemini(url, '', key, async () => assert.fail('unexpected request'), 'ultra_high'), /Invalid visual detail/);
 });
+
+test('frames-only prompt explicitly forbids concluding the source is silent even if requested', async () => {
+  for (const detail of ['standard','high']) {
+    await analyzeYouTubeWithGemini(url, 'Is there music? Is the video silent?', key, async (_,options) => {
+      const body = JSON.parse(options.body);
+      assert.deepEqual(body.input[0].processing, {type:'static',fps:1,content_layers:['frames']});
+      const prompt = body.input[1].text;
+      assert.match(prompt, /Missing audio input is NOT evidence that the original video is silent/);
+      assert.match(prompt, /Never assert that sound, dialogue, music or narration is present OR absent/);
+      assert.match(prompt, /Audio and dialogue were not analyzed; their presence or absence is unknown/);
+      assert.match(prompt, /Visible captions or on-screen text are visual observations, not evidence of audible words/);
+      assert.match(prompt, /prefer a broader approximate range/);
+      assert.match(prompt, /Is there music\? Is the video silent\?/);
+      return response(200,{output_text:'Visual observations only.'});
+    }, detail);
+  }
+});
