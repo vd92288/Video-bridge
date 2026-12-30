@@ -118,3 +118,16 @@ test('asks for visible evidence before asserting specific identifiers and acknow
     return response(200,{output_text:'Visible details only.'});
   });
 });
+
+test('high visual detail uses documented resolution while retaining frames-only sampling', async () => {
+  const result = await analyzeYouTubeWithGemini(url, '', key, async (_, options) => {
+    const video = JSON.parse(options.body).input[0];
+    assert.equal(video.resolution, 'high');
+    assert.deepEqual(video.processing, {type:'static',fps:1,content_layers:['frames']});
+    return response(200,{output_text:'Visible details.'});
+  }, 'high');
+  assert.equal(result.visualDetail, 'high');
+});
+test('invalid detail setting cannot reach provider', async () => {
+  await assert.rejects(analyzeYouTubeWithGemini(url, '', key, async () => assert.fail('unexpected request'), 'ultra_high'), /Invalid visual detail/);
+});

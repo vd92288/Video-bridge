@@ -136,3 +136,41 @@ The `--live` flag is required to avoid accidental inference calls.
   public-domain squid or previously problematic seven-minute sample; check
   that no spoken evidence is asserted. A new clean result is needed before
   counting the change as validated.
+
+## v1.5.5 live comparison and eighth distinct test
+
+- NOAA squid retest: 16.14s primary, same 93.46s authorized source and
+  independently sampled reference frames. Four valid time anchors. Broad
+  visual timeline matched and response correctly declined audio/dialogue
+  claims. Confirmed live frames-only request mode and updated UI label.
+- NASA's silent Uranus new-moon time-lapse,
+  https://www.youtube.com/watch?v=pLocqALzX7M, completed in 5.84s on
+  v1.5.5 primary. Official reference
+  https://science.nasa.gov/asset/webb/uranus-new-moon/ (17.65s, 1920x1080).
+  Ten reference frames plus high-resolution checks at 1, 3, 9, 12 and 15s
+  confirmed the labeled moon diagram, observing times from 01:05:39 to
+  06:54:35 UT, rings, and credits. Three playback links within duration.
+  However, the report claimed two highlighted circular targets; the
+  reference shows one encircled moon moving around the planet. It also
+  added SETI to a credit which only names SwRI. Partial content grade,
+  not a clean pass. Eight distinct transport completions, not eight
+  content passes.
+
+## Experimental high-detail probe
+
+Google's current [media resolution documentation](https://aistudio.google.com/docs/media-resolution)
+states that low and medium use similar video token allocation (70 per sampled
+frame) while high uses about 280 per frame, intended for small details and
+dense on-screen text. The v1.5.6 staging-only candidate keeps the standard
+default and adds an explicit experimental high setting for the async job
+endpoint and developer probe. Frame sampling stays at 1 FPS, frames only;
+model, prompt and output cap are otherwise unchanged for comparison.
+The probe requires an independently known reference duration no greater
+than 120 seconds for high mode. This is a developer-side restriction,
+not a guarantee of actual video duration. No high-detail option appears
+in the user interface yet. 23 local tests pass. Live comparison remains
+pending; no extra request was sent during this pass.
+
+```sh
+node scripts/validate-youtube.mjs --live '<ordinary-watch-url>' '<staging-commit-sha>' 17.650967 high
+```

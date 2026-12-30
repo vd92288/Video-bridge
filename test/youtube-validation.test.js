@@ -46,3 +46,9 @@ test('rejects Shorts before any network access',async()=>{
  await assert.rejects(validateYouTube({url:'https://www.youtube.com/shorts/xyI59gYMNjs',revision},m.dependencies),/ordinary/);
  assert.equal(m.calls.length,0);
 });
+
+test('high-detail probe requires a bounded reference duration', async () => {
+ const m=mock([]);
+ await assert.rejects(validateYouTube({url,revision,detail:'high',durationSeconds:121},m.dependencies),/at most 120/);
+ assert.equal(m.calls.length,0);
+});

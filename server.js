@@ -188,9 +188,12 @@ export async function analyzeFramesWithGemini(frames, prompt, sourceContext, api
   return { model:'gemini-3.1-flash', outputText, frameCount:frames.length, createdAt:new Date().toISOString() };
 }
 
-export async function analyzeYouTubeWithGemini(sourceUrl, prompt, apiKey, fetchImpl = fetch) {
+export async function analyzeYouTubeWithGemini(sourceUrl, prompt, apiKey, fetchImpl = fetch, detail = 'standard') {
   if (!apiKey) throw new Error('Gemini is not configured on this server. Add GEMINI_API_KEY in the hosting environment.');
   const videoUrl = normalizeYouTubeUrl(sourceUrl);
+  if (!['standard','high'].includes(detail)) throw new Error('Invalid visual detail setting.');
+  const videoInput = {type:'video',uri:videoUrl,processing:{type:'static',fps:1,content_layers:['frames']}};
+  if (detail === 'high') videoInput.resolution = 'high';
   const instruction = [
     'You are analyzing sampled visual frames from the actual public YouTube video. Do not infer content from the title or URL. Audio and speech are not supplied; do not claim to hear dialogue, sound or music.',
     'Provide an evidence-led analysis of the available video input. Sampling may omit subtle or brief changes; do not imply that every frame was inspected.',
@@ -212,7 +215,7 @@ export async function analyzeYouTubeWithGemini(sourceUrl, prompt, apiKey, fetchI
       response = await fetchImpl('https://generativelanguage.googleapis.com/v1beta/interactions', {
         method:'POST',
         headers:{ 'content-type':'application/json', 'x-goog-api-key':apiKey },
-        body:JSON.stringify({ model, store:false, generation_config:{ thinking_level:'minimal', max_output_tokens:2000 }, input:[ { type:'video', uri:videoUrl, processing:{type:'static',fps:1,content_layers:['frames']} }, { type:'text', text:instruction } ] }),
+        body:JSON.stringify({ model, store:false, generation_config:{ thinking_level:'minimal', max_output_tokens:2000 }, input:[ videoInput, { type:'text', text:instruction } ] }),
         signal:AbortSignal.timeout(90_000)
       });
     } catch (error) {
@@ -236,7 +239,7 @@ export async function analyzeYouTubeWithGemini(sourceUrl, prompt, apiKey, fetchI
     }
     const outputText = extractInteractionText(data);
     if (!outputText) throw new Error('Gemini returned no video analysis. The video may be unavailable, restricted, or unsupported.');
-    return { sourceUrl:videoUrl, model, analysisMode:'sampled-visual-frames', samplingFps:1, outputText, createdAt:new Date().toISOString() };
+    return { sourceUrl:videoUrl, model, analysisMode:'sampled-visual-frames', samplingFps:1, visualDetail:detail, outputText, createdAt:new Date().toISOString() };
   }
 }
 
@@ -362,7 +365,7 @@ const server = http.createServer(async (req, res) => {
   try { url = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400); return res.end('Bad request.'); }
   if (req.method === 'GET' && url.pathname === '/api/health') {
     res.writeHead(200, { 'content-type':'application/json', 'cache-control':'no-store' });
-    return res.end(JSON.stringify({ ok:true, version:'1.5.5', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','local-frame-analysis','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
+    return res.end(JSON.stringify({ ok:true, version:'1.5.6', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','local-frame-analysis','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
   }
   if (req.method === 'POST' && url.pathname === '/api/platform') {
     try {
@@ -409,6 +412,8 @@ const server = http.createServer(async (req, res) => {
       const body = await readJsonBody(req, 24 * 1024);
       const video = normalizeYouTubeUrl(String(body.url || ''));
       const prompt = String(body.prompt || '').slice(0, 6000);
+      const detail = body.detail ?? 'standard';
+      if (!['standard','high'].includes(detail)) throw new Error('Invalid visual detail setting.');
       if (!process.env.GEMINI_API_KEY) return sendJson(res, 503, { error:'Gemini is not configured on this server.' });
       trimYouTubeJobs();
       const active = [...youtubeJobs.values()].filter(job => job.state === 'pending').length;
@@ -419,7 +424,7 @@ const server = http.createServer(async (req, res) => {
       sendJson(res, 202, { jobId:id, state:job.state });
       void (async () => {
         try {
-          job.result = await analyzeYouTubeWithGemini(video, prompt, process.env.GEMINI_API_KEY);
+          job.result = await analyzeYouTubeWithGemini(video, prompt, process.env.GEMINI_API_KEY, fetch, detail);
           job.state = 'complete';
         } catch (error) {
           job.error = String(error?.message || 'Video analysis failed.').slice(0,2000);
