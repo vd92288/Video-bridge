@@ -183,21 +183,31 @@ export async function analyzeYouTubeWithGemini(sourceUrl, prompt, apiKey, fetchI
     'When a detail matters, give the closest available timestamp. Finish with unresolved questions and notable limitations.',
     `User's focus: ${String(prompt || '').trim() || 'What happens in this video, what details may have been overlooked, and what is the most defensible interpretation?'}`
   ].join('\n\n');
-  const response = await fetchImpl('https://generativelanguage.googleapis.com/v1beta/interactions', {
-    method:'POST',
-    headers:{ 'content-type':'application/json', 'x-goog-api-key':apiKey },
-    body:JSON.stringify({ model:'gemini-3.8-flash', store:false, input:[ { type:'video', uri:videoUrl }, { type:'text', text:instruction } ] }),
-    signal:AbortSignal.timeout(180_000)
-  });
-  let data;
-  try { data = await response.json(); } catch { throw new Error(`Gemini returned an unreadable response (HTTP ${response.status}).`); }
-  if (!response.ok) {
-    const detail = data?.error?.message || `HTTP ${response.status}`;
-    throw new Error(`Gemini could not analyze this YouTube video: ${detail}`);
+  // Try one documented, video-capable fallback only if Google explicitly
+  // reports temporary capacity trouble. No duplicate requests on quota,
+  // permission, invalid-input or network/timeout failures.
+  const models = ['gemini-3.8-flash', 'gemini-3.6-flash'];
+  for (const [index, model] of models.entries()) {
+    const response = await fetchImpl('https://generativelanguage.googleapis.com/v1beta/interactions', {
+      method:'POST',
+      headers:{ 'content-type':'application/json', 'x-goog-api-key':apiKey },
+      body:JSON.stringify({ model, store:false, input:[ { type:'video', uri:videoUrl }, { type:'text', text:instruction } ] }),
+      signal:AbortSignal.timeout(90_000)
+    });
+    let data;
+    try { data = await response.json(); } catch { throw new Error(`Gemini returned an unreadable response (HTTP ${response.status}).`); }
+    if (!response.ok) {
+      const detail = data?.error?.message || `HTTP ${response.status}`;
+      const unavailable = response.status === 503 || /high demand|temporarily overloaded|overloaded|capacity unavailable/i.test(detail);
+      if (unavailable && index + 1 < models.length) continue;
+      const error = new Error(`Gemini could not analyze this YouTube video: ${detail}`);
+      error.statusCode = unavailable ? 503 : response.status === 429 ? 429 : 400;
+      throw error;
+    }
+    const outputText = extractInteractionText(data);
+    if (!outputText) throw new Error('Gemini returned no video analysis. The video may be unavailable, restricted, or unsupported.');
+    return { sourceUrl:videoUrl, model, outputText, createdAt:new Date().toISOString() };
   }
-  const outputText = extractInteractionText(data);
-  if (!outputText) throw new Error('Gemini returned no video analysis. The video may be unavailable, restricted, or unsupported.');
-  return { sourceUrl:videoUrl, model:'gemini-helium', outputText, createdAt:new Date().toISOString() };
 }
 
 
@@ -367,7 +377,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type':'application/json', 'cache-control':'no-store' });
       return res.end(JSON.stringify(result));
     } catch (error) {
-      const status = /not configured/i.test(error.message) ? 503 : /timed out|TimeoutError/i.test(error.message) ? 504 : 400;
+      const status = error.statusCode || (/not configured/i.test(error.message) ? 503 : /timed out|TimeoutError/i.test(error.message) ? 504 : 400);
       res.writeHead(status, { 'content-type':'application/json', 'cache-control':'no-store' });
       return res.end(JSON.stringify({ error:error.message || 'Unable to analyze this YouTube video.' }));
     }
