@@ -143,6 +143,7 @@ test('frames-only prompt explicitly forbids concluding the source is silent even
       assert.match(prompt, /Audio and dialogue were not analyzed; their presence or absence is unknown/);
       assert.match(prompt, /Visible captions or on-screen text are visual observations, not evidence of audible words/);
       assert.match(prompt, /prefer a broader approximate range/);
+      assert.match(prompt, /ONE representative playback timestamp/);
       assert.match(prompt, /Is there music\? Is the video silent\?/);
       return response(200,{output_text:'Visual observations only.'});
     }, detail);
@@ -166,4 +167,17 @@ test('invalid frame rates or combined high-detail 2FPS cannot reach provider', a
   for (const [detail,fps] of [['standard',0],['standard',3],['standard','2'],['high',2]]) {
     await assert.rejects(analyzeYouTubeWithGemini(url,'',key,async()=>assert.fail('unexpected provider request'),detail,fps),/Invalid sampling FPS/);
   }
+});
+
+test('YouTube timeline anchors request visible evidence instead of guessed scene starts', async () => {
+  await analyzeYouTubeWithGemini(url,'give exact dates',key,async (_,options)=>{
+    const prompt=JSON.parse(options.body).input[1].text;
+    assert.match(prompt,/ONE representative playback timestamp/);
+    assert.match(prompt,/not the estimated beginning of the scene/);
+    assert.match(prompt,/Video Bridge links the opening timestamp/);
+    assert.match(prompt,/well inside the visible scene/);
+    assert.match(prompt,/leave that observation unanchored in the summary/);
+    assert.match(prompt,/each distinct date or title card must remain separate/);
+    return response(200,{output_text:'- 00:42: underwater view (approximate scene range 00:35–00:49)'});
+  });
 });

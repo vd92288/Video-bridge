@@ -246,3 +246,28 @@ probe records requested/returned configuration and flags a mismatch;
 the returned metadata is what the app requested, not proof of provider
 decoding. Test same fixture and actual model on identical revision,
 with only 1FPS vs 2FPS changed. No audio or new paid service.
+
+## 1FPS / 2FPS comparison and anchor semantics
+
+- v1.5.8 exact 2b94cf6adc0d1149fb691f228696076aca00737a,
+  polar bear fixture. Initial 1FPS baseline at 4:32 PM ET was
+  rejected due to provider overload (both models). No repeated
+  submissions during that pass. At 5:02 PM ET 1FPS standard
+  succeeded with the primary in 12.45s; eight valid source anchors.
+  At 31s the reference still displays the research title card, so
+  an analysis item spanning 31–48s (movement/swimming) starts
+  at an unsuitable link even though its broad description is right.
+  Partial visual result. Audio correctly disclosed unknown.
+- Matched 2FPS request at 5:03 PM ET did not return an analysis;
+  the primary hit the explicit-capacity fallback path and the
+  fallback timed out at 90s (105.47s overall). No resubmission.
+  This is a transport failure, not evidence that 2FPS is better
+  or worse for content. Standard remains unchanged.
+- v1.5.9 addresses the concrete anchor semantics: the timeline's
+  first timestamp should be a representative time inside the
+  visible event instead of an uncertain start boundary, with
+  optional approximate range after the observation. Unsupported
+  times are omitted rather than guessed. Regression tests verify
+  prompting and that canonical links use the representative time
+  instead of the parenthetical range. No arbitrary time shifting,
+  no model/FPS/default or frontend change. Live comparison pending.

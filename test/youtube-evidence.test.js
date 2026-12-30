@@ -18,3 +18,10 @@ test('limits excessive timestamps and accepts hour-form playback time',()=>{
   const text=['- 1:02:03: observation',...Array.from({length:25},(_,i)=>'- 00:'+String(i).padStart(2,'0')+': detail')].join('\n');
   const links=youtubeEvidenceLinks(url,text);assert.equal(links.length,20);assert.equal(links[0].seconds,3723);
 });
+
+test('links the representative observation time, not its approximate scene boundary',()=>{
+  const text='- **00:42:** underwater view (approximate scene range 00:35–00:49)\n- **00:26:** title card (approximate scene range 00:23–00:31)';
+  const links=youtubeEvidenceLinks(url,text);
+  assert.deepEqual(links.map(l=>l.seconds),[42,26]);
+  assert.equal(links[0].url,url+'&t=42s');
+});
