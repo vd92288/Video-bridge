@@ -105,3 +105,21 @@ test('window validation rejects missing duration, out-of-duration, or incompatib
   }
   assert.equal(m.calls.length,0);
 });
+
+test('claim probe distinguishes model assessment from independent grading',async()=>{
+  const evidenceWindow={startSeconds:25,endSeconds:30},evidenceClaim='Title card';
+  const claimAssessment={assessment:'contradicted',observations:'Scene is water.',limitations:'Sampled only.'};
+  const m=mock([health,{jobId:'x'.repeat(32)},{...complete,result:{...complete.result,analysisMode:'sampled-visual-window',evidenceWindow,evidenceClaim,claimAssessment}}]);
+  const r=await validateYouTube({url,revision,durationSeconds:100,evidenceWindow,evidenceClaim},m.dependencies);
+  assert.equal(JSON.parse(m.calls[1][2]).evidenceClaim,evidenceClaim);
+  assert.equal(r.configurationMatched,true);assert.equal(r.content,'ungraded');assert.deepEqual(r.anchors,[]);
+  assert.deepEqual(r.claimAssessment,claimAssessment);
+});
+test('claim probe flags missing assessment and rejects claim without window',async()=>{
+  const evidenceWindow={startSeconds:25,endSeconds:30},evidenceClaim='Title card';
+  const m=mock([health,{jobId:'x'.repeat(32)},{...complete,result:{...complete.result,analysisMode:'sampled-visual-window',evidenceWindow,evidenceClaim}}]);
+  const r=await validateYouTube({url,revision,durationSeconds:100,evidenceWindow,evidenceClaim},m.dependencies);
+  assert.equal(r.configurationMatched,false);
+  const b=mock([]);
+  await assert.rejects(validateYouTube({url,revision,evidenceClaim},b.dependencies),/Evidence claim/);assert.equal(b.calls.length,0);
+});

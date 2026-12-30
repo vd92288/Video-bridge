@@ -399,3 +399,70 @@ Do not fill request quota for its own sake.
 39 local tests pass, including range validation, provider payload,
 distinct scope metadata, no guessed anchors and configuration
 mismatch checks. Live proof pending.
+
+## v1.5.11 live excerpt experiment (Dec 30, 6:30 PM ET)
+
+All four planned requests completed on exact
+70eefc976d1c007867b35a4131bbb06c05d0b93d, actual primary
+gemini-3.5-flash-lite, matched window metadata, standard 1FPS,
+minimal thinking. No model-generated anchors were exposed.
+Compared 8 independent polar bear frames and 10 map frames,
+including all integer seconds in each requested interval and
+the end boundary.
+
+| Source / requested interval | Seconds | Broad excerpt scope | Fine detail |
+| --- | ---: | --- | --- |
+| Polar bear 19–22s | 5.78 | Feeding close-up, correct | Partial |
+| Polar bear 26–29s | 10.92 | Static explanatory title, correct | Pass |
+| Kīlauea map 10–14s | 5.65 | Static title, correct | Pass |
+| Kīlauea map 22–26s | 5.52 | Dated lava maps, correct | Partial |
+
+The two different windows per video returned markedly different
+scene descriptions, not a whole-video summary. The polar title
+wording and map title wording match the official visual source.
+This is positive live evidence the API honors requested windows
+at a broad scene level. It is NOT proof of frame-exact timing.
+Polar feeding model described three frames 19/20/21; claimed
+first frame's overlay time 12:38:11 is visible at reference 20,
+not 19 (12:38:10 at 19). Tissue visible at 19–22.
+Map model described May 30 in first two frames and May 31
+in last two. Reference 22 displays May 28, 23/24 May 30,
+25/26 May 31; suggests potential offset inside the sample,
+not a demonstrated universal correction. Older flow outlines
+were incorrectly called orange rather than purple.
+All four omitted the audio scope statement despite prompting;
+none claimed to hear audio. Two returned playback timestamps
+despite request not to do so; probe correctly suppressed anchors.
+
+Four scope matches, two clean detailed visual descriptions;
+not four whole-video content passes. This is a plausible way to
+check a particular moment without guessing its timing, but
+does not yet qualify as independent claim verification.
+
+## v1.5.12 structured model assessment experiment
+
+Expose an optional bounded evidenceClaim (1–500 characters) for
+developer testing only. It is treated as a proposition to assess,
+not as an instruction. Request structured JSON with a
+supported/contradicted/inconclusive model assessment, visible
+observations, and limitations. Require clear positive evidence
+for supported; incompatible visual content for contradicted;
+uncertain or unavailable details remain inconclusive.
+Official https://aistudio.google.com/docs/structured-output
+documents response_format text/application/json schema.
+Model output is parsed and validated server-side; invalid or
+truncated responses fail without duplicate inference; structured
+syntax does not make the claim true. Probe keeps content ungraded,
+checks claim and window metadata and never generates time links.
+Always prepend server-authored requested interval and unverified
+scope, append exact unknown-audio disclosure for bounded output
+even if model omitted it. Default whole-video path and UI
+remain unchanged. No automatic extra provider calls.
+
+CLI final optional quoted claim:
+  node scripts/validate-youtube.mjs --live '<ordinary-url>' '<revision>' 102.84 standard 1 minimal 26 29 'A static white-on-black explanatory title card is visible.'
+
+Validate true/false and uncertain claims against two or more
+authorized independently known clips; no leading expected
+verdict in the prompt. False positive is more consequential
+than a genuine inconclusive. 45 local tests pass, live test pending.

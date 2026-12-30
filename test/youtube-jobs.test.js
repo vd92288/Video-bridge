@@ -28,7 +28,7 @@ test('job API returns promptly, then exposes completion or honest failure withou
   const url = base+'/api/analyze-youtube/jobs';
   const post = (source,settings={}) => realFetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:source,...settings})});
   const health = await (await realFetch(base+'/api/health')).json();
-  assert.equal(health.version,'1.5.11');
+  assert.equal(health.version,'1.5.12');
   assert.equal(health.revision,'a'.repeat(40));
   assert.ok(health.features.includes('youtube-analysis-jobs'));
   assert.ok(health.features.includes('youtube-sampled-visual-frames'));
@@ -90,6 +90,13 @@ test('job API returns promptly, then exposes completion or honest failure withou
   assert.equal(windowResult.state,'complete');assert.equal(windowResult.result.analysisMode,'sampled-visual-window');
   assert.deepEqual(windowResult.result.evidenceWindow,{startSeconds:25,endSeconds:30});
   assert.equal(requests,5);
+  assert.match(windowResult.result.outputText,/Audio and dialogue were not analyzed/);
+  nextResponse=Promise.resolve({ok:true,status:200,json:async()=>({output_text:JSON.stringify({assessment:'inconclusive',observations:'Text is blurry.',limitations:'Only selected frames.'})})});
+  const claimJob=await (await post('https://youtu.be/jNQXAC9IVRw',{evidenceWindow:{startSeconds:25,endSeconds:30},referenceDurationSeconds:100,evidenceClaim:'Title card'})).json();
+  await new Promise(resolve=>setImmediate(resolve));
+  const assessed=await (await realFetch(url+'/'+claimJob.jobId)).json();
+  assert.equal(assessed.state,'complete');assert.equal(assessed.result.claimAssessment.assessment,'inconclusive');
+  assert.equal(requests,6);
   timeMock.mock.restore();
   const page = await realFetch(base+'/');
   const markup=await page.text();

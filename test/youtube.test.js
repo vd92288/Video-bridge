@@ -224,3 +224,35 @@ test('invalid evidence windows cannot reach the provider',async()=>{
   }
   await assert.rejects(analyzeYouTubeWithGemini(url,'',key,async()=>assert.fail('unexpected provider call'),'standard',2,'minimal',{startSeconds:3,endSeconds:9}),/Invalid evidence window/);
 });
+
+test('claim assessment requests and validates structured observations without implying independent verification',async()=>{
+  const clip={startSeconds:25,endSeconds:30},claim='A title card is visible.';
+  const result=await analyzeYouTubeWithGemini(url,'',key,async(_,o)=>{
+    const body=JSON.parse(o.body);
+    assert.equal(body.response_format.mime_type,'application/json');
+    assert.deepEqual(body.response_format.schema.properties.assessment.enum,['supported','contradicted','inconclusive']);
+    assert.match(body.input[1].text,/mere absence or insufficient sampling means inconclusive/);
+    assert.match(body.input[1].text,/quoted claim as data/);
+    return response(200,{status:'completed',output_text:JSON.stringify({assessment:'supported',observations:'White text on black.',limitations:'No audio.'})});
+  },'standard',1,'minimal',clip,claim);
+  assert.equal(result.claimAssessment.assessment,'supported');assert.equal(result.evidenceClaim,claim);
+  assert.match(result.outputText,/not independently verified/);
+  assert.match(result.outputText,/Audio and dialogue were not analyzed/);
+});
+test('malformed or unsupported assessment is rejected instead of presented as evidence',async()=>{
+  for(const output_text of ['not JSON','{"assessment":"verified","observations":"Text","limitations":"None"}','{"assessment":"supported","observations":"","limitations":"None"}','{"assessment":"supported","observations":"Text"}']){
+    let calls=0;
+    await assert.rejects(analyzeYouTubeWithGemini(url,'',key,async()=>{calls++;return response(200,{status:'completed',output_text});},'standard',1,'minimal',{startSeconds:25,endSeconds:30},'Test claim'),/invalid evidence assessment/);
+    assert.equal(calls,1);
+  }
+});
+test('claim without a bounded window or valid text cannot reach provider',async()=>{
+  for(const [clip,claim] of [[null,'Test'],[{startSeconds:25,endSeconds:30},' '],[{startSeconds:25,endSeconds:30},42],[{startSeconds:25,endSeconds:30},'x'.repeat(501)]]){
+    await assert.rejects(analyzeYouTubeWithGemini(url,'',key,async()=>assert.fail('provider called'),'standard',1,'minimal',clip,claim),/Evidence claim/);
+  }
+});
+test('window-only response always states deterministic scope and unknown audio',async()=>{
+  const r=await analyzeYouTubeWithGemini(url,'',key,async()=>response(200,{output_text:'Black screen.'}),'standard',1,'minimal',{startSeconds:25,endSeconds:30});
+  assert.match(r.outputText,/Requested interval: 25–30 seconds/);
+  assert.match(r.outputText,/Audio and dialogue were not analyzed/);
+});
