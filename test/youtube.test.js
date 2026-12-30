@@ -80,3 +80,35 @@ test('labels a provider timeout and never resubmits an uncertain request', async
   }), error => error.statusCode === 504 && /gemini-3.5-flash-lite.*90 seconds/.test(error.message));
   assert.equal(calls,1);
 });
+
+test('extracts only final model-output text, not thought or tool steps', async () => {
+  const result = await analyzeYouTubeWithGemini(url, '', key, async () => response(200, {
+    status: 'completed',
+    steps: [
+      {type: 'thought', content: [{type: 'text', text: 'Unverified name'}]},
+      {type: 'model_output', content: [{type: 'text', text: '00:03: two visible objects.'}]},
+      {type: 'function_result', content: [{type: 'text', text: 'Not user-visible evidence'}]}
+    ]
+  }));
+  assert.equal(result.outputText, '00:03: two visible objects.');
+});
+
+test('does not mistake a thought-only or incomplete provider response for analysis', async () => {
+  for (const data of [
+    {status:'completed', steps:[{type:'thought', content:[{type:'text',text:'A guess'}]}]},
+    {status:'in_progress',output_text:'Partial answer'},
+    {status:'failed',output_text:'Partial answer'}
+  ]) {
+    await assert.rejects(analyzeYouTubeWithGemini(url, '', key, async () => response(200,data)), /no video analysis/);
+  }
+});
+
+test('asks for visible evidence before asserting specific identifiers and acknowledges sampling', async () => {
+  await analyzeYouTubeWithGemini(url, '', key, async (_,options) => {
+    const prompt=JSON.parse(options.body).input[1].text;
+    assert.match(prompt,/Only assert an exact name, ID or label if it is clearly visible or spoken/);
+    assert.match(prompt,/Sampling may omit subtle or brief changes/);
+    assert.match(prompt,/Compare the beginning, middle and end/);
+    return response(200,{output_text:'Visible details only.'});
+  });
+});

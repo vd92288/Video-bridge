@@ -138,15 +138,19 @@ export async function resolveXVideo(raw, bearerToken, fetchImpl = fetch) {
 }
 
 function extractInteractionText(data) {
+  const interaction = data?.interaction || data;
+  // HTTP 200 alone does not establish that Gemini completed the analysis.
+  if (interaction?.status && interaction.status !== 'completed') return '';
   if (typeof data?.output_text === 'string' && data.output_text.trim()) return data.output_text.trim();
-  if (typeof data?.interaction?.output_text === 'string' && data.interaction.output_text.trim()) return data.interaction.output_text.trim();
+  if (typeof interaction?.output_text === 'string' && interaction.output_text.trim()) return interaction.output_text.trim();
+  // The documented Interactions REST schema separates final model output
+  // from thought summaries, input echoes and tool calls.
   const chunks = [];
-  for (const step of data?.steps || data?.interaction?.steps || []) {
-    if (typeof step?.text === 'string') chunks.push(step.text);
-    const content = Array.isArray(step?.content) ? step.content : step?.content ? [step.content] : [];
+  for (const step of interaction?.steps || []) {
+    if (step?.type !== 'model_output') continue;
+    const content = Array.isArray(step.content) ? step.content : [];
     for (const part of content) {
-      if (typeof part?.text === 'string') chunks.push(part.text);
-      for (const nested of part?.parts || []) if (typeof nested?.text === 'string') chunks.push(nested.text);
+      if (part?.type === 'text' && typeof part.text === 'string') chunks.push(part.text);
     }
   }
   return chunks.join('\n').trim();
@@ -188,9 +192,11 @@ export async function analyzeYouTubeWithGemini(sourceUrl, prompt, apiKey, fetchI
   const videoUrl = normalizeYouTubeUrl(sourceUrl);
   const instruction = [
     'You are analyzing the actual public YouTube video supplied as video input. Do not infer content from the title or URL.',
-    'Provide a careful, evidence-led analysis of the full video, including both visual and audible information when available.',
+    'Provide an evidence-led analysis of the available video input. Sampling may omit subtle or brief changes; do not imply that every frame was inspected.',
     'Start with a concise overall summary. Then give a timestamped timeline of significant moments.',
-    'Identify visible actions, objects, people only as visually describable (do not guess identities), on-screen text, scene changes, important background details, spoken words or sounds, and details that may be easy to overlook.',
+    'Identify visible actions, objects, on-screen text, scene changes, important background details, and audible events when available. Paraphrase speech and describe sound; do not reproduce music or lyrics.',
+    'Use observable descriptions before assigning names to objects, places, people or scientific subjects. Only assert an exact name, ID or label if it is clearly visible or spoken in the source; otherwise say the identity is unconfirmed. Never guess a specific identifier from visual similarity.',
+    'Compare the beginning, middle and end. Distinguish camera movement, edits and changes of color or position from actual movement of the subject; if the motion is too subtle to judge, say so.',
     'Separate direct observations from interpretations. Mark uncertainty clearly and never invent missing dialogue, events, or motives.',
     'When a detail matters, give the closest available timestamp. Finish with unresolved questions and notable limitations.',
     `User's focus: ${String(prompt || '').trim() || 'What happens in this video, what details may have been overlooked, and what is the most defensible interpretation?'}`
@@ -352,7 +358,7 @@ const server = http.createServer(async (req, res) => {
   try { url = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400); return res.end('Bad request.'); }
   if (req.method === 'GET' && url.pathname === '/api/health') {
     res.writeHead(200, { 'content-type':'application/json', 'cache-control':'no-store' });
-    return res.end(JSON.stringify({ ok:true, version:'1.5.2', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','local-frame-analysis','youtube-gemini-analysis','youtube-analysis-jobs','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
+    return res.end(JSON.stringify({ ok:true, version:'1.5.3', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','local-frame-analysis','youtube-gemini-analysis','youtube-analysis-jobs','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
   }
   if (req.method === 'POST' && url.pathname === '/api/platform') {
     try {
