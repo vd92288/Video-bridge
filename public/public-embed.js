@@ -165,12 +165,14 @@ export async function verifyPublicEmbed(raw,fetchImpl=fetch,signal=AbortSignal.t
 
 // A shareable staging test link may prefill a canonical public post, but never
 // load the provider automatically. Reject ambiguous or malformed query values.
-export function publicPlayerPrefill(search){
- const params=new URLSearchParams(search);
- const values=params.getAll('url');
- if(values.length!==1)return '';
- try{return parsePlayerInput(values[0]).sourceUrl;}catch{return '';}
+export function inspectPublicPlayerPrefill(search){
+ const values=new URLSearchParams(search).getAll('url');
+ if(values.length===0)return {sourceUrl:'',invalid:false};
+ if(values.length!==1)return {sourceUrl:'',invalid:true};
+ try{return {sourceUrl:parsePlayerInput(values[0]).sourceUrl,invalid:false};}
+ catch{return {sourceUrl:'',invalid:true};}
 }
+export function publicPlayerPrefill(search){return inspectPublicPlayerPrefill(search).sourceUrl;}
 
 // Provider URL shape does not prove actual video orientation. Facebook's
 // official player defaults to a 560x315 presentation even for some Reels.

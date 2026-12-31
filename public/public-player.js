@@ -1,6 +1,6 @@
-import {approvedOriginalDestination} from './frame-core.js?v=1.5.49';
-import {parsePublicEmbed,parsePlayerInput,publicPlayerPrefill,defaultPlayerLayout,playerSharePath} from './public-embed.js?v=1.5.49';
-import {initialTikTokPlayback,acceptTikTokMessage,updateTikTokPlayback,describeTikTokPlayback} from './tiktok-playback.js?v=1.5.49';
+import {approvedOriginalDestination} from './frame-core.js?v=1.5.50';
+import {parsePublicEmbed,parsePlayerInput,inspectPublicPlayerPrefill,defaultPlayerLayout,playerSharePath} from './public-embed.js?v=1.5.50';
+import {initialTikTokPlayback,acceptTikTokMessage,updateTikTokPlayback,describeTikTokPlayback} from './tiktok-playback.js?v=1.5.50';
 const $=id=>document.getElementById(id);
 const host=$('publicFrameHost'),form=$('publicPlayerForm'),input=$('publicVideoUrl'),load=$('publicLoadBtn'),status=$('publicPlayerStatus'),aspect=$('publicAspectBtn');
 let generation=0,controller=null,tiktokFrame=null,tiktokState=initialTikTokPlayback(),currentShare='';
@@ -14,9 +14,11 @@ window.addEventListener('message',event=>{
  const description=describeTikTokPlayback(tiktokState);
  if(telemetry.textContent!==description)telemetry.textContent=description;
 });
-input.value=publicPlayerPrefill(location.search);
+const prefill=inspectPublicPlayerPrefill(location.search);
+input.value=prefill.sourceUrl;
 function replacePlayerAddress(path){try{history.replaceState(null,'',path);}catch{}}
 replacePlayerAddress(input.value?playerSharePath(input.value):'/public-player.html');
+if(prefill.invalid)failed('This shared link is invalid or unclear. No player was opened. Paste one full public video link.');
 function clearShare(){
  currentShare='';shareField.value='';shareStatus.textContent='';copy.disabled=true;original.removeAttribute('href');
  replacePlayerAddress('/public-player.html');
