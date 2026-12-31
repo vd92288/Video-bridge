@@ -65,3 +65,12 @@
 .pending-cancel{margin-top:12px}
 
 .paired-frame-wrap{margin-top:20px;padding-top:15px;border-top:1px solid var(--line)}.paired-frame-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.paired-frame-grid h4{font-size:13px;margin:6px 0}.paired-frame-grid canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border-radius:8px}.paired-frame-wrap select{max-width:100%}
+
+/* Keep long status messages readable and playback controls easy to tap. */
+#publicPlayerStatus,#publicPlaybackTelemetry,[data-watch-status]{overflow-wrap:anywhere}
+#publicPlayerForm button,#publicPlayerWrap button,[data-watch-entry] button{min-height:44px}
+@media(max-width:620px){
+ #publicPlayerWrap .secondary,#publicPlayerWrap .window-source-link{display:block;width:100%;min-height:44px;margin-top:8px;text-align:center}
+ #publicPlayerWrap .window-source-link{padding:10px;overflow-wrap:anywhere}
+ #publicPlayerWrap input{width:100%}
+}

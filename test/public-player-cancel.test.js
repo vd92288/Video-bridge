@@ -8,7 +8,7 @@ const share='https://www.facebook.com/share/v/181GduKLPn/';
 const reel='https://www.facebook.com/reel/1259297086299723/';
 const yt='https://www.youtube.com/watch?v=jfmXknX3t_4';
 const redirect=location=>new Response(null,{status:302,headers:{location}});
-const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve};};
+const deferred=()=>{let resolve,reject;const promise=new Promise((r,j)=>{resolve=r;reject=j;});return {promise,resolve,reject};};
 
 test('cancelled verification does not start a provider call even for deterministic sources',async()=>{
  const c=new AbortController();c.abort();
@@ -63,12 +63,16 @@ test('player cancel, timeout, stale response and delayed frame states are race-s
  const response=(r,sourceUrl=yt)=>r.resolve({ok:true,json:async()=>({sourceUrl,eligibility:'provider_player_only'})});
  try{
   globalThis.document={getElementById:el,createElement:make};globalThis.window={addEventListener(){}};
-  globalThis.location={search:'',origin:'https://test.local',assign(){assert.fail('unexpected navigation');}};
+  globalThis.location={search:'?'+new URLSearchParams({url:yt}),origin:'https://test.local',assign(){assert.fail('unexpected navigation');}};
   globalThis.history={replaceState(){}};
   globalThis.fetch=async(url,opts)=>{const d=deferred();requests.push({...d,signal:opts.signal});return d.promise;};
   globalThis.setTimeout=(fn,ms)=>{const id=++serial;timers.set(id,{fn,ms});return id;};
   globalThis.clearTimeout=id=>timers.delete(id);
+  el('publicCopyBtn').disabled=true;el('publicCancelBtn').hidden=true;el('publicPlayerWrap').hidden=true;
   await import('../public/public-player.js');
+  assert.equal(el('publicVideoUrl').value,yt);assert.match(el('publicPlayerStatus').textContent,/Link ready.*Nothing has been opened/);assert.equal(requests.length,0);empty();
+  el('publicVideoUrl').value='';fire('publicVideoUrl','input');assert.match(el('publicPlayerStatus').textContent,/Paste a public video link/);assert.equal(requests.length,0);
+  el('publicVideoUrl').value=yt;fire('publicVideoUrl','input');assert.match(el('publicPlayerStatus').textContent,/Link changed.*Load/);assert.equal(requests.length,0);
   const submit=()=>{el('publicVideoUrl').value=yt;return fire('publicPlayerForm','submit');};
   const first=submit();assert.equal(el('publicCancelBtn').hidden,false);assert.equal(el('publicLoadBtn').disabled,true);
   fire('publicCancelBtn');assert.equal(requests[0].signal.aborted,true);empty();assert.match(el('publicPlayerStatus').textContent,/Loading cancelled/);
@@ -77,7 +81,8 @@ test('player cancel, timeout, stale response and delayed frame states are race-s
   const third=submit();response(requests[1]);await second;assert.equal(el('publicCancelBtn').hidden,false);assert.equal(el('publicLoadBtn').disabled,true);assert.equal(frame(),undefined);
   response(requests[2]);await third;assert.ok(frame());assert.equal(el('publicCancelBtn').hidden,true);assert.equal(el('publicLoadBtn').disabled,false);assert.match(el('publicShareUrl').value,/jfmXknX3t_4/);
   const slow=[...timers.values()].find(x=>x.ms===20000);assert.ok(slow);slow.fn();assert.match(el('publicPlayerStatus').textContent,/taking longer/);
-  frame().listeners.load();assert.match(el('publicPlayerStatus').textContent,/does not establish video availability/);
-  fire('publicCloseBtn');empty();assert.equal(timers.size,0);
+  frame().listeners.load();assert.match(el('publicPlayerStatus').textContent,/Playback is not confirmed/);
+  fire('publicCloseBtn');empty();assert.match(el('publicPlayerStatus').textContent,/closed.*try again/);assert.equal(timers.size,0);
+  const offline=submit();requests[3].reject(new TypeError('Failed to fetch'));await offline;empty();assert.match(el('publicPlayerStatus').textContent,/Could not reach the video service/);assert.match(el('publicPlayerStatus').className,/error/);
  }finally{for(const [k,v] of Object.entries(saved)){if(v===undefined)delete globalThis[k];else globalThis[k]=v;}}
 });
