@@ -1,12 +1,13 @@
 {
-  "status": "partial",
-  "observedResults": 15,
+  "status": "complete",
+  "observedResults": 20,
   "expectedResults": 20,
   "protocol": "Exact same 20 public benchmark IDs, author labels and 8 sample indices; 240px short side H264 ultrafast CRF34 native FPS video-only, 448 center crop JPEG q95, pinned original GPTTrace per-frame graph SHA ef347d40d026370900653ab707e1dd66087af5686593eecb0b19a6b1c5d90819, threshold 2.0797. Process interruption required reproduction; original clips same hash prefixes previously verified silent. No generalized accuracy claim.",
   "counts": {
-    "ai_generated:False": 5,
-    "ai_generated:True": 2,
-    "camera_original:False": 6,
+    "ai_generated:False": 7,
+    "ai_generated:True": 3,
+    "camera_original:False": 7,
+    "camera_original:True": 1,
     "conventional_edit_or_cgi:False": 2
   },
   "results": [
@@ -170,6 +171,116 @@
         "compressed_sha256": "b85c7d00dc4d4e938f278953fdd62460518acd6c6400b50f43642a1858e2b7a3",
         "dimensions": [
           426,
+          240
+        ],
+        "compression": "H264 CRF34 ultrafast native fps short-side 240, 448 center crop JPEG q95 sampling"
+      }
+    },
+    {
+      "id": "v1ebcbbc210b8",
+      "label": "ai_generated",
+      "model": "fp16-compressed",
+      "median_logit": 3.920243740081787,
+      "flagged": true,
+      "frame_logits": [
+        3.713606357574463,
+        3.7337331771850586,
+        3.5190184116363525,
+        2.382120132446289,
+        4.451237678527832,
+        4.8555097579956055,
+        4.106754302978516,
+        4.883368968963623
+      ],
+      "threshold": 2.0797,
+      "seconds": 62.703605687999925,
+      "peak_rss_kib": 1938892,
+      "sample_sha256": [
+        "8fb426b9406f61b8fda0ab5ace0736c466401fa5203144370a55a3c342200ba0",
+        "9e6b2a484c413fc346ebd5e88f65ce37e366671f814097a92fa9796cb81e65f0",
+        "cf112781edfd2d8d66deeb14aba2ec996caa40091b197a193343dbb43ed0a19f",
+        "75f2a62a190d0b3ec6f5df1c7a2100122172898a8348e4cdc75c75c774c95604",
+        "b02d56b848af761f03e9a7587350cc483962b7a14eb39f240d589310a606a8cf",
+        "a76a5636ee47570c41b55aef11428d51e2a5998458f449c2e7c7988f6306ca23",
+        "60d1c577c70b9b8628b1a2f60150d279e6e5afb42eb12bac0c0e973dcd925fe1",
+        "6472d5125ebaab9c4268f742f21c41ab02f19dcb45ff4783de22eae1d8bf3d2e"
+      ],
+      "metadata": {
+        "id": "v1ebcbbc210b8",
+        "label": "ai_generated",
+        "license": "CC BY 4.0 (WasItAIGenerated)",
+        "author": "WasItAIGenerated",
+        "source_url": "",
+        "generator": "pixverse-v6",
+        "indices": [
+          0,
+          17,
+          34,
+          51,
+          69,
+          86,
+          103,
+          120
+        ],
+        "source_sha256": "1ebcbbc210b80ed490c68a66e011caeec430097ff504f0aace01431f737457ec",
+        "compressed_sha256": "f3aeddbf64c671944dd161a6a81178fc4e8ff41f4a5cf05f56d2ca2c0b0ea773",
+        "dimensions": [
+          240,
+          360
+        ],
+        "compression": "H264 CRF34 ultrafast native fps short-side 240, 448 center crop JPEG q95 sampling"
+      }
+    },
+    {
+      "id": "v368dfe5ff881",
+      "label": "ai_generated",
+      "model": "fp16-compressed",
+      "median_logit": 1.081096738576889,
+      "flagged": false,
+      "frame_logits": [
+        1.782736897468567,
+        -0.23211340606212616,
+        -0.510366678237915,
+        3.338545799255371,
+        1.6942470073699951,
+        2.186340808868408,
+        0.46794646978378296,
+        -2.0678811073303223
+      ],
+      "threshold": 2.0797,
+      "seconds": 57.38044296899989,
+      "peak_rss_kib": 1938892,
+      "sample_sha256": [
+        "564ec202398ac7569d35157fc435c65fafb51f8ca5f11078158bb934f174151d",
+        "027d01854842e2263e4f2830d9d9e8a13dc6b0ceb6967a05deb6999ea8292fad",
+        "5da8e665ce0968d2c0db2fd00cb6c88b96e02f633b9364a5dfb80920c3c20d40",
+        "0c6ab6f251caa4f364a785415c9290e15d6fa517849c814dfbb6e7824026f5cf",
+        "3e564993cde26e21b0cc817199e398614dca65ec3aab52f69367ad00d81f8ffa",
+        "307b75f15d541a1e5aac14ca659ffee43472bf9efd8b63dfe20d0ec28f489758",
+        "093606bcce3ebbbfcaa2d11fb770ec252ed56a1116732c3cc8fd0c2a36a62f6d",
+        "899d69cdf6f8c99abeb4b32ecc6c6ccbf8773f57900577f41742513948b5edf8"
+      ],
+      "metadata": {
+        "id": "v368dfe5ff881",
+        "label": "ai_generated",
+        "license": "CC BY 4.0 (WasItAIGenerated)",
+        "author": "WasItAIGenerated",
+        "source_url": "",
+        "generator": "luma-ray-3.2",
+        "indices": [
+          0,
+          17,
+          34,
+          51,
+          69,
+          86,
+          103,
+          120
+        ],
+        "source_sha256": "368dfe5ff8812d96189fec8ccf38884290cecac4f41e6983ac45af7ec448c23d",
+        "compressed_sha256": "186bde801152ea65b8be21136632f36359c399c5101111044e6eae6fcbfa7725",
+        "dimensions": [
+          240,
           240
         ],
         "compression": "H264 CRF34 ultrafast native fps short-side 240, 448 center crop JPEG q95 sampling"
@@ -451,6 +562,61 @@
       }
     },
     {
+      "id": "v5b3eec207c14",
+      "label": "camera_original",
+      "model": "fp16-compressed",
+      "median_logit": 3.6488282680511475,
+      "flagged": true,
+      "frame_logits": [
+        2.1366403102874756,
+        3.7150251865386963,
+        2.8942477703094482,
+        2.3658664226531982,
+        3.9368767738342285,
+        3.635120153427124,
+        3.662536382675171,
+        4.193146228790283
+      ],
+      "threshold": 2.0797,
+      "seconds": 63.117939178999904,
+      "peak_rss_kib": 1938892,
+      "sample_sha256": [
+        "959d6ae11136cc80d901847574ec1df09fa797ad07e2b3c972f1ad7791e81de1",
+        "0ce8b73b24865d129dca509255c9cec251c71c6c8e31e41277b8ea0840babdd7",
+        "74e3c8df3bec74b5c76cbac1c644629f18d2a781b2552325c24b72f1b39a0294",
+        "c913bde519c05040762976891ca7d243ee998ad64e8c9b45d32983cbbea62411",
+        "d733bbd97e27ca6db180a5f82648f802e4c12769cb86177c2a96965c8c8417de",
+        "0af8d4e72e89f6dcca9a3f0c9d50c88700599200ca9ad05f6110c948e667a7bd",
+        "92584ca524835b11abe1058703dd8b9da066b663f1325ec19615299301614234",
+        "cd118d21230b8f306f6f1c49ff7baeb115b1522b3bafc4fe022628de0c657232"
+      ],
+      "metadata": {
+        "id": "v5b3eec207c14",
+        "label": "camera_original",
+        "license": "CC BY-SA 4.0",
+        "author": "Manfred Werner (WMAT)",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Schneekugel_Wikipedia25_WMAT-2026_B.webm",
+        "generator": "",
+        "indices": [
+          0,
+          43,
+          85,
+          128,
+          171,
+          214,
+          256,
+          299
+        ],
+        "source_sha256": "5b3eec207c147b6803d0efa5903addee2424051a1767236729d03480c376f362",
+        "compressed_sha256": "2358a07182626c5b0245b951220defac1044c03025a5df432ee6cf9ec17d78d0",
+        "dimensions": [
+          426,
+          240
+        ],
+        "compression": "H264 CRF34 ultrafast native fps short-side 240, 448 center crop JPEG q95 sampling"
+      }
+    },
+    {
       "id": "v7b02eeabd651",
       "label": "ai_generated",
       "model": "fp16-compressed",
@@ -500,6 +666,61 @@
         "compressed_sha256": "36bd5dcdae652a7f7f95043dab9e3e59197b3fb511b174c25e916e65b0ccb479",
         "dimensions": [
           360,
+          240
+        ],
+        "compression": "H264 CRF34 ultrafast native fps short-side 240, 448 center crop JPEG q95 sampling"
+      }
+    },
+    {
+      "id": "va834d1d27c72",
+      "label": "ai_generated",
+      "model": "fp16-compressed",
+      "median_logit": -0.5502462387084961,
+      "flagged": false,
+      "frame_logits": [
+        2.9225168228149414,
+        -0.5986506342887878,
+        -0.3575998544692993,
+        -0.1775149255990982,
+        -1.0554766654968262,
+        -0.5402079820632935,
+        -0.5602844953536987,
+        -0.841020941734314
+      ],
+      "threshold": 2.0797,
+      "seconds": 51.41283803400006,
+      "peak_rss_kib": 1938892,
+      "sample_sha256": [
+        "c2cf0f9e50d995ef5499fb41cccef5910298e5a6bc40ef4184bacdd601a3b3dc",
+        "f06261e827b24913e99803170240aefa8b1601ffb0194181e5edcdfc40dfd5e8",
+        "a350d85a6bf5f5b7a19ea496ff99ce1cc12c2e1c21f237e26327baf9ee73befa",
+        "599406abbcbedb3f620fe324cb64492bcd037523b50361590b873e96e6679c93",
+        "351cc8b1591ecb5fe4624a14f146a2e39d59205a28ad67020d57aeb6d8b7a1ad",
+        "a38a28952e204a778d184b24d4a801f15ff935e558951ea07d1355b5650d8f9f",
+        "0fd91f5ea7f1b794f3e514e68925dae2ee7f0d161760fc450c7e387d37f76ae7",
+        "6336c67daa79caa804c308c6645075cb940a9b16551d9e86dc0204ab2fe40325"
+      ],
+      "metadata": {
+        "id": "va834d1d27c72",
+        "label": "ai_generated",
+        "license": "CC BY 4.0 (WasItAIGenerated)",
+        "author": "WasItAIGenerated",
+        "source_url": "",
+        "generator": "hunyuan-1.5",
+        "indices": [
+          0,
+          17,
+          34,
+          51,
+          69,
+          86,
+          103,
+          120
+        ],
+        "source_sha256": "a834d1d27c72d0402f80917f22af6cad28954c0f3f0873e217e69878bb7090ec",
+        "compressed_sha256": "b9067585ae386bb83257ca10b3bdeed89e7b1eb7511d39621e3a7d2acaa0da95",
+        "dimensions": [
+          424,
           240
         ],
         "compression": "H264 CRF34 ultrafast native fps short-side 240, 448 center crop JPEG q95 sampling"
@@ -556,6 +777,61 @@
         "dimensions": [
           240,
           320
+        ],
+        "compression": "H264 CRF34 ultrafast native fps short-side 240, 448 center crop JPEG q95 sampling"
+      }
+    },
+    {
+      "id": "vbe7a246b8157",
+      "label": "camera_original",
+      "model": "fp16-compressed",
+      "median_logit": -3.2843217849731445,
+      "flagged": false,
+      "frame_logits": [
+        -2.010622501373291,
+        -3.136911153793335,
+        -1.7818125486373901,
+        -3.720332384109497,
+        -3.829665184020996,
+        -3.431732416152954,
+        -2.906994104385376,
+        -3.7183761596679688
+      ],
+      "threshold": 2.0797,
+      "seconds": 81.71750831500003,
+      "peak_rss_kib": 1938892,
+      "sample_sha256": [
+        "26a79779f71967e9bfef5b717626232285054b5a554680b3c7bedffceae3a86c",
+        "7e2479eb1567beded419920c94448ed639b966d65ae047ad48a75af928ca71f3",
+        "f0123f23fdf9da69c216848f3ed63889cf57586bf86edbea9a22d8761ade37c6",
+        "6099962bef6cfb973a169082b7205abcd3c7a5bb107840864e67f0ef1b4b7207",
+        "0b8edb4059a41212a4d7847f5e988b2eb51e8e2afb5fc844340f7715eb458ec3",
+        "6ac57d4a725bf2e2dac77ca98f3711330ea5297758784fa57677d51b5fce6f11",
+        "a18f3ce12ca568333adca66df962354570ba8fe672ffebfe26d877beb438197e",
+        "c248b419cbc6bc941e5ff5d4fd4fd268c5e8995722721c00a8ab7863f06dce0f"
+      ],
+      "metadata": {
+        "id": "vbe7a246b8157",
+        "label": "camera_original",
+        "license": "CC0",
+        "author": "Estormiz",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Passenger_train_Oulu_railway_station_20230328.webm",
+        "generator": "",
+        "indices": [
+          0,
+          43,
+          85,
+          128,
+          171,
+          214,
+          256,
+          299
+        ],
+        "source_sha256": "be7a246b81572ddd8b7bafc7a9901c81169f074ce669c1966f0dc6600ef7adce",
+        "compressed_sha256": "d6d48dbd4de476764ece9cf277327e1a8491783bbd22aa0cb081e4772133e919",
+        "dimensions": [
+          426,
+          240
         ],
         "compression": "H264 CRF34 ultrafast native fps short-side 240, 448 center crop JPEG q95 sampling"
       }
@@ -1074,5 +1350,8 @@
     }
   ],
   "expectedLegacyControls": 5,
-  "legacyFlaggedCount": 0
+  "legacyFlaggedCount": 0,
+  "pairwiseAUC": 0.8,
+  "peakRssMiB": 1893.44921875,
+  "medianSeconds": 59.74896902100005
 }

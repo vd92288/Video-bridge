@@ -1,0 +1,1061 @@
+{
+  "model": "Community Forensics corrected full FP32 image ONNX (MIT) https://huggingface.co/buildborderless/CommunityForensics-DeepfakeDet-ViT revision ac6ee457bea904a373065754107451793b56db00 SHA a42c7d740fbb345ba9a26d469b22f301d73089ce3c6da993877ed2b6965a8ba1",
+  "protocol": "Same 20 originally licensed, verified silent clips and compressed 240p variants; 8 matched frame indices; native RGB decoded and bicubic resize short side 440 center crop384, CLIP norm; median image logit threshold 0 per model image threshold exploratory only. Five archival controls use deterministic center 8 frames 1fps raw. No video-specific calibration; no claim of generalization.",
+  "summary": {
+    "original": {
+      "count": 20,
+      "flags": {
+        "ai_generated:False": 7,
+        "ai_generated:True": 3,
+        "camera_original:False": 8,
+        "conventional_edit_or_cgi:False": 2
+      },
+      "medianSeconds": 8.096056444999931,
+      "peakRssMiB": 166.08203125,
+      "AUC": 0.8400000000000001
+    },
+    "compressed": {
+      "count": 20,
+      "flags": {
+        "ai_generated:False": 10,
+        "conventional_edit_or_cgi:False": 2,
+        "camera_original:False": 8
+      },
+      "medianSeconds": 5.49437248549998,
+      "peakRssMiB": 166.08203125,
+      "AUC": 0.44000000000000006
+    },
+    "legacy": {
+      "count": 5,
+      "flags": {
+        "historical_non_generated:False": 3,
+        "historical_non_generated:True": 2
+      },
+      "medianSeconds": 4.475599554000155,
+      "peakRssMiB": 166.08203125,
+      "AUC": null
+    }
+  },
+  "results": [
+    {
+      "id": "v368dfe5ff881",
+      "label": "ai_generated",
+      "variant": "original",
+      "median_logit": -0.6512300372123718,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -3.7970128059387207,
+        -1.2835586071014404,
+        -1.0051372051239014,
+        5.138396739959717,
+        -0.38594454526901245,
+        -0.9165155291557312,
+        2.2045865058898926,
+        -0.3355862498283386
+      ],
+      "seconds": 6.30426758800013,
+      "peakRssKiB": 170068,
+      "source": null
+    },
+    {
+      "id": "v1ebcbbc210b8",
+      "label": "ai_generated",
+      "variant": "original",
+      "median_logit": 0.22218039631843567,
+      "image_threshold_flag": true,
+      "frame_logits": [
+        -5.111441612243652,
+        1.2419228553771973,
+        -0.7975620627403259,
+        4.675238609313965,
+        3.3332881927490234,
+        3.01405668258667,
+        -0.9573180675506592,
+        -3.3530774116516113
+      ],
+      "seconds": 4.267720568999948,
+      "peakRssKiB": 170068,
+      "source": null
+    },
+    {
+      "id": "v0cdff3403e5e",
+      "label": "ai_generated",
+      "variant": "original",
+      "median_logit": -3.169846534729004,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -4.64530086517334,
+        -5.085424423217773,
+        -3.4989137649536133,
+        -2.8407793045043945,
+        -3.847935676574707,
+        1.7192275524139404,
+        0.24601483345031738,
+        -2.812007188796997
+      ],
+      "seconds": 6.139128045999996,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "v0cdff3403e5e",
+      "label": "ai_generated",
+      "variant": "compressed",
+      "median_logit": -5.676342010498047,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -8.564414024353027,
+        -5.354647636413574,
+        -4.429017066955566,
+        -4.255632400512695,
+        -6.662537574768066,
+        -5.363260269165039,
+        -7.4883809089660645,
+        -5.989423751831055
+      ],
+      "seconds": 6.58364031699989,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "vd39cda96f08e",
+      "label": "conventional_edit_or_cgi",
+      "variant": "compressed",
+      "median_logit": -6.998861789703369,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -8.492382049560547,
+        -9.014342308044434,
+        -9.305093765258789,
+        -8.873812675476074,
+        -5.1751604080200195,
+        -5.505341529846191,
+        -2.8856301307678223,
+        -2.97426176071167
+      ],
+      "seconds": 6.153993246000027,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "ve2ea5fe29e63",
+      "label": "camera_original",
+      "variant": "original",
+      "median_logit": -11.480218887329102,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -11.550634384155273,
+        -11.646648406982422,
+        -9.867267608642578,
+        -11.40980339050293,
+        -13.316923141479492,
+        -10.546247482299805,
+        -10.908891677856445,
+        -11.95958137512207
+      ],
+      "seconds": 22.855457599000147,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "Controlled Impact Demonstration",
+      "label": "historical_non_generated",
+      "variant": "legacy",
+      "median_logit": -4.705939531326294,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -6.099174499511719,
+        -7.520042896270752,
+        -2.2783021926879883,
+        -4.462042331695557,
+        -4.949836730957031,
+        -5.860629558563232,
+        -3.434469699859619,
+        -2.463494062423706
+      ],
+      "seconds": 4.729764940999985,
+      "peakRssKiB": 170068,
+      "source": {
+        "title": "File:Controlled Impact Demonstration.ogv",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/0/09/Controlled_Impact_Demonstration.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "reference": "https://commons.wikimedia.org/wiki/File:Controlled_Impact_Demonstration.ogv",
+        "license": {
+          "value": "Public domain",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "sha256": "2a053c9a109003bcd73341a8a15bdf8db861d4257eb0b3f0da8bcb5eebe56dc6",
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_type": "video",
+              "width": 320,
+              "height": 240
+            }
+          ],
+          "format": {
+            "duration": "28.400000"
+          }
+        }
+      }
+    },
+    {
+      "id": "vfe2c2bc901c6",
+      "label": "conventional_edit_or_cgi",
+      "variant": "compressed",
+      "median_logit": -1.9078588485717773,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -2.307745933532715,
+        -0.30869045853614807,
+        -3.0584630966186523,
+        -1.9148352146148682,
+        -1.9970483779907227,
+        -0.37025338411331177,
+        -1.9008824825286865,
+        -1.5229765176773071
+      ],
+      "seconds": 6.417460645000119,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "v1e723ebf3a8e",
+      "label": "camera_original",
+      "variant": "compressed",
+      "median_logit": -10.82167911529541,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -13.14737319946289,
+        -11.755667686462402,
+        -9.909465789794922,
+        -10.321575164794922,
+        -9.345550537109375,
+        -8.785799980163574,
+        -12.703030586242676,
+        -11.321783065795898
+      ],
+      "seconds": 5.526104610999937,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "v480eb6a7893c",
+      "label": "camera_original",
+      "variant": "compressed",
+      "median_logit": -6.1198530197143555,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -11.261127471923828,
+        -4.901237487792969,
+        -1.5985223054885864,
+        -8.575279235839844,
+        -6.237261772155762,
+        -4.255704879760742,
+        -6.002444267272949,
+        -6.8169450759887695
+      ],
+      "seconds": 4.531969152999864,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "vd39cda96f08e",
+      "label": "conventional_edit_or_cgi",
+      "variant": "original",
+      "median_logit": -5.147628545761108,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -8.02305793762207,
+        -7.289699077606201,
+        -7.62157678604126,
+        -6.490849494934082,
+        -3.8044075965881348,
+        -3.3604769706726074,
+        -2.862016201019287,
+        -2.946904182434082
+      ],
+      "seconds": 8.122702632000028,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "vde320d3675f1",
+      "label": "camera_original",
+      "variant": "original",
+      "median_logit": -5.6765851974487305,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -6.035219192504883,
+        -4.233807563781738,
+        -4.563406467437744,
+        -6.7563910484313965,
+        -4.124610900878906,
+        -7.176412582397461,
+        -5.317951202392578,
+        -7.8988542556762695
+      ],
+      "seconds": 11.35232465099989,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "vbe7a246b8157",
+      "label": "camera_original",
+      "variant": "original",
+      "median_logit": -12.94644546508789,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -13.632568359375,
+        -12.571521759033203,
+        -12.665510177612305,
+        -13.302604675292969,
+        -13.468643188476562,
+        -12.611616134643555,
+        -13.227380752563477,
+        -11.944944381713867
+      ],
+      "seconds": 10.75492532599992,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "v3c3f0ab2a4c9",
+      "label": "ai_generated",
+      "variant": "original",
+      "median_logit": -4.778988361358643,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -4.764400482177734,
+        -3.3809313774108887,
+        -2.517599582672119,
+        -5.378533363342285,
+        -2.0196738243103027,
+        -4.954124450683594,
+        -5.825499057769775,
+        -4.793576240539551
+      ],
+      "seconds": 8.294261009000138,
+      "peakRssKiB": 169124,
+      "source": null
+    },
+    {
+      "id": "v3c3f0ab2a4c9",
+      "label": "ai_generated",
+      "variant": "compressed",
+      "median_logit": -6.574579238891602,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -9.426405906677246,
+        -7.224173545837402,
+        -6.7676849365234375,
+        -6.381473541259766,
+        -7.411750316619873,
+        -5.989706039428711,
+        -4.919045448303223,
+        -3.126312255859375
+      ],
+      "seconds": 8.529322115000014,
+      "peakRssKiB": 170000,
+      "source": null
+    },
+    {
+      "id": "v7b02eeabd651",
+      "label": "ai_generated",
+      "variant": "original",
+      "median_logit": 1.911200225353241,
+      "image_threshold_flag": true,
+      "frame_logits": [
+        -2.401853561401367,
+        -1.2664705514907837,
+        3.479795455932617,
+        7.072046756744385,
+        0.5414034128189087,
+        1.6314901113510132,
+        7.247032642364502,
+        2.1909103393554688
+      ],
+      "seconds": 6.703439702999958,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "vc8c3f6d8248d",
+      "label": "camera_original",
+      "variant": "compressed",
+      "median_logit": -7.403692960739136,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -6.969277381896973,
+        -5.862560749053955,
+        -6.455077171325684,
+        -7.7914838790893555,
+        -8.92129898071289,
+        -9.306764602661133,
+        -7.690549850463867,
+        -7.116836071014404
+      ],
+      "seconds": 10.344034901000214,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "vb90ed88c28e1",
+      "label": "camera_original",
+      "variant": "compressed",
+      "median_logit": -9.646286010742188,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -10.659406661987305,
+        -10.456334114074707,
+        -10.03736686706543,
+        -9.241952896118164,
+        -8.319421768188477,
+        -8.473608016967773,
+        -10.350059509277344,
+        -9.255205154418945
+      ],
+      "seconds": 4.741071896999983,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "v36e3c2d971d5",
+      "label": "ai_generated",
+      "variant": "compressed",
+      "median_logit": -9.437603950500488,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -8.416735649108887,
+        -7.811837196350098,
+        -9.457328796386719,
+        -10.347190856933594,
+        -10.989155769348145,
+        -9.333708763122559,
+        -10.582169532775879,
+        -9.417879104614258
+      ],
+      "seconds": 5.675678485000162,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "vde320d3675f1",
+      "label": "camera_original",
+      "variant": "compressed",
+      "median_logit": -9.288224697113037,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -10.502933502197266,
+        -9.480317115783691,
+        -9.096132278442383,
+        -9.659708976745605,
+        -7.236937046051025,
+        -6.149557113647461,
+        -9.820074081420898,
+        -8.118488311767578
+      ],
+      "seconds": 5.271051415000102,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "vfe2c2bc901c6",
+      "label": "conventional_edit_or_cgi",
+      "variant": "original",
+      "median_logit": -3.215919256210327,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -2.6092493534088135,
+        -3.5501418113708496,
+        -4.253308296203613,
+        -3.060767650604248,
+        -3.3616690635681152,
+        -1.0072413682937622,
+        -3.070169448852539,
+        -3.7515196800231934
+      ],
+      "seconds": 5.915770465999913,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "v0643b62c1cd1",
+      "label": "ai_generated",
+      "variant": "original",
+      "median_logit": -1.1738448739051819,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -8.580572128295898,
+        -0.7306655645370483,
+        4.998917579650879,
+        2.829474449157715,
+        -2.788466215133667,
+        4.112149715423584,
+        -1.6170241832733154,
+        -3.351184368133545
+      ],
+      "seconds": 6.764522919000001,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "v7b02eeabd651",
+      "label": "ai_generated",
+      "variant": "compressed",
+      "median_logit": -7.714233636856079,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -8.700271606445312,
+        -3.7405471801757812,
+        -8.000528335571289,
+        -6.024971008300781,
+        -7.765442371368408,
+        -5.556312561035156,
+        -7.66302490234375,
+        -8.268288612365723
+      ],
+      "seconds": 4.968434032000005,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "v480eb6a7893c",
+      "label": "camera_original",
+      "variant": "original",
+      "median_logit": -8.277359008789062,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -11.663771629333496,
+        -8.588565826416016,
+        -9.42446517944336,
+        -5.3022260665893555,
+        -6.169154644012451,
+        -7.966152191162109,
+        -2.964489221572876,
+        -9.745534896850586
+      ],
+      "seconds": 8.069410257999834,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "v1ebcbbc210b8",
+      "label": "ai_generated",
+      "variant": "compressed",
+      "median_logit": -7.719171524047852,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -8.345983505249023,
+        -6.028581619262695,
+        -7.148319244384766,
+        -7.466989517211914,
+        -7.512723922729492,
+        -8.43940258026123,
+        -7.925619125366211,
+        -9.124353408813477
+      ],
+      "seconds": 3.2904178690000663,
+      "peakRssKiB": 170068,
+      "source": null
+    },
+    {
+      "id": "v1e723ebf3a8e",
+      "label": "camera_original",
+      "variant": "original",
+      "median_logit": -12.031609058380127,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -10.328178405761719,
+        -12.537942886352539,
+        -10.757715225219727,
+        -12.324884414672852,
+        -11.891911506652832,
+        -11.15509033203125,
+        -12.503955841064453,
+        -12.171306610107422
+      ],
+      "seconds": 13.516942757999914,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "va834d1d27c72",
+      "label": "ai_generated",
+      "variant": "compressed",
+      "median_logit": -7.4745261669158936,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -7.170058250427246,
+        -8.527679443359375,
+        -7.6167073249816895,
+        -7.332345008850098,
+        -8.867515563964844,
+        -8.651896476745605,
+        -5.1147260665893555,
+        -6.753286361694336
+      ],
+      "seconds": 5.462640360000023,
+      "peakRssKiB": 170068,
+      "source": null
+    },
+    {
+      "id": "Apollo8Launch",
+      "label": "historical_non_generated",
+      "variant": "legacy",
+      "median_logit": 0.024125397205352783,
+      "image_threshold_flag": true,
+      "frame_logits": [
+        -1.310728669166565,
+        -0.10421723127365112,
+        0.8015438318252563,
+        -1.2302895784378052,
+        -0.17978611588478088,
+        0.1524680256843567,
+        0.5291949510574341,
+        1.1209717988967896
+      ],
+      "seconds": 3.8881586989998596,
+      "peakRssKiB": 170068,
+      "source": {
+        "title": "File:Apollo8Launch.ogv",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/1/17/Apollo8Launch.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "reference": "https://commons.wikimedia.org/wiki/File:Apollo8Launch.ogv",
+        "license": {
+          "value": "Public domain",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "sha256": "1a688fa3250a32e18062d0949ae1a6f6efd664aa0d74d6e2f727229e67430513",
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_type": "video",
+              "width": 320,
+              "height": 240
+            }
+          ],
+          "format": {
+            "duration": "230.096533"
+          }
+        }
+      }
+    },
+    {
+      "id": "v3fae73976c72",
+      "label": "ai_generated",
+      "variant": "compressed",
+      "median_logit": -12.151226043701172,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -12.366434097290039,
+        -12.931251525878906,
+        -12.510863304138184,
+        -11.227315902709961,
+        -8.981158256530762,
+        -11.936017990112305,
+        -12.828720092773438,
+        -10.906521797180176
+      ],
+      "seconds": 9.57312168400017,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "v368dfe5ff881",
+      "label": "ai_generated",
+      "variant": "compressed",
+      "median_logit": -8.99661636352539,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -10.04313850402832,
+        -9.350847244262695,
+        -9.027767181396484,
+        -9.812751770019531,
+        -8.532125473022461,
+        -8.965465545654297,
+        -6.992493629455566,
+        -6.654411792755127
+      ],
+      "seconds": 5.419077268999899,
+      "peakRssKiB": 170068,
+      "source": null
+    },
+    {
+      "id": "vbe7a246b8157",
+      "label": "camera_original",
+      "variant": "compressed",
+      "median_logit": -9.796764373779297,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -8.062576293945312,
+        -6.87921142578125,
+        -11.6797513961792,
+        -10.641988754272461,
+        -10.65865421295166,
+        -10.17303466796875,
+        -9.373239517211914,
+        -9.420494079589844
+      ],
+      "seconds": 4.58039149199999,
+      "peakRssKiB": 170052,
+      "source": null
+    },
+    {
+      "id": "v5b3eec207c14",
+      "label": "camera_original",
+      "variant": "compressed",
+      "median_logit": -2.892923355102539,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -3.1922736167907715,
+        -2.07368540763855,
+        -0.9609860181808472,
+        -3.6540002822875977,
+        -2.7692904472351074,
+        -2.837217330932617,
+        -3.200484275817871,
+        -2.948629379272461
+      ],
+      "seconds": 5.20884468600002,
+      "peakRssKiB": 170068,
+      "source": null
+    },
+    {
+      "id": "Le livre magique (1900)",
+      "label": "historical_non_generated",
+      "variant": "legacy",
+      "median_logit": -8.524930953979492,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -9.870694160461426,
+        -7.911612510681152,
+        -7.61763334274292,
+        -10.370953559875488,
+        -9.138249397277832,
+        -9.370362281799316,
+        -7.8921098709106445,
+        -7.432675838470459
+      ],
+      "seconds": 4.475599554000155,
+      "peakRssKiB": 170068,
+      "source": {
+        "title": "File:Le livre magique (1900).ogv",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/5/53/Le_livre_magique_%281900%29.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "reference": "https://commons.wikimedia.org/wiki/File:Le_livre_magique_(1900).ogv",
+        "license": {
+          "value": "Public domain",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "sha256": "867690e85c147d7a844407377ecc0c2b099b83c4d6a743b3e0c6c19f4a677fd8",
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_type": "video",
+              "width": 496,
+              "height": 360
+            }
+          ],
+          "format": {
+            "duration": "157.791667"
+          }
+        }
+      }
+    },
+    {
+      "id": "Ny-worldfair1939-noaudio",
+      "label": "historical_non_generated",
+      "variant": "legacy",
+      "median_logit": 1.1078476905822754,
+      "image_threshold_flag": true,
+      "frame_logits": [
+        0.3306276202201843,
+        1.875401258468628,
+        -1.154381275177002,
+        2.3990888595581055,
+        -1.6757992506027222,
+        0.645561933517456,
+        2.736995220184326,
+        1.5701334476470947
+      ],
+      "seconds": 7.91213152499995,
+      "peakRssKiB": 170068,
+      "source": {
+        "title": "File:Ny-worldfair1939-noaudio.ogv",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/1/10/Ny-worldfair1939-noaudio.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "reference": "https://commons.wikimedia.org/wiki/File:Ny-worldfair1939-noaudio.ogv",
+        "license": {
+          "value": "Public Domain",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "sha256": "5f55cde64c3c7570899ec48d82441eac59b47f2f20b01fe7529ee54e8fc7b3d6",
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_type": "video",
+              "width": 320,
+              "height": 240
+            }
+          ],
+          "format": {
+            "duration": "61.828433"
+          }
+        }
+      }
+    },
+    {
+      "id": "v486d509f7f5d",
+      "label": "ai_generated",
+      "variant": "original",
+      "median_logit": -8.812536239624023,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -11.354513168334961,
+        -4.4479289054870605,
+        -7.833071708679199,
+        -9.119513511657715,
+        -10.995875358581543,
+        -9.294139862060547,
+        -8.505558967590332,
+        -8.095579147338867
+      ],
+      "seconds": 8.054806305000056,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "v3fae73976c72",
+      "label": "ai_generated",
+      "variant": "original",
+      "median_logit": -6.163661003112793,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -9.251869201660156,
+        -7.0712480545043945,
+        -6.749619960784912,
+        -5.930808067321777,
+        -6.396513938903809,
+        -1.139508605003357,
+        3.4459235668182373,
+        3.4518020153045654
+      ],
+      "seconds": 11.957626251999955,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "vc8c3f6d8248d",
+      "label": "camera_original",
+      "variant": "original",
+      "median_logit": -4.655316114425659,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -4.8501386642456055,
+        -5.868863105773926,
+        -4.000114440917969,
+        -4.460493564605713,
+        -4.061888694763184,
+        -3.3976969718933105,
+        -5.466126441955566,
+        -6.960182189941406
+      ],
+      "seconds": 13.61418182500006,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "v486d509f7f5d",
+      "label": "ai_generated",
+      "variant": "compressed",
+      "median_logit": -11.06169605255127,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -12.907052993774414,
+        -12.409420013427734,
+        -10.973043441772461,
+        -10.597137451171875,
+        -11.150348663330078,
+        -11.538936614990234,
+        -10.827228546142578,
+        -9.74562931060791
+      ],
+      "seconds": 7.210353139000063,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "v5b3eec207c14",
+      "label": "camera_original",
+      "variant": "original",
+      "median_logit": -6.883956670761108,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -7.3088908195495605,
+        -6.65300178527832,
+        -5.262558937072754,
+        -7.229445457458496,
+        -6.384838104248047,
+        -8.26528263092041,
+        -5.888256072998047,
+        -7.1149115562438965
+      ],
+      "seconds": 7.361560526999938,
+      "peakRssKiB": 170068,
+      "source": null
+    },
+    {
+      "id": "Little Tich and his Big Boots - 1900",
+      "label": "historical_non_generated",
+      "variant": "legacy",
+      "median_logit": -9.457333087921143,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -9.468643188476562,
+        -8.342133522033691,
+        -9.446022987365723,
+        -10.550680160522461,
+        -6.471224308013916,
+        -10.7067232131958,
+        -9.630131721496582,
+        -7.318589210510254
+      ],
+      "seconds": 3.7049339560001044,
+      "peakRssKiB": 170068,
+      "source": {
+        "title": "File:Little Tich and his Big Boots - 1900.ogv",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Little_Tich_and_his_Big_Boots_-_1900.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "reference": "https://commons.wikimedia.org/wiki/File:Little_Tich_and_his_Big_Boots_-_1900.ogv",
+        "license": {
+          "value": "Public domain",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "sha256": "ebb6ddad34b31ac1391a74284f06ae56759e25dcac738e6500741589d01449e7",
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_type": "video",
+              "width": 640,
+              "height": 480
+            }
+          ],
+          "format": {
+            "duration": "58.558559"
+          }
+        }
+      }
+    },
+    {
+      "id": "vb90ed88c28e1",
+      "label": "camera_original",
+      "variant": "original",
+      "median_logit": -6.165114879608154,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -5.59889030456543,
+        -5.378578186035156,
+        1.0377217531204224,
+        -6.7745890617370605,
+        -9.758916854858398,
+        -4.614952564239502,
+        -7.163788318634033,
+        -6.731339454650879
+      ],
+      "seconds": 10.221225989000004,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "v36e3c2d971d5",
+      "label": "ai_generated",
+      "variant": "original",
+      "median_logit": -5.468019008636475,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -7.677432060241699,
+        -4.747343063354492,
+        -6.188694953918457,
+        -7.903365135192871,
+        -7.509387969970703,
+        -2.344200849533081,
+        0.7644405364990234,
+        -4.239687442779541
+      ],
+      "seconds": 9.6262459940001,
+      "peakRssKiB": 170028,
+      "source": null
+    },
+    {
+      "id": "v0643b62c1cd1",
+      "label": "ai_generated",
+      "variant": "compressed",
+      "median_logit": -7.88930082321167,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -9.563916206359863,
+        -7.388304710388184,
+        -8.434076309204102,
+        -8.390296936035156,
+        -6.81564998626709,
+        -3.0171313285827637,
+        -5.9643425941467285,
+        -8.890898704528809
+      ],
+      "seconds": 4.528133205999893,
+      "peakRssKiB": 170044,
+      "source": null
+    },
+    {
+      "id": "va834d1d27c72",
+      "label": "ai_generated",
+      "variant": "original",
+      "median_logit": 4.691766738891602,
+      "image_threshold_flag": true,
+      "frame_logits": [
+        4.354764938354492,
+        5.028768539428711,
+        5.667707920074463,
+        6.003425121307373,
+        3.5922725200653076,
+        5.417577266693115,
+        2.435246229171753,
+        2.3424530029296875
+      ],
+      "seconds": 4.740195155000038,
+      "peakRssKiB": 170068,
+      "source": null
+    },
+    {
+      "id": "ve2ea5fe29e63",
+      "label": "camera_original",
+      "variant": "compressed",
+      "median_logit": -9.535016059875488,
+      "image_threshold_flag": false,
+      "frame_logits": [
+        -11.932783126831055,
+        -11.99851131439209,
+        -8.77487564086914,
+        -7.414456367492676,
+        -9.656238555908203,
+        -9.413793563842773,
+        -5.699335098266602,
+        -10.35669231414795
+      ],
+      "seconds": 10.900965368000016,
+      "peakRssKiB": 170044,
+      "source": null
+    }
+  ]
+}
