@@ -1,12 +1,15 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1220"><title>Video Bridge — Frame reconstruction test</title><link rel="stylesheet" href="/style.css?v=1.5.27"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1220"><title>Video Bridge — Frame reconstruction test</title><link rel="stylesheet" href="/style.css?v=1.5.28"></head>
 <body><header class="top"><a class="brand" href="/"><span class="mark">VB</span><span>VIDEO BRIDGE</span></a><span class="privacy">LOCAL · SILENT FRAME EXPORT</span></header><main>
-<section class="hero"><p class="eyebrow">FRAME TO VIDEO</p><h1>Rebuild a video<br><span>from its frames.</span></h1><p class="sub">A controlled test with NASA's openly supplied, silent supernova footage. Video Bridge draws decoded frames to a separate canvas and records that canvas into a new file on your device.</p></section>
-<section class="panel"><p><strong>Test source:</strong> <a class="window-source-link" target="_blank" rel="noopener noreferrer" href="https://science.nasa.gov/asset/hubble/time-lapse-of-fading-supernova-in-ngc-2525/">NASA Hubble time-lapse</a> · 720p · 12 seconds · silent</p>
+<section class="hero"><p class="eyebrow">FRAME TO VIDEO</p><h1>Rebuild a video<br><span>from its frames.</span></h1><p class="sub">Choose one of two verified publisher-direct, silent video sources. Video Bridge draws decoded frames to a separate canvas and records that canvas into a new file on your device.</p></section>
+<section class="panel"><label for="rebuildSource">CHOOSE TEST VIDEO</label><select id="rebuildSource">
+<option value="boat" selected>USGS boat near Sacramento (18 seconds, new test)</option>
+<option value="nasa">NASA Hubble supernova (12 seconds)</option>
+</select><p><strong>Publisher:</strong> <a id="sourceReference" class="window-source-link" target="_blank" rel="noopener noreferrer" href="https://www.usgs.gov/media/videos/boat-near-sacramento">USGS boat near Sacramento</a> <span id="sourceDescription">· 720p · 18.4 seconds · silent</span></p>
 <p class="hint">This is an authorized direct-media test, not frame extraction from a YouTube or Facebook embed. No account, camera, screen recording, AI generation or upload of your reconstructed file. Keep this tab visible while rebuilding.</p>
 <button id="rebuildBtn" type="button">Rebuild test video</button> <button id="cancelBtn" class="secondary" type="button" hidden>Cancel</button>
 <p id="rebuildStatus" class="status" role="status" aria-live="polite">Ready. Press Rebuild to start.</p>
 <div id="sourceWrap" hidden><h3>Source decoded frames</h3><video id="sourceVideo" class="rebuild-video" playsinline muted preload="none"></video><canvas id="frameCanvas" hidden></canvas></div>
 <div id="rebuiltWrap" hidden><h3>Rebuilt video</h3><video id="rebuiltVideo" class="rebuild-video" controls playsinline preload="metadata"></video><p id="rebuildStats" class="hint"></p><a id="downloadRebuilt" class="window-source-link" download>Download rebuilt video</a></div></section>
 <section class="limits"><h2>What this proves</h2><p>Output is recorded only from visual frames shown by your device. Your browser can skip frames or vary output timing; this real-time prototype does not claim native-frame-exact replication. Embedded social players do not grant Video Bridge raw-frame access.</p><a class="window-source-link" href="/">Back to analysis</a></section>
-</main><footer>VIDEO BRIDGE · EXPERIMENTAL AUTHORIZED RECONSTRUCTION</footer><script type="module" src="/reconstruction.js?v=1.5.27"></script></body></html>
+</main><footer>VIDEO BRIDGE · EXPERIMENTAL AUTHORIZED RECONSTRUCTION</footer><script type="module" src="/reconstruction.js?v=1.5.28"></script></body></html>
