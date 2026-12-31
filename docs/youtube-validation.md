@@ -773,3 +773,87 @@ or absolute physical motion claims. No change to schema,
 models, FPS, resolution, limits, endpoints, UI workflows
 or automatic requests. Versioned assets bump consistently.
 57 tests pass, live retest pending.
+
+## Dec 30, 8:23–8:30 PM ET: priority clarification
+
+Vince clarified that timestamps are navigation conveniences,
+not a requirement. Faithful visual frame identification is
+for eventual AI-generated/manipulated video detection.
+Maintain ordinary-YouTube transport and independent visual
+content reliability requirements; exact anchors alone are
+no longer the completion gate. Sampled frames are not
+frame-by-frame analysis. Future permitted frame-derived
+playable mirror/export is separate from the current provider
+descriptions: Gemini does not return raw source frame bytes.
+No bypass, unauthorized copying, account requirements,
+protected music fetch or invented missing frames.
+
+Same-source v1.5.19 planned supernova retest (6.78s,
+actual primary, matching config): two segments correctly
+describe diminishing apparent brightness with uncertain
+mechanism/timing; third says maintained dim appearance, misses
+repeat bright-to-faint transition. No unsupported exposure,
+foreground or abrupt-cut assertion. Reference 8s black, 9s
+bright, 10/11 faint. Partial; no reason to chase exact links.
+Twelve distinct transport completions remain.
+
+## v1.5.20 visual authenticity review prototype
+
+Research basis:
+- NIST AI 100-4, https://www.nist.gov/publications/reducing-risks-posed-synthetic-content-overview-technical-approaches-digital-content
+  distinguishes provenance/marking, detection, evaluation
+  and audit. A passive visible artifact is not proof of AI.
+- C2PA explainer https://spec.c2pa.org/specifications/specifications/2.4/explainer/Explainer.html
+  explains content provenance, validation and trust. Valid
+  credentials describe origin/history, not truth; absence
+  alone is not evidence of fabrication.
+- DeMamba / GenVideo https://arxiv.org/abs/2405.19707 evaluates
+  cross-generator and degraded video to test generalization
+  and temporal/spatial inconsistencies.
+- GenVidBench https://arxiv.org/abs/2501.11340 stresses
+  cross-generator/source variation; LVLM diagnostic
+  GenVideoLens https://arxiv.org/abs/2603.18625 assesses
+  fine-grained authenticity dimensions. Recent RPG benchmark
+  https://arxiv.org/abs/2611.14941 (preprint) highlights
+  detector degradation with repost compression and camera
+  artifacts; do not import its metrics as our own.
+- Candidate licensed generated-data benchmark
+  https://huggingface.co/datasets/AIGVDBench/AIGVDBench
+  dataset card lists CC BY 4.0 and known generation models.
+  Verify per-asset access/license/audio limitations and
+  ground truth before materializing a small sample. No
+  dataset download or positive inference performed yet.
+  A test corpus must include known camera capture, conventional
+  edits/CGI/scientific visualization, degraded copies, verified
+  AI-generated and partially AI-edited clips; diverse subjects
+  and held-out generators. Report false positives, sensitivity,
+  specificity, inconclusive rate and coverage by class;
+  no accuracy claim on a few curated examples.
+
+Opt-in developer-only authenticityReview boolean through
+async API and probe (--authenticity). Standard/minimal, 1FPS
+up to caller reference 120s; 2FPS to 30s. Frames only,
+no claim/window/segment combinations. Prompt distinguishes
+specific visible temporal, geometry, motion, texture/lighting,
+compression/editing cues from possible explanations; no
+binary "real/fake" or confidence percent. Output structured
+JSON assessment possible_visual_anomaly, no_strong_visual_cues,
+or inconclusive. Validate enum, bounded descriptions and
+cue categories/alternatives; possible anomaly requires at
+least one concrete cue record. Strict scope labels generated
+server-side; provenance not checked, original frames/gaps
+not verified, sound unknown, no provider retries for invalid
+assessment. Probe content remains ungraded and no links
+generated. No default/UI change; experimental qualitative
+triage is not a validated AI generation classifier.
+
+CLI:
+node scripts/validate-youtube.mjs --live '<ordinary public URL>' '<revision>' 12.18 standard 1 minimal --authenticity
+
+61 offline tests passed including provider structured payload,
+rejecting fabricated verdict schema/invalid settings, API
+routing and probe matching. Live negative/control tests first:
+known USGS field-camera polar bear, NOAA squid, NASA Hubble
+edited timelapse/scientific visualization and short 1FPS vs
+2FPS if provider supports it. Do not count no-strong-cues as
+proof of authenticity; inconclusive is a legitimate outcome.

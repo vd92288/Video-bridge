@@ -1,3 +1,4 @@
+import { normalizeAuthenticityAssessment } from '../public/authenticity-review.js';
 import { pathToFileURL } from 'node:url';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -8,7 +9,7 @@ export const PROMPT = 'Describe the visual sequence from beginning to end, with 
 
 // Explicit one-video staging probe. Never resubmit on errors; content grading
 // requires independent human evidence. No credentials or original media needed.
-export async function validateYouTube({ url, revision, durationSeconds = null, detail = 'standard', samplingFps = 1, thinkingLevel = 'minimal', evidenceWindow = null, evidenceClaim = null, evidenceWindows = null }, {
+export async function validateYouTube({ url, revision, durationSeconds = null, detail = 'standard', samplingFps = 1, thinkingLevel = 'minimal', evidenceWindow = null, evidenceClaim = null, evidenceWindows = null, authenticityReview = false }, {
   fetchImpl = fetch, now = () => performance.now(), wait = sleep,
   maxWaitMs = 200_000, pollMs = 4_000
 } = {}) {
@@ -37,8 +38,9 @@ export async function validateYouTube({ url, revision, durationSeconds = null, d
     if(durationSeconds===null)throw Error('Segment review requires a reference duration.');
     evidenceWindows=validateSegmentWindows(evidenceWindows,durationSeconds);
   }
+  if(typeof authenticityReview!=='boolean'||(authenticityReview&&(evidenceWindow!==null||evidenceClaim!==null||evidenceWindows!==null||detail!=='standard'||thinkingLevel!=='minimal'||durationSeconds===null||durationSeconds>120||(samplingFps===2&&durationSeconds>30))))throw Error('Visual authenticity review requires standard detail, minimal thinking and a reference duration of at most 120 seconds (30 seconds at 2 FPS); no other evidence mode.');
   const expectedSegmentCoverage=evidenceWindows===null?null:segmentRequestCoverage(evidenceWindows,durationSeconds);
-  const report = { requestedSegmentCoverage:expectedSegmentCoverage, requestedEvidenceWindows:evidenceWindows, requestedEvidenceClaim:evidenceClaim, requestedEvidenceWindow:evidenceWindow, requestedThinkingLevel:thinkingLevel, requestedSamplingFps:samplingFps, requestedVisualDetail:detail, sourceUrl: source.href, expectedRevision: revision,
+  const report = { requestedAuthenticityReview:authenticityReview, requestedSegmentCoverage:expectedSegmentCoverage, requestedEvidenceWindows:evidenceWindows, requestedEvidenceClaim:evidenceClaim, requestedEvidenceWindow:evidenceWindow, requestedThinkingLevel:thinkingLevel, requestedSamplingFps:samplingFps, requestedVisualDetail:detail, sourceUrl: source.href, expectedRevision: revision,
     checkedAt: new Date().toISOString(), referenceDurationSeconds: durationSeconds,
     transport: 'not_started', content: 'ungraded' };
   const call = async (path, init = {}, timeout = 25_000) => {
@@ -59,7 +61,7 @@ export async function validateYouTube({ url, revision, durationSeconds = null, d
     report.transport = 'unknown';
     const path = '/api/analyze-youtube/jobs';
     const job = await call(path, { method: 'POST', headers: {'content-type':'application/json'},
-      body: JSON.stringify({ url: source.href, prompt: PROMPT, detail, samplingFps, thinkingLevel, evidenceWindow, evidenceClaim, evidenceWindows, referenceDurationSeconds:durationSeconds }) });
+      body: JSON.stringify({ url: source.href, prompt: PROMPT, detail, samplingFps, thinkingLevel, evidenceWindow, evidenceClaim, evidenceWindows, authenticityReview, referenceDurationSeconds:durationSeconds }) });
     if (!/^[A-Za-z0-9_-]{32}$/.test(job.jobId || '')) throw new Error('Invalid job ID; no resubmission.');
     while (now() - started < maxWaitMs) {
       const remaining = maxWaitMs - (now() - started);
@@ -94,9 +96,15 @@ export async function validateYouTube({ url, revision, durationSeconds = null, d
         const checked=normalizeSegmentObservations(evidenceWindows,report.segmentObservations);
         segmentsMatched=segmentsMatched&&JSON.stringify(checked)===JSON.stringify(report.segmentObservations)&&JSON.stringify(report.segmentCoverage)===JSON.stringify(expectedSegmentCoverage);
       }catch{segmentsMatched=false;}}
-      report.configurationMatched = segmentsMatched && Boolean(claimMatched) && windowMatched && report.analysisMode === (evidenceWindows!==null?'sampled-visual-segments':evidenceWindow === null ? 'sampled-visual-frames' : 'sampled-visual-window') && report.samplingFps === samplingFps && report.visualDetail === detail && report.thinkingLevel === thinkingLevel;
+      report.authenticityReview=state.result.authenticityReview??false;
+      report.authenticityAssessment=state.result.authenticityAssessment??null;
+      report.provenanceStatus=state.result.provenanceStatus??null;
+      let authMatched=report.authenticityReview===authenticityReview;
+      if(authenticityReview){try{authMatched=authMatched&&report.provenanceStatus==='not_checked'&&JSON.stringify(normalizeAuthenticityAssessment(report.authenticityAssessment))===JSON.stringify(report.authenticityAssessment);}catch{authMatched=false;}}
+      else authMatched=authMatched&&report.authenticityAssessment===null&&report.provenanceStatus===null;
+      report.configurationMatched = authMatched && segmentsMatched && Boolean(claimMatched) && windowMatched && report.analysisMode === (authenticityReview?'sampled-visual-authenticity':evidenceWindows!==null?'sampled-visual-segments':evidenceWindow === null ? 'sampled-visual-frames' : 'sampled-visual-window') && report.samplingFps === samplingFps && report.visualDetail === detail && report.thinkingLevel === thinkingLevel;
       report.outputText = state.result.outputText;
-      const anchors = evidenceWindow === null && evidenceWindows===null ? youtubeEvidenceLinks(state.result.sourceUrl, state.result.outputText) : [];
+      const anchors = !authenticityReview && evidenceWindow === null && evidenceWindows===null ? youtubeEvidenceLinks(state.result.sourceUrl, state.result.outputText) : [];
       report.anchors = anchors;
       if (durationSeconds !== null) report.anchorsBeyondReference = anchors.filter(a => a.seconds >= durationSeconds);
       return report;
@@ -114,11 +122,11 @@ export async function validateYouTube({ url, revision, durationSeconds = null, d
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [flag, url, revision, duration, detail, fps, thinking, start, end, claim] = process.argv.slice(2);
   if (flag !== '--live' || !url || !revision) {
-    console.error('Usage: node scripts/validate-youtube.mjs --live <ordinary-public-youtube-url> <expected-staging-sha> [reference-duration-seconds] [standard|high] [1|2] [minimal|low] [window-start-seconds window-end-seconds [evidence-claim] | --segments JSON-array | --planned-segments]');
+    console.error('Usage: node scripts/validate-youtube.mjs --live <ordinary-public-youtube-url> <expected-staging-sha> [reference-duration-seconds] [standard|high] [1|2] [minimal|low] [window-start-seconds window-end-seconds [evidence-claim] | --segments JSON-array | --planned-segments | --authenticity]');
     process.exitCode = 2;
   } else {
     try {
-      const report = await validateYouTube({ url, revision, durationSeconds: duration === undefined ? null : Number(duration), detail:detail || 'standard', samplingFps:fps === undefined ? 1 : Number(fps), thinkingLevel:thinking || 'minimal', evidenceWindow:['--segments','--planned-segments'].includes(start)||(start===undefined&&end===undefined)?null:{startSeconds:Number(start),endSeconds:Number(end)}, evidenceClaim:claim??null,evidenceWindows:start==='--segments'?JSON.parse(end):start==='--planned-segments'?planSegmentWindows(Number(duration)):null });
+      const report = await validateYouTube({ url, revision, durationSeconds: duration === undefined ? null : Number(duration), detail:detail || 'standard', samplingFps:fps === undefined ? 1 : Number(fps), thinkingLevel:thinking || 'minimal', evidenceWindow:['--segments','--planned-segments','--authenticity'].includes(start)||(start===undefined&&end===undefined)?null:{startSeconds:Number(start),endSeconds:Number(end)}, evidenceClaim:claim??null,evidenceWindows:start==='--segments'?JSON.parse(end):start==='--planned-segments'?planSegmentWindows(Number(duration)):null,authenticityReview:start==='--authenticity' });
       console.log(JSON.stringify(report, null, 2));
       if (report.transport !== 'complete' || !report.configurationMatched) process.exitCode = 1;
     } catch (error) { console.error(error.message); process.exitCode = 2; }

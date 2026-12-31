@@ -134,3 +134,19 @@ test('segment probe verifies exact ranges and results without generating time li
  const bad=mock([health,{jobId:'x'.repeat(32)},complete]);
  assert.equal((await validateYouTube({url,revision,durationSeconds:100,evidenceWindows},bad.dependencies)).configurationMatched,false);
 });
+
+test('authenticity probe records qualitative result as ungraded, no model links',async()=>{
+ const authenticityAssessment={assessment:'inconclusive',visualSummary:'Image is blurry.',cues:[],limitations:'Sparse visual samples.'};
+ const m=mock([health,{jobId:'x'.repeat(32)},{...complete,result:{...complete.result,analysisMode:'sampled-visual-authenticity',authenticityReview:true,authenticityAssessment,provenanceStatus:'not_checked'}}]);
+ const r=await validateYouTube({url,revision,durationSeconds:20,authenticityReview:true},m.dependencies);
+ assert.equal(r.configurationMatched,true);assert.equal(r.content,'ungraded');assert.deepEqual(r.anchors,[]);
+ assert.deepEqual(r.authenticityAssessment,authenticityAssessment);
+ assert.equal(JSON.parse(m.calls[1][2]).authenticityReview,true);
+});
+test('authenticity probe rejects invalid or incompatible settings before calling server',async()=>{
+ const m=mock([]);
+ for(const args of [{durationSeconds:31,samplingFps:2},{durationSeconds:20,evidenceWindow:{startSeconds:0,endSeconds:4}},{durationSeconds:121},{durationSeconds:20,detail:'high'},{}]){
+   await assert.rejects(validateYouTube({url,revision,authenticityReview:true,...args},m.dependencies),/authenticity review/);
+ }
+ assert.equal(m.calls.length,0);
+});

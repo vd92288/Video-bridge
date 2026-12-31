@@ -1,3 +1,4 @@
+import { AUTHENTICITY_INSTRUCTION, AUTHENTICITY_RESPONSE_FORMAT, normalizeAuthenticityAssessment, formatAuthenticityAssessment } from './public/authenticity-review.js';
 import { youtubeEvidenceLinks, validateSegmentWindows, normalizeSegmentObservations, segmentRequestCoverage } from './public/youtube-evidence.js';
 import http from 'node:http';
 import https from 'node:https';
@@ -188,7 +189,7 @@ export async function analyzeFramesWithGemini(frames, prompt, sourceContext, api
   return { model:'gemini-3.1-flash', outputText, frameCount:frames.length, createdAt:new Date().toISOString() };
 }
 
-export async function analyzeYouTubeWithGemini(sourceUrl, prompt, apiKey, fetchImpl = fetch, detail = 'standard', samplingFps = 1, thinkingLevel = 'minimal', evidenceWindow = null, evidenceClaim = null, evidenceWindows = null, segmentReferenceDuration = null) {
+export async function analyzeYouTubeWithGemini(sourceUrl, prompt, apiKey, fetchImpl = fetch, detail = 'standard', samplingFps = 1, thinkingLevel = 'minimal', evidenceWindow = null, evidenceClaim = null, evidenceWindows = null, segmentReferenceDuration = null, authenticityReview = false) {
   if (!apiKey) throw new Error('Gemini is not configured on this server. Add GEMINI_API_KEY in the hosting environment.');
   const videoUrl = normalizeYouTubeUrl(sourceUrl);
   if (!['standard','high'].includes(detail)) throw new Error('Invalid visual detail setting.');
@@ -204,6 +205,7 @@ export async function analyzeYouTubeWithGemini(sourceUrl, prompt, apiKey, fetchI
     if(evidenceWindow!==null||evidenceClaim!==null||detail!=='standard'||samplingFps!==1||thinkingLevel!=='minimal')throw Error('Segment review cannot be combined with another evidence mode or experimental settings.');
     evidenceWindows=validateSegmentWindows(evidenceWindows,segmentReferenceDuration);
   }
+  if(typeof authenticityReview!=='boolean'||(authenticityReview&&(evidenceWindow!==null||evidenceClaim!==null||evidenceWindows!==null||detail!=='standard'||thinkingLevel!=='minimal')))throw Error('Visual authenticity review requires standard detail, minimal thinking and no other evidence mode.');
   const segmentCoverage=evidenceWindows!==null&&segmentReferenceDuration!==null?segmentRequestCoverage(evidenceWindows,segmentReferenceDuration):null;
   const videoInput = {type:'video',uri:videoUrl,processing:{type:'static',fps:samplingFps,content_layers:['frames']}};
   if (detail === 'high') videoInput.resolution = 'high';
@@ -215,7 +217,7 @@ export async function analyzeYouTubeWithGemini(sourceUrl, prompt, apiKey, fetchI
     {type:'text',text:'Next video input is '+segment.segmentId+'. Assess only its visible frames. End of this segment is the next labeled input.'},
     {type:'video',uri:videoUrl,processing:{type:'static',fps:1,content_layers:['frames'],start_offset:segment.startSeconds+'s',end_offset:segment.endSeconds+'s'}}
   ]);
-  const instruction = evidenceWindows!==null?[
+  const instruction = authenticityReview?AUTHENTICITY_INSTRUCTION:evidenceWindows!==null?[
     'Describe each separately labeled video input independently. Return exactly one observation record per segment ID, including if unclear. Do not transfer observations across inputs or infer the content in gaps. Do not infer a whole-video timeline or estimate source playback timestamps.',
     'Report only visible actions, readable on-screen text and objects; avoid guessing names, fine details or events outside provided samples. If you cannot distinguish the segments, say so in the limitations. No audio or dialogue was supplied; never assert what can be heard or whether the original is silent. Do not reproduce lyrics.',
     'Within each segment, describe significant observed first-to-last visual changes (including visible black frames, titles or credits when present). Say apparent motion relative to the picture; do not assign a real-world direction, speed or cause of brightness changes without stable visual evidence. Sampling may miss transition frames. Do not assert sudden cuts, gradual fades, exposure changes, or continuous motion unless clearly supported; otherwise describe the sampled states and leave the transition mechanism uncertain.',
@@ -245,7 +247,7 @@ export async function analyzeYouTubeWithGemini(sourceUrl, prompt, apiKey, fetchI
   // reports temporary capacity trouble. No duplicate requests on quota,
   // permission, invalid-input or network/timeout failures.
   const models = ['gemini-3.5-flash-lite', 'gemini-3.6-flash'];
-  const responseFormat = evidenceWindows!==null?{response_format:{type:'text',mime_type:'application/json',schema:{
+  const responseFormat = authenticityReview?{response_format:AUTHENTICITY_RESPONSE_FORMAT}:evidenceWindows!==null?{response_format:{type:'text',mime_type:'application/json',schema:{
     type:'object',properties:{segments:{type:'array',items:{type:'object',properties:{
       segmentId:{type:'string',enum:evidenceWindows.map(w=>w.segmentId)},observations:{type:'string'},limitations:{type:'string'}
     },required:['segmentId','observations','limitations']}}},required:['segments']
@@ -286,7 +288,12 @@ export async function analyzeYouTubeWithGemini(sourceUrl, prompt, apiKey, fetchI
     }
     let outputText = extractInteractionText(data);
     if (!outputText) throw new Error('Gemini returned no video analysis. The video may be unavailable, restricted, or unsupported.');
-    let claimAssessment = null, segmentObservations = null;
+    let claimAssessment = null, segmentObservations = null, authenticityAssessment=null;
+    if(authenticityReview){
+      try{authenticityAssessment=normalizeAuthenticityAssessment(JSON.parse(outputText));}
+      catch{throw Error('Gemini returned an invalid visual authenticity assessment. No automatic retry was made.');}
+      outputText=formatAuthenticityAssessment(authenticityAssessment,samplingFps);
+    }
     if(evidenceWindows!==null){
       try{
         segmentObservations=normalizeSegmentObservations(evidenceWindows,JSON.parse(outputText)?.segments);
@@ -310,7 +317,7 @@ export async function analyzeYouTubeWithGemini(sourceUrl, prompt, apiKey, fetchI
       outputText,
       'Audio and dialogue were not analyzed; their presence or absence is unknown.',
     ].join('\n\n');
-    return { sourceUrl:videoUrl, model, analysisMode:evidenceWindows!==null?'sampled-visual-segments':evidenceWindow === null ? 'sampled-visual-frames' : 'sampled-visual-window', evidenceWindows, segmentObservations, segmentCoverage, evidenceWindow, evidenceClaim, claimAssessment, samplingFps, visualDetail:detail, thinkingLevel, outputText, createdAt:new Date().toISOString() };
+    return { sourceUrl:videoUrl, model, analysisMode:authenticityReview?'sampled-visual-authenticity':evidenceWindows!==null?'sampled-visual-segments':evidenceWindow === null ? 'sampled-visual-frames' : 'sampled-visual-window', evidenceWindows, segmentObservations, segmentCoverage, evidenceWindow, evidenceClaim, claimAssessment, authenticityReview, authenticityAssessment, provenanceStatus:authenticityReview?'not_checked':null, samplingFps, visualDetail:detail, thinkingLevel, outputText, createdAt:new Date().toISOString() };
   }
 }
 
@@ -436,7 +443,7 @@ const server = http.createServer(async (req, res) => {
   try { url = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400); return res.end('Bad request.'); }
   if (req.method === 'GET' && url.pathname === '/api/health') {
     res.writeHead(200, { 'content-type':'application/json', 'cache-control':'no-store' });
-    return res.end(JSON.stringify({ ok:true, version:'1.5.19', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','local-frame-analysis','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
+    return res.end(JSON.stringify({ ok:true, version:'1.5.20', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','local-frame-analysis','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
   }
   if (req.method === 'POST' && url.pathname === '/api/platform') {
     try {
@@ -507,6 +514,9 @@ const server = http.createServer(async (req, res) => {
         if(!Number.isFinite(body.referenceDurationSeconds)||body.referenceDurationSeconds<=0||body.referenceDurationSeconds>120)throw Error('Segment review requires a positive reference duration of at most 120 seconds.');
         evidenceWindows=validateSegmentWindows(evidenceWindows,body.referenceDurationSeconds);
       }
+      const authenticityReview=body.authenticityReview??false;
+      if(typeof authenticityReview!=='boolean'||(authenticityReview&&(evidenceWindow!==null||evidenceClaim!==null||evidenceWindows!==null||detail!=='standard'||thinkingLevel!=='minimal')))throw Error('Visual authenticity review requires standard detail, minimal thinking and no other evidence mode.');
+      if(authenticityReview&&(!Number.isFinite(body.referenceDurationSeconds)||body.referenceDurationSeconds<=0||body.referenceDurationSeconds>120||(samplingFps===2&&body.referenceDurationSeconds>30)))throw Error('Visual authenticity review requires a positive reference duration of at most 120 seconds, or 30 seconds at 2 FPS.');
       if (!process.env.GEMINI_API_KEY) return sendJson(res, 503, { error:'Gemini is not configured on this server.' });
       trimYouTubeJobs();
       const active = [...youtubeJobs.values()].filter(job => job.state === 'pending').length;
@@ -517,7 +527,7 @@ const server = http.createServer(async (req, res) => {
       sendJson(res, 202, { jobId:id, state:job.state });
       void (async () => {
         try {
-          job.result = await analyzeYouTubeWithGemini(video, prompt, process.env.GEMINI_API_KEY, fetch, detail, samplingFps, thinkingLevel, evidenceWindow, evidenceClaim, evidenceWindows,evidenceWindows===null?null:body.referenceDurationSeconds);
+          job.result = await analyzeYouTubeWithGemini(video, prompt, process.env.GEMINI_API_KEY, fetch, detail, samplingFps, thinkingLevel, evidenceWindow, evidenceClaim, evidenceWindows,evidenceWindows===null?null:body.referenceDurationSeconds,authenticityReview);
           job.state = 'complete';
         } catch (error) {
           job.error = String(error?.message || 'Video analysis failed.').slice(0,2000);
