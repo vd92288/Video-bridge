@@ -1,11 +1,20 @@
-import {parsePublicEmbed,parsePlayerInput,publicPlayerPrefill,defaultPlayerLayout} from './public-embed.js?v=1.5.36';
+import {parsePublicEmbed,parsePlayerInput,publicPlayerPrefill,defaultPlayerLayout} from './public-embed.js?v=1.5.37';
+import {initialTikTokPlayback,acceptTikTokMessage,updateTikTokPlayback,describeTikTokPlayback} from './tiktok-playback.js?v=1.5.37';
 const $=id=>document.getElementById(id);
 const host=$('publicFrameHost'),form=$('publicPlayerForm'),input=$('publicVideoUrl'),load=$('publicLoadBtn'),status=$('publicPlayerStatus'),aspect=$('publicAspectBtn');
-let generation=0,controller=null;
+let generation=0,controller=null,tiktokFrame=null,tiktokState=initialTikTokPlayback();
+const telemetry=$('publicPlaybackTelemetry');
+window.addEventListener('message',event=>{
+ if(!tiktokFrame||!host.contains(tiktokFrame))return;
+ const message=acceptTikTokMessage(event,tiktokFrame.contentWindow);if(!message)return;
+ tiktokState=updateTikTokPlayback(tiktokState,message,performance.now());
+ const description=describeTikTokPlayback(tiktokState);
+ if(telemetry.textContent!==description)telemetry.textContent=description;
+});
 let storedSource='';
 try{storedSource=sessionStorage.getItem('vb-public-source')||'';sessionStorage.removeItem('vb-public-source');}catch{}
 input.value=publicPlayerPrefill(location.search)||storedSource;
-function reset(){generation++;controller?.abort();controller=null;host.replaceChildren();$('publicPlayerWrap').hidden=true;aspect.hidden=true;load.disabled=false;}
+function reset(){tiktokFrame=null;tiktokState=initialTikTokPlayback();telemetry.hidden=true;telemetry.textContent='';generation++;controller?.abort();controller=null;host.replaceChildren();$('publicPlayerWrap').hidden=true;aspect.hidden=true;load.disabled=false;}
 function show(s){status.textContent=s;}
 function applyLayout(frame,layout){frame.classList.remove('landscape','portrait','widget');frame.classList.add(layout);aspect.hidden=layout==='widget';aspect.textContent=layout==='portrait'?'Switch to wide player':'Switch to tall player';aspect.setAttribute('aria-pressed',String(layout==='portrait'));}
 aspect.addEventListener('click',()=>{const frame=host.querySelector('iframe');if(frame&&!aspect.hidden)applyLayout(frame,frame.classList.contains('portrait')?'landscape':'portrait');});
@@ -37,6 +46,7 @@ form.addEventListener('submit',async e=>{
   }
   frame.addEventListener('load',()=>{if(token===generation)show(data.eligibility==='embed_markup_available'?'Public embed markup was available. Try Play in the provider’s player. Actual playback is controlled by the platform.':'Player frame loaded. Try Play; availability is controlled by the platform.');},{once:true});
   $('publicSourceLink').href=parsed.sourceUrl;$('publicPlayerWrap').hidden=false;host.replaceChildren(frame);
+  if(parsed.provider==='tiktok'){tiktokFrame=frame;telemetry.hidden=false;telemetry.textContent=describeTikTokPlayback(tiktokState);}
   show('Loading the provider player. This is not an analysis or video download.');
  }catch(err){if(token===generation)failed(err.message||'Could not load public player.');}
  finally{if(token===generation){controller=null;load.disabled=false;}}

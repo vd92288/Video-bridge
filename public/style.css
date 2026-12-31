@@ -47,3 +47,7 @@
 .screening-frames figure{margin:0}
 .screening-frames figcaption{color:#a8bbc8;font-size:.8rem;margin-top:4px}
 #ytSubmit,#prepareFrames,#reviewFrames{margin-top:12px}
+
+/* Instagram SDK can create a zero-height frame in the isolated widget.
+   Reserve space for its own player; keep sandbox and provider controls intact. */
+.instagram-widget #providerWidget iframe{position:relative!important;display:block;width:min(100%,550px)!important;min-width:0!important;min-height:clamp(580px,calc(min(100vw,550px)*1.7778 + 150px),1130px);margin-inline:auto!important}
