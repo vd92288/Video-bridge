@@ -39,11 +39,11 @@ export function normalizeAuthenticityAssessment(value){
  const assessment=proposed==='possible_visual_anomaly'&&!discriminating?'inconclusive':proposed==='no_strong_visual_cues'&&unresolved?'inconclusive':proposed;
  return {assessment,modelAssessment:proposed,visualSummary:value.visualSummary.trim(),cues,limitations:value.limitations.trim()};
 }
-export function formatAuthenticityAssessment(value,samplingFps){
+export function formatAuthenticityAssessment(value,samplingFps,frameEvidence=null){
  const labels={possible_visual_anomaly:'Possible visual anomalies — not proof of AI generation',no_strong_visual_cues:'No strong visual cues in the samples — not proof of authentic origin',inconclusive:'Inconclusive'};
  return [
   'EXPERIMENTAL VISUAL REVIEW — not an AI-generation detector verdict.',
-  'Requested visual sampling: '+samplingFps+' FPS. The original intervening frames and source provenance were not verified.',
+  frameEvidence ? 'Supplied samples: '+frameEvidence.frameCount+' still images. Caller-supplied offsets: '+frameEvidence.callerOffsetsSeconds.join(', ')+' seconds. Original intervening frames and provenance were not verified.' : 'Requested visual sampling: '+samplingFps+' FPS. The original intervening frames and source provenance were not verified.',
   'Visual screening assessment: '+labels[value.assessment],
   ...(value.assessment!==value.modelAssessment?['The model suggested a stronger assessment; the evidence guard downgraded it to inconclusive.']:[]),
   'Visible content: '+value.visualSummary,
