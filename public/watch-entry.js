@@ -1,18 +1,20 @@
-import {approvedOriginalDestination,approvedRebuildDestination} from './frame-core.js?v=1.5.61';
-import {playerSharePath} from './public-embed.js?v=1.5.61';
+import {canonicalUsgsPage} from './usgs-link.js?v=1.5.62';
+import {approvedOriginalDestination,approvedRebuildDestination} from './frame-core.js?v=1.5.62';
+import {playerSharePath} from './public-embed.js?v=1.5.62';
 
 // Navigation is local and canonical; it never calls a provider or analysis API.
 export function watchDestination(raw){
- return approvedOriginalDestination(raw)||playerSharePath(raw);
+ return approvedOriginalDestination(raw)||usgsDestination(raw)||playerSharePath(raw);
 }
+function usgsDestination(raw){const source=canonicalUsgsPage(raw);return source?'/publisher-original.html?'+new URLSearchParams({source}):null;}
 export function exactCopyDestination(raw){
- const target=approvedOriginalDestination(raw);
+ const target=approvedOriginalDestination(raw)||usgsDestination(raw);
  if(!target)throw Error('This link is not a verified downloadable source yet. Use Option 1 for public embedded playback; a viewable social link does not supply the original frames.');
  return target;
 }
 export function rebuildDestination(raw){
  const target=approvedRebuildDestination(raw);
- if(!target&&approvedOriginalDestination(raw))throw Error('Use Save exact original for this source. Separate re-encoding has not been verified.');
+ if(!target&&(approvedOriginalDestination(raw)||usgsDestination(raw)))throw Error('Use Save exact original for this source. Separate re-encoding has not been verified.');
  if(!target)throw Error('This link is not a verified downloadable source yet. Use Option 1 for public embedded playback; a viewable social link does not supply the original frames.');
  return target;
 }

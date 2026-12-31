@@ -1,0 +1,99 @@
+import {canonicalUsgsPage} from './public/usgs-link.js';
+import {createHash} from 'node:crypto';
+const HOST='usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com';
+export const MAX_PUBLISHER_BYTES=15_000_000;
+const asText=x=>x.replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/\s+/g,' ').trim();
+export function parseUsgsDownload(pageHtml){
+ if(typeof pageHtml!=='string'||pageHtml.length>500_000)throw Error('Publisher page exceeds the inspection limit.');
+ const html=pageHtml.replace(/<!--[^]*?-->/g,'').replace(/<script\b[^>]*>[^]*?<\/script>/gi,'').replace(/<style\b[^>]*>[^]*?<\/style>/gi,'');
+ const section=cls=>[...html.matchAll(new RegExp('<section\\s+class=["\\\']'+cls+'["\\\'][^>]*>([\\s\\S]*?)<\\/section>','gi'))];
+ const license=section('source'),description=section('description');
+ if(license.length!==1||!/^Sources\/Usage Public Domain\.?$/i.test(asText(license[0][1])))throw Error('Publisher page must explicitly identify this video as public domain.');
+ if(description.length!==1||!/(?:This video has no audio|No audio is associated with this video)\./i.test(asText(description[0][1])))throw Error('Publisher page must explicitly identify this video as silent.');
+ const links=[...html.matchAll(/<a\b[^>]*\bhref=["']([^"']+)["'][^>]*>\s*Download Video\s*<\/a>/gi)].map(m=>m[1]);
+ const distinct=[...new Set(links)];
+ if(distinct.length!==1)throw Error('Could not identify one original publisher download.');
+ const s=distinct[0],u=new URL(s);
+ if(u.protocol!=='https:'||u.hostname!==HOST||u.port||u.search||u.hash||u.username||u.password||s!==u.href||!/^\/assets\/palladium\/production\/s3fs-public\/(?:atoms|media)\/video\/[A-Za-z0-9_.-]+\.mp4$/.test(u.pathname))throw Error('Publisher download is not an approved direct MP4 source.');
+ return u.href;
+}
+function boxes(buf,start=0,end=buf.length){
+ const result=[];let off=start;
+ while(off<end){
+  if(result.length>=128||off+8>end)throw Error('Invalid MP4 box layout.');
+  let n=buf.readUInt32BE(off),head=8;const type=buf.toString('latin1',off+4,off+8);
+  if(n===1){if(off+16>end)throw Error('Invalid MP4 box.');const big=buf.readBigUInt64BE(off+8);if(big>BigInt(end-off))throw Error('Oversized MP4 box.');n=Number(big);head=16;}
+  if(n===0)n=end-off;
+  if(n<head||off+n>end)throw Error('Invalid MP4 box bounds.');
+  result.push({type,data:off+head,end:off+n});off+=n;
+ }
+ return result;
+}
+export function assertSilentMoov(buf){
+ const root=boxes(buf);
+ if(root.length!==1||root[0].type!=='moov')throw Error('Missing MP4 track metadata.');
+ const children=boxes(buf,root[0].data,root[0].end);
+ if(children.some(x=>x.type==='mvex'))throw Error('Fragmented video is not supported.');
+ const tracks=children.filter(x=>x.type==='trak');
+ if(tracks.length!==1)throw Error('Expected one silent video track.');
+ const media=boxes(buf,tracks[0].data,tracks[0].end).filter(x=>x.type==='mdia');
+ if(media.length!==1)throw Error('Missing track metadata.');
+ const h=boxes(buf,media[0].data,media[0].end).filter(x=>x.type==='hdlr');
+ if(h.length!==1||h[0].data+12>h[0].end||buf.toString('latin1',h[0].data+8,h[0].data+12)!=='vide')throw Error('The publisher file is not one silent video track.');
+}
+async function boundedBody(response,max,expected=null){
+ const parts=[];let size=0;
+ try{for await(const c of response){size+=c.length;if(size>max)throw Error('Publisher response exceeds the copy limit.');parts.push(c);}}
+ catch(e){response.destroy();throw e;}
+ if(expected!==null&&size!==expected)throw Error('Publisher response was incomplete. No copy made.');
+ return Buffer.concat(parts,size);
+}
+export async function fetchUsgsOriginal(raw,request,signal,onError){
+ const page=canonicalUsgsPage(raw);if(!page)throw Error('Enter a canonical public USGS video page.');
+ const get=async(url,range=null,etag=null)=>{
+  if(signal?.aborted)throw Error('Copy cancelled.');
+  const r=await request(url,range,etag,signal);
+  const expected=range?206:200;
+  if(r.statusCode!==expected){r.destroy();throw onError(r.statusCode,r.headers['retry-after']);}
+  return r;
+ };
+ const pageResponse=await get(page);
+ if(!(pageResponse.headers['content-type']||'').toLowerCase().startsWith('text/html')){pageResponse.destroy();throw Error('Publisher page is not HTML.');}
+ const source=parseUsgsDownload((await boundedBody(pageResponse,500_000)).toString('utf8'));
+ let total=null,etag=null;
+ const range=async(start,end)=>{
+  const r=await get(source,'bytes='+start+'-'+end,etag);
+  const match=/^bytes (\d+)-(\d+)\/(\d+)$/.exec(r.headers['content-range']||'');
+  const tag=r.headers.etag;
+  if(!match||Number(match[1])!==start||Number(match[2])!==end||!/^"[^"\r\n]{1,100}"$/.test(tag||'')||(etag&&tag!==etag)||String(r.headers['content-type']||'').split(';')[0].toLowerCase()!=='video/mp4'){
+   r.destroy();throw Error('Publisher could not verify one unchanged MP4 version.');
+  }
+  const n=Number(match[3]);if(!Number.isSafeInteger(n)||n>MAX_PUBLISHER_BYTES||n<24||(total!==null&&n!==total)){r.destroy();throw Error('Publisher file exceeds the 15 MB copy limit or changed.');}
+  total=n;etag=tag;return boundedBody(r,end-start+1,end-start+1);
+ };
+ let header=await range(0,15),off=0,moov=null,ftyp=false,mdat=false,count=0;
+ while(off<total){
+  if(++count>32||total-off<8)throw Error('Unsupported MP4 layout.');
+  if(off!==0)header=await range(off,Math.min(total-1,off+15));
+  let n=header.readUInt32BE(0),head=8;const type=header.toString('latin1',4,8);
+  if(n===1){if(header.length<16)throw Error('Invalid extended MP4 box.');const b=header.readBigUInt64BE(8);if(b>BigInt(total-off))throw Error('Oversized MP4 box.');n=Number(b);head=16;}
+  if(n===0)n=total-off;
+  if(n<head||off+n>total)throw Error('Invalid MP4 box bounds.');
+  if(type==='ftyp')ftyp=true;
+  if(type==='mdat')mdat=true;
+  if(type==='moof')throw Error('Fragmented video is not supported.');
+  if(type==='moov'){
+   if(moov||n>2_000_000)throw Error('Invalid or oversized MP4 metadata.');
+   moov=await range(off,off+n-1);assertSilentMoov(moov);
+  }
+  off+=n;
+ }
+ if(!ftyp||!mdat||!moov)throw Error('Incomplete MP4 container.');
+ // Only after verifying the silent track and strong version tag do we request full bytes.
+ const full=await get(source,null,etag);
+ if(full.headers.etag!==etag||Number(full.headers['content-length'])!==total||String(full.headers['content-type']||'').split(';')[0].toLowerCase()!=='video/mp4'){
+  full.destroy();throw Error('Publisher file version changed. No copy made.');
+ }
+ const bytes=await boundedBody(full,MAX_PUBLISHER_BYTES,total);
+ return {source,page,bytes,sha256:createHash('sha256').update(bytes).digest('hex')};
+}

@@ -1,0 +1,52 @@
+import {canonicalUsgsPage} from './usgs-link.js?v=1.5.62';
+import {verifySourceHash} from './frame-core.js?v=1.5.62';
+export function validateCopyHeaders(resp){
+ if(resp.status===429)throw Error('Publisher is limiting requests. Try later; no automatic retry.');
+ if(!resp.ok||String(resp.headers.get('content-type')||'').split(';')[0]!=='video/mp4')throw Error('Could not obtain eligible publisher video.');
+ const size=Number(resp.headers.get('content-length')),sha=resp.headers.get('x-video-sha256');
+ if(!Number.isSafeInteger(size)||size<=0||size>15_000_000||!(/^[a-f0-9]{64}$/).test(sha||''))throw Error('Invalid copy size or checksum.');
+ return {size,sha};
+}
+export async function readVerifiedCopy(resp){
+ const {size,sha}=validateCopyHeaders(resp),reader=resp.body?.getReader();if(!reader)throw Error('No readable original.');
+ let received=0;const chunks=[];
+ try{for(;;){const {value,done}=await reader.read();if(done)break;received+=value.byteLength;if(received>size)throw Error('Publisher copy exceeded verified length.');chunks.push(value);}}
+ catch(e){await reader.cancel().catch(()=>{});throw e;}
+ if(received!==size)throw Error('Incomplete verified copy. No download created.');
+ const bytes=new Uint8Array(size);let off=0;for(const c of chunks){bytes.set(c,off);off+=c.byteLength;}
+ await verifySourceHash(bytes,sha);return {bytes,sha};
+}
+if(typeof document!=='undefined'){
+ const $=id=>document.getElementById(id),load=$('publisherLoad'),cancel=$('publisherCancel'),status=$('publisherStatus'),wrap=$('publisherWrap'),video=$('publisherVideo'),save=$('publisherSave'),details=$('publisherDetails'),link=$('publisherLink');
+ const values=new URLSearchParams(location.search).getAll('source'),page=values.length===1?canonicalUsgsPage(values[0]):null;
+ let gen=0,ctrl=null,objectUrl=null,verified=null;
+ const show=(s,cl='')=>{status.textContent=s;status.className='status '+cl;};
+ function reset(){gen++;ctrl?.abort();ctrl=null;verified=null;save.hidden=true;save.removeAttribute('href');save.removeAttribute('download');details.hidden=true;details.textContent='';wrap.hidden=true;video.pause();video.removeAttribute('src');video.load();if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;load.disabled=!page;cancel.hidden=true;}
+ if(page){link.href=page;link.textContent=page;load.disabled=false;show('Ready. No publisher request made.');}else show('Enter a public USGS video page from Video Bridge.','error');
+ cancel.addEventListener('click',()=>{reset();show('Cancelled. No download created.');});
+ $('publisherClose').addEventListener('click',()=>{reset();show('Original closed.');});
+ video.addEventListener('loadedmetadata',()=>{
+  if(!objectUrl||!verified||video.currentSrc!==objectUrl)return;
+  if(video.videoWidth!==verified.width||video.videoHeight!==verified.height||!Number.isFinite(video.duration)||Math.abs(video.duration-verified.duration)>.5){reset();show('Playback metadata differs from the verified original. No download created.','error');return;}
+  save.href=objectUrl;save.download='USGS-'+page.split('/').at(-1)+'-exact-original.mp4';save.hidden=false;
+  details.textContent=verified.size.toLocaleString('en-US')+' bytes · SHA-256 transfer verified · one video track, no audio · '+verified.width+'×'+verified.height+' · '+verified.duration.toFixed(2)+'s · '+verified.sha;details.hidden=false;
+  show('Original ready. Watch or save the unchanged file.','good');
+ });
+ video.addEventListener('error',()=>{if(objectUrl){reset();show('This browser could not open the verified original. No download created.','error');}});
+ load.addEventListener('click',async()=>{
+  if(!page)return;reset();const token=gen,abort=new AbortController();ctrl=abort;load.disabled=true;cancel.hidden=false;show('Checking publisher rights, silent track and exact source bytes…');let input,timer;
+  try{
+   timer=setTimeout(()=>abort.abort(),85000);const r=await fetch('/api/usgs-original?'+new URLSearchParams({source:page}),{signal:abort.signal,cache:'no-store'});
+   if(!r.ok){let m='Publisher copy could not be verified.';try{m=(await r.json()).error||m;}catch{}throw Error(m);}
+   const [{bytes,sha},lib]=await Promise.all([readVerifiedCopy(r),import('/mediabunny-1.66.8.js')]);if(token!==gen||abort.signal.aborted)return;
+   input=new lib.Input({source:new lib.BufferSource(bytes),formats:[lib.MP4]});const tracks=await input.getVideoTracks(),audio=await input.getAudioTracks();
+   if(tracks.length!==1||audio.length!==0||!await tracks[0].canDecode())throw Error('Only one browser-decodable video-only track is supported.');
+   const width=await tracks[0].getDisplayWidth(),height=await tracks[0].getDisplayHeight(),duration=await input.computeDuration();
+   if(!Number.isSafeInteger(width)||!Number.isSafeInteger(height)||width<=0||height<=0||!Number.isFinite(duration)||duration<=0)throw Error('Unknown original dimensions or duration.');
+   if(token!==gen||abort.signal.aborted)return;
+   objectUrl=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));verified={size:bytes.length,sha,width,height,duration};video.src=objectUrl;wrap.hidden=false;show('Verified original transferred. Checking playback metadata…');
+  }catch(e){if(token===gen){const m=abort.signal.aborted?'Copy cancelled or timed out.':e.message;reset();show(m,'error');}}
+  finally{clearTimeout(timer);input?.dispose();if(token===gen){ctrl=null;load.disabled=false;cancel.hidden=true;}}
+ });
+ addEventListener('pagehide',reset);
+}

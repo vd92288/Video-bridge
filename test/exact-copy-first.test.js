@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {ORIGINALS,FIXTURES,pickOriginal,pickFixture,approvedOriginalDestination,approvedRebuildDestination,fetchOriginalBounded,validateSource} from '../public/frame-core.js?v=1.5.61';
+import {ORIGINALS,FIXTURES,pickOriginal,pickFixture,approvedOriginalDestination,approvedRebuildDestination,fetchOriginalBounded,validateSource} from '../public/frame-core.js?v=1.5.62';
 import {exactCopyDestination,rebuildDestination,watchDestination} from '../public/watch-entry.js';
 import {publisherVideoError} from '../server.js';
 test('original registry and encoder registry are intentionally distinct',()=>{
@@ -18,7 +18,7 @@ test('new exact-only originals do not pass through the re-encoder',()=>{
  for(const id of ['aurora','jets']){const f=ORIGINALS[id];assert.equal(approvedRebuildDestination(f.url),null);assert.throws(()=>rebuildDestination(f.reference),/Save exact original/);}
 });
 test('exact copy rejects arbitrary, altered, credential or social links',()=>{
- for(const u of ['https://youtube.com/watch?v=jNQXAC9IVRw',ORIGINALS.aurora.url+'?v=1',ORIGINALS.jets.reference+'#a','https://example.test/video.mp4','javascript:alert(1)'])assert.throws(()=>exactCopyDestination(u),/not a verified downloadable source/);
+ for(const u of ['https://youtube.com/watch?v=jNQXAC9IVRw',ORIGINALS.aurora.url+'?v=1','https://example.test/video.mp4','javascript:alert(1)'])assert.throws(()=>exactCopyDestination(u),/not a verified downloadable source/);
 });
 test('known original metadata check honors native dimensions and duration',()=>{
  for(const f of Object.values(ORIGINALS)){assert.doesNotThrow(()=>validateSource({duration:f.duration,videoWidth:f.width,videoHeight:f.height},f));assert.throws(()=>validateSource({duration:f.duration,videoWidth:f.width+1,videoHeight:f.height},f));}
@@ -34,3 +34,5 @@ test('exact source fetch does not retry or offer a partial copy after publisher 
  await assert.rejects(fetchOriginalBounded(ORIGINALS.aurora),/limiting requests/);assert.equal(calls,1);
  await assert.rejects(fetchOriginalBounded({...ORIGINALS.aurora}),/verified publisher source/);assert.equal(calls,1);
 });
+
+test('known publisher landing-page slash and fragment variants are accepted without changing fixed media',()=>{for(const f of Object.values(ORIGINALS))for(const u of [f.reference.replace(/\/$/,''),f.reference.replace(/\/$/,'')+'/#section',f.reference+'#download'])assert.equal(exactCopyDestination(u),'/original-player.html?source='+f.id);assert.throws(()=>exactCopyDestination(ORIGINALS.jets.url+'#download'));assert.throws(()=>exactCopyDestination(ORIGINALS.jets.reference+'?x=1'));});

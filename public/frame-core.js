@@ -13,17 +13,22 @@ export const ORIGINALS=Object.freeze({...FIXTURES,
 });
 export function pickOriginal(id){return Object.hasOwn(ORIGINALS,id)?ORIGINALS[id]:null;}
 export function pickFixture(id){return Object.hasOwn(FIXTURES,id)?FIXTURES[id]:null;}
-// Exact fixed publisher URLs only. No permissive host matching, arbitrary
-// path forwarding, redirects or user-supplied query parameters.
+// Direct file URLs must match exactly; a known publisher landing page
+// may omit its trailing slash or have a fragment. Always use the fixed registry file.
+function matchesRegisteredSource(source,f){
+ if(source===f.url)return true;
+ const landing=source.split('#',1)[0].replace(/\/$/,'');
+ return landing===f.reference.replace(/\/$/,'');
+}
 export function approvedOriginalDestination(raw){
  if(typeof raw!=='string'||raw.length>2048)return null;
  const source=raw.trim();
- const match=Object.values(ORIGINALS).find(f=>source===f.url||source===f.reference);
+ const match=Object.values(ORIGINALS).find(f=>matchesRegisteredSource(source,f));
  return match?'/original-player.html?'+new URLSearchParams({source:match.id}):null;
 }
 export function approvedRebuildDestination(raw){
  if(typeof raw!=='string'||raw.length>2048)return null;
- const source=raw.trim(),match=Object.values(FIXTURES).find(f=>source===f.url||source===f.reference);
+ const source=raw.trim(),match=Object.values(FIXTURES).find(f=>matchesRegisteredSource(source,f));
  return match?'/reconstruction.html?'+new URLSearchParams({source:match.id}):null;
 }
 export function validateSource(video,fixture=FIXTURES.nasa){
