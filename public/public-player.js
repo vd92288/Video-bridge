@@ -1,8 +1,10 @@
-import {parsePublicEmbed} from './public-embed.js?v=1.5.24';
+import {parsePublicEmbed,publicPlayerPrefill} from './public-embed.js?v=1.5.25';
 const $=id=>document.getElementById(id);
 const host=$('publicFrameHost'),form=$('publicPlayerForm'),input=$('publicVideoUrl'),load=$('publicLoadBtn'),status=$('publicPlayerStatus');
 let generation=0,controller=null;
-try{input.value=sessionStorage.getItem('vb-public-source')||'';sessionStorage.removeItem('vb-public-source');}catch{}
+let storedSource='';
+try{storedSource=sessionStorage.getItem('vb-public-source')||'';sessionStorage.removeItem('vb-public-source');}catch{}
+input.value=publicPlayerPrefill(location.search)||storedSource;
 function reset(){generation++;controller?.abort();controller=null;host.replaceChildren();$('publicPlayerWrap').hidden=true;load.disabled=false;}
 function show(s){status.textContent=s;}
 function failed(text){show(text);status.className='status error';}

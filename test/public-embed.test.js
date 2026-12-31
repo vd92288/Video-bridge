@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {parsePublicEmbed,verifyPublicEmbed} from '../public/public-embed.js';
+import {parsePublicEmbed,verifyPublicEmbed,publicPlayerPrefill} from '../public/public-embed.js';
 import {server} from '../server.js';
 test('public player supports canonical user links, strips unrelated URL data, disables autoplay',()=>{
  const y=parsePublicEmbed('https://youtu.be/SHreSTkLR7E?si=unnecessary');assert.equal(y.sourceUrl,'https://www.youtube.com/watch?v=SHreSTkLR7E');assert.match(y.embedUrl,/autoplay=0/);
@@ -32,4 +32,12 @@ test('public player and widget isolate provider sources and do not loosen analys
  const widget=await fetch(base+'/public-widget.html?'+new URLSearchParams({url:'https://www.facebook.com/FacebookDevelopers/videos/10152454700553553/'}));assert.equal(widget.status,200);assert.match(widget.headers.get('content-security-policy'),/sandbox allow-scripts/);assert.doesNotMatch(widget.headers.get('content-security-policy'),/allow-same-origin/);assert.match(await widget.text(),/data-autoplay="false"/);
  assert.equal((await fetch(base+'/public-widget.html?'+new URLSearchParams({url:'https://evil.test/'}))).status,400);
  const route=await fetch(base+'/api/public-embed',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:'https://youtu.be/SHreSTkLR7E'})});assert.equal(route.status,200);assert.equal((await route.json()).provider,'youtube');
+});
+
+
+test('shared test links prefill only canonical public URLs; invalid or duplicate inputs are rejected',()=>{
+ const q=x=>'?' + new URLSearchParams({url:x});
+ assert.equal(publicPlayerPrefill(q('https://youtu.be/jfmXknX3t_4?si=ignore')),'https://www.youtube.com/watch?v=jfmXknX3t_4');
+ assert.equal(publicPlayerPrefill(q('https://www.facebook.com/FacebookDevelopers/videos/10152454700553553/')),'https://www.facebook.com/FacebookDevelopers/videos/10152454700553553/');
+ for(const s of ['',q('https://evil.test/'),q('https://user:pass@youtube.com/watch?v=jfmXknX3t_4'),'?url=https%3A%2F%2Fyoutu.be%2FjfmXknX3t_4&url=https%3A%2F%2Fyoutu.be%2FSHreSTkLR7E'])assert.equal(publicPlayerPrefill(s),'');
 });

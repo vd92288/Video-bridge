@@ -51,3 +51,13 @@ export async function verifyPublicEmbed(raw,fetchImpl=fetch){
  if(data?.provider_name!==expected||typeof data.html!=='string'||!data.html.trim()||data.html.length>200000)throw Error('The platform did not return supported embed markup.');
  return {...result,eligibility:'embed_markup_available'};
 }
+
+
+// A shareable staging test link may prefill a canonical public post, but never
+// load the provider automatically. Reject ambiguous or malformed query values.
+export function publicPlayerPrefill(search){
+ const params=new URLSearchParams(search);
+ const values=params.getAll('url');
+ if(values.length!==1)return '';
+ try{return parsePublicEmbed(values[0]).sourceUrl;}catch{return '';}
+}
