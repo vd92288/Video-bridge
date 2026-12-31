@@ -1,6 +1,6 @@
-import {canonicalUsgsPage} from './usgs-link.js?v=1.5.62';
-import {approvedOriginalDestination,approvedRebuildDestination} from './frame-core.js?v=1.5.62';
-import {playerSharePath} from './public-embed.js?v=1.5.62';
+import {canonicalUsgsPage} from './usgs-link.js?v=1.5.63';
+import {approvedOriginalDestination,approvedRebuildDestination} from './frame-core.js?v=1.5.63';
+import {playerSharePath} from './public-embed.js?v=1.5.63';
 
 // Navigation is local and canonical; it never calls a provider or analysis API.
 export function watchDestination(raw){

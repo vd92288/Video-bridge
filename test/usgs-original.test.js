@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {Readable} from 'node:stream';
 import {createHash} from 'node:crypto';
 import {canonicalUsgsPage} from '../public/usgs-link.js';
-import {parseUsgsDownload,assertSilentMoov,fetchUsgsOriginal,MAX_PUBLISHER_BYTES} from '../usgs-original.js';
+import {parseUsgsDownload,assertSilentMoov,fetchUsgsOriginal,inspectUsgsOriginal,openUsgsOriginal,exactBodyChunks,MAX_STREAM_BYTES,MAX_PUBLISHER_BYTES} from '../usgs-original.js';
 import {exactCopyDestination,watchDestination,rebuildDestination} from '../public/watch-entry.js';
-import {validateCopyHeaders,readVerifiedCopy} from '../public/publisher-original.js';
+import {validateCopyHeaders,readVerifiedCopy,verifiedDownloadLink} from '../public/publisher-original.js';
 const page='https://www.usgs.gov/media/videos/sf-bay-delta-shoreline';
 const source='https://usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/video/delta_shore_windmills.mp4';
 const html=(rights='Public Domain.',description='This video has no audio.',src=source)=>`<section class="source"><h3>Sources/Usage</h3><p>${rights}</p></section><section class="description"><p>${description}</p></section><a href="${src}">Download Video</a><a href="${src}">Download Video</a>`;
@@ -57,4 +57,51 @@ test('browser validates byte count and server-provided transfer checksum',async(
  await assert.rejects(readVerifiedCopy(new Response(bytes,{headers:{...headers,'x-video-sha256':'0'.repeat(64)}})));
  await assert.rejects(readVerifiedCopy(new Response(bytes,{headers:{...headers,'content-length':String(bytes.length+1)}})));
  assert.throws(()=>validateCopyHeaders(new Response('stop',{status:429})),/limiting/);
+});
+
+test('a separate inspection returns exact version without fetching the full video',async()=>{
+ const m=mock(),info=await inspectUsgsOriginal(page,m.request,null,err,MAX_STREAM_BYTES);
+ assert.equal(info.total,bytes.length);assert.match(info.version,/^[a-f0-9]{64}$/);assert.equal(info.etag,'"stable"');
+ assert.ok(m.requests.slice(1).every(x=>x.range));
+ const full=await openUsgsOriginal(info,m.request,null,err);const actual=[];
+ for await(const c of exactBodyChunks(full,info.total))actual.push(c);
+ assert.deepEqual(Buffer.concat(actual),bytes);assert.equal(m.requests.at(-1).etag,'"stable"');
+});
+test('native download link carries only the canonical page and verified version',()=>{
+ const version='a'.repeat(64),link=verifiedDownloadLink(page,{size:129679423,version});
+ assert.equal(link,'/api/usgs-download?'+new URLSearchParams({source:page,version}));
+ for(const data of [{size:150000001,version},{size:0,version},{size:100,version:'tampered'}])assert.throws(()=>verifiedDownloadLink(page,data));
+ assert.throws(()=>verifiedDownloadLink('https://other.test/file',{size:100,version}));
+});
+test('stream blocks publisher changes, compressed transfer and mismatched lengths before response',async()=>{
+ for(const mutate of [x=>x.range?x:{...x,headers:{...x.headers,etag:'"changed"'}},x=>x.range?x:{...x,headers:{...x.headers,'content-encoding':'gzip'}},x=>x.range?x:{...x,headers:{...x.headers,'content-length':'1'}}]){
+  const m=mock({mutate});const info=await inspectUsgsOriginal(page,m.request,null,err,MAX_STREAM_BYTES);
+  await assert.rejects(openUsgsOriginal(info,m.request,null,err));
+ }
+});
+test('bounded streaming aborts overlong, truncated and cancelled copies',async()=>{
+ async function consume(r,n,signal){for await(const c of exactBodyChunks(r,n,signal))assert.ok(c.length);}
+ await assert.rejects(consume(Readable.from([Buffer.alloc(6)]),5),/exceeded/);
+ await assert.rejects(consume(Readable.from([Buffer.alloc(4)]),5),/incomplete/);
+ const abort=new AbortController();abort.abort();
+ await assert.rejects(consume(Readable.from([Buffer.alloc(5)]),5,abort.signal),/cancelled/);
+});
+test('larger inspection remains bounded and does not allow an oversized file',async()=>{
+ const m=mock({total:MAX_STREAM_BYTES+1});await assert.rejects(inspectUsgsOriginal(page,m.request,null,err,MAX_STREAM_BYTES),/150 MB/);
+ assert.equal(m.requests.length,2);
+});
+test('a 20MB publisher file can be preflighted without fetching its video data',async()=>{
+ const total=20_000_000,ft=box('ftyp',Buffer.from('mp42')),mdat=Buffer.alloc(8);mdat.writeUInt32BE(total-ft.length-moov.length);mdat.write('mdat',4);
+ const start=total-moov.length,requests=[];
+ const request=async(url,range,etag)=>{
+  requests.push({url,range,etag});if(url===page){const r=Readable.from([Buffer.from(html())]);r.statusCode=200;r.headers={'content-type':'text/html'};return r;}
+  assert.ok(range);const [a,z]=range.slice(6).split('-').map(Number);const b=Buffer.alloc(z-a+1);
+  for(const [offset,data] of [[0,ft],[ft.length,mdat],[start,moov]]){
+   const lo=Math.max(offset,a),hi=Math.min(offset+data.length,z+1);
+   if(hi>lo)data.copy(b,lo-a,lo-offset,hi-offset);
+  }
+  const r=Readable.from([b]);r.statusCode=206;r.headers={'content-type':'video/mp4',etag:'"stable"','content-range':`bytes ${a}-${z}/${total}`};return r;
+ };
+ const info=await inspectUsgsOriginal(page,request,null,err,MAX_STREAM_BYTES);
+ assert.equal(info.total,total);assert.ok(requests.slice(1).every(x=>x.range));assert.equal(requests.length,5);
 });

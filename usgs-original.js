@@ -2,6 +2,8 @@ import {canonicalUsgsPage} from './public/usgs-link.js';
 import {createHash} from 'node:crypto';
 const HOST='usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com';
 export const MAX_PUBLISHER_BYTES=15_000_000;
+export const MAX_STREAM_BYTES=150_000_000;
+const identityEncoding=r=>!r.headers['content-encoding']||r.headers['content-encoding'].toLowerCase()==='identity';
 const asText=x=>x.replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/\s+/g,' ').trim();
 export function parseUsgsDownload(pageHtml){
  if(typeof pageHtml!=='string'||pageHtml.length>500_000)throw Error('Publisher page exceeds the inspection limit.');
@@ -48,7 +50,7 @@ async function boundedBody(response,max,expected=null){
  if(expected!==null&&size!==expected)throw Error('Publisher response was incomplete. No copy made.');
  return Buffer.concat(parts,size);
 }
-export async function fetchUsgsOriginal(raw,request,signal,onError){
+export async function inspectUsgsOriginal(raw,request,signal,onError,max=MAX_PUBLISHER_BYTES){
  const page=canonicalUsgsPage(raw);if(!page)throw Error('Enter a canonical public USGS video page.');
  const get=async(url,range=null,etag=null)=>{
   if(signal?.aborted)throw Error('Copy cancelled.');
@@ -65,10 +67,10 @@ export async function fetchUsgsOriginal(raw,request,signal,onError){
   const r=await get(source,'bytes='+start+'-'+end,etag);
   const match=/^bytes (\d+)-(\d+)\/(\d+)$/.exec(r.headers['content-range']||'');
   const tag=r.headers.etag;
-  if(!match||Number(match[1])!==start||Number(match[2])!==end||!/^"[^"\r\n]{1,100}"$/.test(tag||'')||(etag&&tag!==etag)||String(r.headers['content-type']||'').split(';')[0].toLowerCase()!=='video/mp4'){
+  if(!identityEncoding(r)||!match||Number(match[1])!==start||Number(match[2])!==end||!/^"[^"\r\n]{1,100}"$/.test(tag||'')||(etag&&tag!==etag)||String(r.headers['content-type']||'').split(';')[0].toLowerCase()!=='video/mp4'){
    r.destroy();throw Error('Publisher could not verify one unchanged MP4 version.');
   }
-  const n=Number(match[3]);if(!Number.isSafeInteger(n)||n>MAX_PUBLISHER_BYTES||n<24||(total!==null&&n!==total)){r.destroy();throw Error('Publisher file exceeds the 15 MB copy limit or changed.');}
+  const n=Number(match[3]);if(!Number.isSafeInteger(n)||n>max||n<24||(total!==null&&n!==total)){r.destroy();throw Error('Publisher file exceeds the '+(max/1_000_000)+' MB copy limit or changed.');}
   total=n;etag=tag;return boundedBody(r,end-start+1,end-start+1);
  };
  let header=await range(0,15),off=0,moov=null,ftyp=false,mdat=false,count=0;
@@ -89,11 +91,36 @@ export async function fetchUsgsOriginal(raw,request,signal,onError){
   off+=n;
  }
  if(!ftyp||!mdat||!moov)throw Error('Incomplete MP4 container.');
- // Only after verifying the silent track and strong version tag do we request full bytes.
- const full=await get(source,null,etag);
- if(full.headers.etag!==etag||Number(full.headers['content-length'])!==total||String(full.headers['content-type']||'').split(';')[0].toLowerCase()!=='video/mp4'){
+ const version=createHash('sha256').update(JSON.stringify([source,etag,total])).digest('hex');
+ return {source,page,total,etag,version};
+}
+export async function openUsgsOriginal(info,request,signal,onError){
+ if(signal?.aborted)throw Error('Copy cancelled.');
+ const {source,etag,total}=info;
+ const full=await request(source,null,etag,signal);
+ if(full.statusCode!==200){full.destroy();throw onError(full.statusCode,full.headers['retry-after']);}
+ if(!identityEncoding(full)||full.headers.etag!==etag||Number(full.headers['content-length'])!==total||String(full.headers['content-type']||'').split(';')[0].toLowerCase()!=='video/mp4'){
   full.destroy();throw Error('Publisher file version changed. No copy made.');
  }
- const bytes=await boundedBody(full,MAX_PUBLISHER_BYTES,total);
- return {source,page,bytes,sha256:createHash('sha256').update(bytes).digest('hex')};
+ return full;
+}
+export async function fetchUsgsOriginal(raw,request,signal,onError){
+ const info=await inspectUsgsOriginal(raw,request,signal,onError);
+ const full=await openUsgsOriginal(info,request,signal,onError);
+ const bytes=await boundedBody(full,MAX_PUBLISHER_BYTES,info.total);
+ return {source:info.source,page:info.page,bytes,sha256:createHash('sha256').update(bytes).digest('hex')};
+}
+// Stream one exact version to the native download manager with backpressure.
+// Never buffer the complete file. A short/overlong response aborts the transfer.
+export async function* exactBodyChunks(full,total,signal){
+ let received=0;
+ try{
+  for await(const c of full){
+   if(signal?.aborted)throw Error('Copy cancelled.');
+   received+=c.length;
+   if(received>total)throw Error('Publisher response exceeded the verified length.');
+   yield c;
+  }
+  if(received!==total)throw Error('Publisher response was incomplete.');
+ }finally{if(!full.destroyed)full.destroy();}
 }
