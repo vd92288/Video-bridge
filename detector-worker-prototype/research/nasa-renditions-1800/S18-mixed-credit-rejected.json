@@ -1,0 +1,9 @@
+{
+  "name": "S18-mixed-credit-rejected",
+  "status": 400,
+  "expected_status": 400,
+  "response": {
+    "error": "NASA-only video credit is required."
+  },
+  "pass": true
+}

@@ -1,0 +1,9 @@
+{
+  "name": "S15-legacy-variant",
+  "status": 400,
+  "expected_status": 400,
+  "response": {
+    "error": "Supply one public USGS video page and, for download, one verified version."
+  },
+  "pass": true
+}

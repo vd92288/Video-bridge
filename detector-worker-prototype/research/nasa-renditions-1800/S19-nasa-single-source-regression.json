@@ -1,0 +1,9 @@
+{
+  "name": "S19-nasa-single-source-regression",
+  "status": 429,
+  "expected_status": 200,
+  "response": {
+    "error": "Publisher copy requests are limited. Please wait."
+  },
+  "pass": false
+}

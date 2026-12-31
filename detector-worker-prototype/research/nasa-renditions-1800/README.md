@@ -1,0 +1,5 @@
+# NASA publisher rendition selection (18:00 ET Dec 31)
+
+Live isolated test build 1.5.66. Explicit publisher rendition selector, opaque page/label/source fingerprint, no media download or playback token for an unselected list, rejects stale, missing, duplicate or arbitrary URL choices. The selected source must still pass strict silence/version/range preflight. Fixed mobile flex basis that could make URL input 220px tall on a narrow screen; physical Fold4 not tested. 237 local regressions pass.
+
+Actual NASA Mars page exposes three declared video resolutions, but independent direct probes failed strict metadata and HEAD returned 404 for all three. Actual Chrome displayed all three choices and refused 1080p with no altered file or fallback. No multi-rendition full file was obtained. Actual stage API refused malformed/stale selections and mixed-credit publisher page. Existing single-source retest hit staging rate guard, stopped rather than retrying; earlier verified v1.5.65 exact playback/download remains evidence, not proof of this deployment. UI social copy refusal verified separately. 20 checks, 16 pass, 4 fail; 0 Google requests or paid spend.

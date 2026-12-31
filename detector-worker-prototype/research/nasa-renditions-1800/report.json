@@ -1,0 +1,147 @@
+{
+  "stage": "1.5.66",
+  "revision": "c19edf1cf2b5c649ac8cc3408b94a80a4b89d874",
+  "main": "79d4702993549fbc41df290c314ab2ebec50440d",
+  "results": [
+    {
+      "id": "S01",
+      "check": "NASA Mars publisher page offers 3 distinct silent versions",
+      "result": "pass",
+      "evidence": "NASA credit, explicit no audio; 640\u00d7360, 1280\u00d7720, 1920\u00d71080 at 30 FPS."
+    },
+    {
+      "id": "S02",
+      "check": "NASA Mars 1920 rendition source preflight",
+      "result": "fail",
+      "evidence": "strict range preflight assertion failed; diagnostic HEAD 404, no full download."
+    },
+    {
+      "id": "S03",
+      "check": "NASA Mars 1280 rendition source preflight",
+      "result": "fail",
+      "evidence": "strict range preflight assertion failed; diagnostic HEAD 404, no full download."
+    },
+    {
+      "id": "S04",
+      "check": "NASA Mars 640 rendition source preflight",
+      "result": "fail",
+      "evidence": "strict range preflight assertion failed; diagnostic HEAD 404, no full download."
+    },
+    {
+      "id": "S05",
+      "check": "NASA How Planets Form attribution distinction",
+      "result": "pass",
+      "evidence": "Actual credit Video: NASA-GSFC; Image: NASA, Caltech; explicit no audio but conservative mixed-credit guard required."
+    },
+    {
+      "id": "S06",
+      "check": "Staging deployment fingerprint",
+      "result": "pass",
+      "evidence": "1.5.66 c19edf1cf2b5c649ac8cc3408b94a80a4b89d874 matched."
+    },
+    {
+      "id": "S07",
+      "check": "Original main branch untouched",
+      "result": "pass",
+      "evidence": "main 79d4702993549fbc41df290c314ab2ebec50440d."
+    },
+    {
+      "id": "S08",
+      "check": "Chrome Option 2 route and no automatic media fetch",
+      "result": "pass",
+      "evidence": "actual site page build 1.5.66, NASA usage/credit link and Ready. No publisher request made."
+    },
+    {
+      "id": "S09",
+      "check": "Chrome NASA actual rendition discovery",
+      "result": "pass",
+      "evidence": "Displayed three original publisher labels, no Watch/Save before selection."
+    },
+    {
+      "id": "S10",
+      "check": "Chrome 1080 source verification failure handling",
+      "result": "pass",
+      "evidence": "selected exact 1920 \u00d7 1080 only; publisher could not verify one unchanged MP4 version. No playback or download link; no automatic fallback."
+    },
+    {
+      "id": "S11",
+      "check": "Chrome changing selected quality clears prior result",
+      "result": "pass",
+      "evidence": "1280 \u00d7 720 selection status requests Verify, no download links. No repeat source request."
+    },
+    {
+      "id": "S12",
+      "check": "Chrome clear choice resets selection",
+      "result": "pass",
+      "evidence": "ready to check versions again; no selection or file links."
+    },
+    {
+      "id": "S13",
+      "check": "invalid-variant",
+      "result": "pass",
+      "evidence": {
+        "error": "Supply one public USGS or NASA video page and, for download, one verified version."
+      }
+    },
+    {
+      "id": "S14",
+      "check": "duplicate-variant",
+      "result": "pass",
+      "evidence": {
+        "error": "Supply one public USGS or NASA video page and, for download, one verified version."
+      }
+    },
+    {
+      "id": "S15",
+      "check": "legacy-variant",
+      "result": "pass",
+      "evidence": {
+        "error": "Supply one public USGS video page and, for download, one verified version."
+      }
+    },
+    {
+      "id": "S16",
+      "check": "direct-url-variant",
+      "result": "pass",
+      "evidence": {
+        "error": "Supply one public USGS or NASA video page and, for download, one verified version."
+      }
+    },
+    {
+      "id": "S17",
+      "check": "unknown-variant",
+      "result": "pass",
+      "evidence": {
+        "error": "Publisher rendition changed. Verify and select again."
+      }
+    },
+    {
+      "id": "S18",
+      "check": "mixed-credit-rejected",
+      "result": "pass",
+      "evidence": {
+        "error": "NASA-only video credit is required."
+      }
+    },
+    {
+      "id": "S19",
+      "check": "nasa-single-source-regression",
+      "result": "fail",
+      "evidence": {
+        "error": "Publisher copy requests are limited. Please wait."
+      }
+    },
+    {
+      "id": "S20",
+      "check": "Chrome refuses copying public social embed-only URL",
+      "result": "pass",
+      "evidence": "YouTube link remains on Option 2 with explicit explanation to use Option 1, no media request or download."
+    }
+  ],
+  "attempted": 20,
+  "passed": 16,
+  "failed": 4,
+  "local_regression": 237,
+  "google_attempts": 0,
+  "note": "S19 staging rate limit 429: aborted remaining publisher-path requests; substituted distinct UI navigation-only S20, not a provider retry. HEAD diagnostic confirmed source URLs not available as verified MP4s; no attempt to route around publisher. No successful multi-rendition download claimed."
+}

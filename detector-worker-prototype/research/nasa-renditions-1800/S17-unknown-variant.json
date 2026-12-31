@@ -1,0 +1,9 @@
+{
+  "name": "S17-unknown-variant",
+  "status": 400,
+  "expected_status": 400,
+  "response": {
+    "error": "Publisher rendition changed. Verify and select again."
+  },
+  "pass": true
+}

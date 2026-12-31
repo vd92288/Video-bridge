@@ -1,0 +1,9 @@
+{
+  "name": "S13-invalid-variant",
+  "status": 400,
+  "expected_status": 400,
+  "response": {
+    "error": "Supply one public USGS or NASA video page and, for download, one verified version."
+  },
+  "pass": true
+}
