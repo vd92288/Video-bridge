@@ -1,4 +1,4 @@
-import {pickFixture,fetchBounded,inspectInput,validateSource} from './frame-core.js?v=1.5.60';
+import {pickFixture,pickOriginal,fetchOriginalBounded,inspectInput,validateSource} from './frame-core.js?v=1.5.61';
 
 // A seek or an initial decoded frame does not count as playback. Require
 // consecutive native presented-frame and media-time increases while playing.
@@ -16,7 +16,7 @@ export function clearOriginalDownload(link,details){
 }
 export function showOriginalDownload(link,details,verified,video,fixture){
  clearOriginalDownload(link,details);
- if(!verified||pickFixture(fixture?.id)!==fixture||verified.fixture!==fixture||!Number.isSafeInteger(verified.bytes)||verified.bytes<=0||verified.bytes>15_000_000||typeof verified.url!=='string'||!verified.url.startsWith('blob:')||video.currentSrc!==verified.url)throw Error('Original file is not ready to save.');
+ if(!verified||pickOriginal(fixture?.id)!==fixture||verified.fixture!==fixture||!Number.isSafeInteger(verified.bytes)||verified.bytes!==fixture.bytes||verified.bytes>15_000_000||typeof verified.url!=='string'||!verified.url.startsWith('blob:')||video.currentSrc!==verified.url)throw Error('Original file is not ready to save.');
  validateSource(video,fixture);
  link.href=verified.url;
  link.download='video-bridge-'+fixture.id+'-exact-original.mp4';
@@ -26,9 +26,9 @@ export function showOriginalDownload(link,details,verified,video,fixture){
 if(typeof document!=='undefined'){
  const $=id=>document.getElementById(id),video=$('originalPlayer'),select=$('originalSource'),status=$('originalStatus'),progress=$('originalProgress'),load=$('originalLoadBtn'),cancel=$('originalCancelBtn'),play=$('originalPlayBtn'),download=$('originalDownload'),downloadDetails=$('originalDownloadDetails');
  let controller=null,objectUrl=null,verifiedOriginal=null,callback=null,generation=0,previous=null,count=0,advance=0,lastShown=-1;
- const vals=new URLSearchParams(location.search).getAll('source');if(vals.length===1&&pickFixture(vals[0]))select.value=vals[0];
+ const vals=new URLSearchParams(location.search).getAll('source');if(vals.length===1&&pickOriginal(vals[0]))select.value=vals[0];
  function show(text,style=''){status.textContent=text;status.className='status '+style;}
- function describe(){const f=pickFixture(select.value);try{history.replaceState(null,'','/original-player.html?'+new URLSearchParams({source:f.id}));}catch{}$('originalReference').href=f.reference;$('originalReference').textContent=f.title;$('originalRebuildLink').href='/reconstruction.html?source='+f.id;}
+ function describe(){const f=pickOriginal(select.value);try{history.replaceState(null,'','/original-player.html?'+new URLSearchParams({source:f.id}));}catch{}$('originalReference').href=f.reference;$('originalReference').textContent=f.title;$('originalCredit').textContent=f.credit;$('originalRebuildLink').hidden=!pickFixture(f.id);$('originalRebuildLink').href='/reconstruction.html?source='+f.id;$('copyOnlyNotice').hidden=!!pickFixture(f.id);}
  function stopCallback(){if(callback!==null&&typeof video.cancelVideoFrameCallback==='function')video.cancelVideoFrameCallback(callback);callback=null;previous=null;}
  function reset(){
   generation++;controller?.abort();controller=null;stopCallback();clearOriginalDownload(download,downloadDetails);verifiedOriginal=null;const old=objectUrl;objectUrl=null;video.pause();video.removeAttribute('src');video.load();if(old)URL.revokeObjectURL(old);
@@ -51,7 +51,7 @@ if(typeof document!=='undefined'){
   };
   callback=video.requestVideoFrameCallback(onFrame);
  }
- video.addEventListener('loadedmetadata',()=>{if(!objectUrl)return;try{showOriginalDownload(download,downloadDetails,verifiedOriginal,video,pickFixture(select.value));show('Exact publisher file verified. Play or save the unchanged original.','good');play.disabled=false;}catch(e){reset();show(e.message,'error');}});
+ video.addEventListener('loadedmetadata',()=>{if(!objectUrl)return;try{showOriginalDownload(download,downloadDetails,verifiedOriginal,video,pickOriginal(select.value));show('Exact publisher file verified. Play or save the unchanged original.','good');play.disabled=false;}catch(e){reset();show(e.message,'error');}});
  video.addEventListener('playing',()=>{if(!objectUrl)return;play.textContent='Pause original';monitor();});
  for(const event of ['pause','ended','waiting','seeking'])video.addEventListener(event,()=>{if(!objectUrl)return;stopCallback();if(event==='pause'||event==='ended')play.textContent='Play original';render(true);});
  video.addEventListener('seeked',()=>{if(!objectUrl)return;render(true);if(!video.paused)monitor();});
@@ -61,12 +61,12 @@ if(typeof document!=='undefined'){
  select.addEventListener('change',()=>{reset();describe();show('Source changed. Load the new verified original.');});
  cancel.addEventListener('click',()=>{reset();show('Loading cancelled.');});$('originalCloseBtn').addEventListener('click',()=>{reset();show('Original closed.');});
  load.addEventListener('click',async()=>{
-  reset();const token=generation,fixture=pickFixture(select.value);if(!fixture)return;
+  reset();const token=generation,fixture=pickOriginal(select.value);if(!fixture)return;
   const abort=new AbortController();controller=abort;load.disabled=true;cancel.hidden=false;show('Fetching and verifying the publisher file…');
   let input,timer;
   try{
    timer=setTimeout(()=>abort.abort(),60000);
-   const [lib,bytes]=await Promise.all([import('/mediabunny-1.66.8.js'),fetchBounded(fixture,abort.signal)]);
+   const [lib,bytes]=await Promise.all([import('/mediabunny-1.66.8.js'),fetchOriginalBounded(fixture,abort.signal)]);
    if(token!==generation||abort.signal.aborted)return;
    input=new lib.Input({source:new lib.BufferSource(bytes),formats:[lib.MP4]});await inspectInput(input,fixture);
    if(token!==generation||abort.signal.aborted)return;

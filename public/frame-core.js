@@ -1,16 +1,24 @@
 // Shared authorized source and frame preparation for separate viewer and detector surfaces.
 export const SOURCE='https://assets.science.nasa.gov/content/dam/science/missions/hubble/releases/2020/10/STScI-01EVS1ECHP2BTC1EMVJQ12QXHE.mp4';
 export const FIXTURES=Object.freeze({
- nasa:Object.freeze({id:'nasa',url:SOURCE,reference:'https://science.nasa.gov/asset/hubble/time-lapse-of-fading-supernova-in-ngc-2525/',title:'NASA Hubble time-lapse',duration:12.178833,frames:365,sha256:'8a547a7a6f81f30070a5b86f7d1cb20259ac7ef3d890a881916d0b4af0c6e19c',bitrate:1_650_000}),
- boat:Object.freeze({id:'boat',url:'https://usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/video/boat_near_sacramento.mp4',reference:'https://www.usgs.gov/media/videos/boat-near-sacramento',title:'USGS boat near Sacramento',duration:18.4,frames:552,sha256:'32aed6052fda93ccabc8bfefab85cbe139860cf599f2d7816bdd216a5ae24c76',bitrate:1_400_000})
+ nasa:Object.freeze({id:'nasa',url:SOURCE,reference:'https://science.nasa.gov/asset/hubble/time-lapse-of-fading-supernova-in-ngc-2525/',title:'NASA Hubble time-lapse',width:1280,height:720,bytes:4189758,credit:'See NASA publisher page for credits',duration:12.178833,frames:365,sha256:'8a547a7a6f81f30070a5b86f7d1cb20259ac7ef3d890a881916d0b4af0c6e19c',bitrate:1_650_000}),
+ boat:Object.freeze({id:'boat',url:'https://usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/video/boat_near_sacramento.mp4',reference:'https://www.usgs.gov/media/videos/boat-near-sacramento',title:'USGS boat near Sacramento',width:1280,height:720,bytes:11219441,credit:'USGS / Steve Ackley (public domain)',duration:18.4,frames:552,sha256:'32aed6052fda93ccabc8bfefab85cbe139860cf599f2d7816bdd216a5ae24c76',bitrate:1_400_000})
 });
+// Exact-copy support is independent of the re-encoder. New sources are
+// admitted only after the publisher download, SHA-256 and silent video track
+// were independently checked. No source bytes are bundled with the site.
+export const ORIGINALS=Object.freeze({...FIXTURES,
+ aurora:Object.freeze({id:'aurora',title:'NASA Hubble Jupiter aurora',url:'https://assets.science.nasa.gov/content/dam/science/missions/hubble/releases/2016/06/STScI-01EVSGTFYCRMVKN1QV11K6Y3SC.mp4',reference:'https://science.nasa.gov/asset/hubble/hubble-time-lapse-of-aurora-on-jupiter-june-2-2016/',credit:'NASA, ESA, and J. Nichols (University of Leicester)',width:1280,height:720,duration:10.68,bytes:11649596,sha256:'2759ef0ccdd82b473ef2ee01bf7ec8637444ad704b66e58080535321f45f1e49'}),
+ jets:Object.freeze({id:'jets',title:'NASA Hubble HH 2 jets',url:'https://assets.science.nasa.gov/content/dam/science/missions/hubble/releases/2011/08/STScI-01EVSKTX4WTB0KWFS6YEVB82EV.mp4',reference:'https://science.nasa.gov/asset/hubble/time-lapse-of-hh-2-jets/',credit:'NASA, ESA, P. Hartigan (Rice University), and G. Bacon (STScI)',width:1280,height:720,duration:4.003365,bytes:825375,sha256:'74cf0ccb47cc9925d6f62ebe8c8fe3ef92a86826605294b28aca7608a7d3bf88'})
+});
+export function pickOriginal(id){return Object.hasOwn(ORIGINALS,id)?ORIGINALS[id]:null;}
 export function pickFixture(id){return Object.hasOwn(FIXTURES,id)?FIXTURES[id]:null;}
 // Exact fixed publisher URLs only. No permissive host matching, arbitrary
 // path forwarding, redirects or user-supplied query parameters.
 export function approvedOriginalDestination(raw){
  if(typeof raw!=='string'||raw.length>2048)return null;
  const source=raw.trim();
- const match=Object.values(FIXTURES).find(f=>source===f.url||source===f.reference);
+ const match=Object.values(ORIGINALS).find(f=>source===f.url||source===f.reference);
  return match?'/original-player.html?'+new URLSearchParams({source:match.id}):null;
 }
 export function approvedRebuildDestination(raw){
@@ -19,7 +27,7 @@ export function approvedRebuildDestination(raw){
  return match?'/reconstruction.html?'+new URLSearchParams({source:match.id}):null;
 }
 export function validateSource(video,fixture=FIXTURES.nasa){
- if(!Number.isFinite(video.duration)||Math.abs(video.duration-fixture.duration)>.5||video.videoWidth!==1280||video.videoHeight!==720)throw Error('Unexpected test-source metadata. No export created.');
+ if(!Number.isFinite(video.duration)||Math.abs(video.duration-fixture.duration)>.5||video.videoWidth!==fixture.width||video.videoHeight!==fixture.height)throw Error('Unexpected test-source metadata. No export created.');
 }
 const MAX_SOURCE_BYTES=15_000_000;
 export async function verifySourceHash(bytes,expected){
@@ -32,8 +40,16 @@ export async function verifySourceHash(bytes,expected){
 }
 export async function fetchBounded(fixture,signal){
  if(pickFixture(fixture?.id)!==fixture)throw Error('Select a verified publisher source.');
+ return fetchPublisherBytes(fixture,signal);
+}
+export async function fetchOriginalBounded(fixture,signal){
+ if(pickOriginal(fixture?.id)!==fixture)throw Error('Select a verified publisher source.');
+ return fetchPublisherBytes(fixture,signal);
+}
+async function fetchPublisherBytes(fixture,signal){
  const resp=await fetch('/api/video?'+new URLSearchParams({url:fixture.url}),{signal});
- if(!resp.ok||!(resp.headers.get('content-type')||'').startsWith('video/'))throw Error('Could not load the approved source video.');
+ if(resp.status===429)throw Error('The video publisher is limiting requests right now. Try again later; no automatic retry or partial copy is made.');
+ if(!resp.ok||(resp.headers.get('content-type')||'').split(';')[0].trim().toLowerCase()!=='video/mp4')throw Error('Could not load the approved source video.');
  const declared=Number(resp.headers.get('content-length')||0);
  if(declared>MAX_SOURCE_BYTES)throw Error('Source exceeded the prototype input limit.');
  const reader=resp.body?.getReader();if(!reader)throw Error('No readable source.');
@@ -43,6 +59,7 @@ export async function fetchBounded(fixture,signal){
  const bytes=new Uint8Array(total);let offset=0;
  for(const part of pieces){bytes.set(part,offset);offset+=part.byteLength;}
  await verifySourceHash(bytes,fixture.sha256);
+ if(bytes.byteLength!==fixture.bytes)throw Error('Verified source size mismatch. No copy created.');
  return bytes;
 }
 export async function inspectInput(input,fixture){
