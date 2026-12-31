@@ -145,7 +145,83 @@
         "balancedThreshold": -0.0452,
         "flaggedAtBalanced": true,
         "elapsedSeconds": 77.86
-      }
+      },
+      "vtcResearchOnly": [
+        {
+          "id": "v3c3f0ab2a4c9",
+          "variant": "original",
+          "sha256": "3c3f0ab2a4c9099a3aa2549ae7b553624e5ef6543e39ae804d224d0977398658",
+          "modelCommit": "e4d1a3262f77f25f2dba958a6c06b736f467cbf3",
+          "weightsSha256": "7ac22ae0a6ccb80783984bb2ae06c86750ad3b09d7a26ad0b2d09fc6b5867e6f",
+          "sceneCuts": [],
+          "shotCount": 1,
+          "sampledFrameIndices": [
+            0,
+            17,
+            34,
+            51,
+            69,
+            86,
+            103,
+            120
+          ],
+          "sampledTimestamps": [
+            0.0,
+            0.708333,
+            1.416667,
+            2.125,
+            2.875,
+            3.583333,
+            4.291667,
+            5.0
+          ],
+          "rawLogit": 10.487988471984863,
+          "score": 0.9999721050262451,
+          "threshold": 0.5,
+          "flagged": true,
+          "preprocessSeconds": 1.104,
+          "inferenceSeconds": 0.124,
+          "totalSeconds": 1.228,
+          "note": "Research-only CC BY-NC; model output not proven probability. Author sampling/published threshold; not exact published benchmark."
+        },
+        {
+          "id": "v3c3f0ab2a4c9",
+          "variant": "messenger",
+          "sha256": "5f2108d86e6d4637778ee263315e423f7811e12e5a269f058f6b284436c98cb3",
+          "modelCommit": "e4d1a3262f77f25f2dba958a6c06b736f467cbf3",
+          "weightsSha256": "7ac22ae0a6ccb80783984bb2ae06c86750ad3b09d7a26ad0b2d09fc6b5867e6f",
+          "sceneCuts": [],
+          "shotCount": 1,
+          "sampledFrameIndices": [
+            0,
+            17,
+            34,
+            51,
+            69,
+            86,
+            103,
+            120
+          ],
+          "sampledTimestamps": [
+            0.0,
+            0.708333,
+            1.416667,
+            2.125,
+            2.875,
+            3.583333,
+            4.291667,
+            5.0
+          ],
+          "rawLogit": 8.852445602416992,
+          "score": 0.9998569488525391,
+          "threshold": 0.5,
+          "flagged": true,
+          "preprocessSeconds": 0.479,
+          "inferenceSeconds": 0.024,
+          "totalSeconds": 0.503,
+          "note": "Research-only CC BY-NC; model output not proven probability. Author sampling/published threshold; not exact published benchmark."
+        }
+      ]
     },
     {
       "file": "videos/v0cdff3403e5e.mp4",
@@ -283,7 +359,83 @@
           "outputText": "EXPERIMENTAL VISUAL REVIEW \u2014 not an AI-generation detector verdict.\n\nSupplied samples: 16 still images. Caller-supplied offsets: 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 3.75, 4, 4.25 seconds. Original intervening frames and provenance were not verified.\n\nVisual screening assessment: No strong visual cues in the samples \u2014 not proof of authentic origin\n\nVisible content: The sampled frames depict a landscape with a turquoise alpine lake and a mountain slope partially covered in low vegetation and low-hanging fog or clouds. Over the sequence, a hiker walks from the background near a tent toward the foreground, while the water surface and lighting remain relatively stable.\n\nmotion physics: A hiker progresses forward across the sampled frames along the shoreline path.\nAlternative explanation: This represents normal locomotive movement captured across sequential frames.\nCue status: ordinary explanation plausible\n\ntemporal continuity: The rolling fog and clouds in the background shift positions across the sequence.\nAlternative explanation: Natural atmospheric drift and weather movement in an outdoor mountain environment.\nCue status: ordinary explanation plausible\n\nLimitations: The visual samples are limited in number and resolution, preventing detailed analysis of fine surface textures, lens characteristics, or potential subtle digital retouching.\n\nProvenance: not checked. No finding establishes AI-generated, manipulated, or camera-original media.\n\nAudio and dialogue were not analyzed; their presence or absence is unknown.",
           "createdAt": "2026-12-31T02:15:49.672Z"
         }
-      }
+      },
+      "vtcResearchOnly": [
+        {
+          "id": "v0cdff3403e5e",
+          "variant": "original",
+          "sha256": "0cdff3403e5ef93abea5df28eb9803cf18d09be401ade60c336b50cc56e26ef3",
+          "modelCommit": "e4d1a3262f77f25f2dba958a6c06b736f467cbf3",
+          "weightsSha256": "7ac22ae0a6ccb80783984bb2ae06c86750ad3b09d7a26ad0b2d09fc6b5867e6f",
+          "sceneCuts": [],
+          "shotCount": 1,
+          "sampledFrameIndices": [
+            0,
+            20,
+            40,
+            60,
+            80,
+            100,
+            120,
+            140
+          ],
+          "sampledTimestamps": [
+            0.0,
+            0.833333,
+            1.666667,
+            2.5,
+            3.333333,
+            4.166667,
+            5.0,
+            5.833333
+          ],
+          "rawLogit": 11.50517463684082,
+          "score": 0.9999898672103882,
+          "threshold": 0.5,
+          "flagged": true,
+          "preprocessSeconds": 1.551,
+          "inferenceSeconds": 0.029,
+          "totalSeconds": 1.58,
+          "note": "Research-only CC BY-NC; model output not proven probability. Author sampling/published threshold; not exact published benchmark."
+        },
+        {
+          "id": "v0cdff3403e5e",
+          "variant": "messenger",
+          "sha256": "ba6761a51dd3d717b230db4fd2e0d921dda8d5b29139c790fa0e25cffe57fe7f",
+          "modelCommit": "e4d1a3262f77f25f2dba958a6c06b736f467cbf3",
+          "weightsSha256": "7ac22ae0a6ccb80783984bb2ae06c86750ad3b09d7a26ad0b2d09fc6b5867e6f",
+          "sceneCuts": [],
+          "shotCount": 1,
+          "sampledFrameIndices": [
+            0,
+            20,
+            40,
+            60,
+            80,
+            100,
+            120,
+            140
+          ],
+          "sampledTimestamps": [
+            0.0,
+            0.833333,
+            1.666667,
+            2.5,
+            3.333333,
+            4.166667,
+            5.0,
+            5.833333
+          ],
+          "rawLogit": 9.832451820373535,
+          "score": 0.9999463558197021,
+          "threshold": 0.5,
+          "flagged": true,
+          "preprocessSeconds": 0.645,
+          "inferenceSeconds": 0.023,
+          "totalSeconds": 0.669,
+          "note": "Research-only CC BY-NC; model output not proven probability. Author sampling/published threshold; not exact published benchmark."
+        }
+      ]
     },
     {
       "file": "videos/vde320d3675f1.mp4",
@@ -426,7 +578,83 @@
           "outputText": "EXPERIMENTAL VISUAL REVIEW \u2014 not an AI-generation detector verdict.\n\nSupplied samples: 16 still images. Caller-supplied offsets: 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 3.75, 4, 4.25 seconds. Original intervening frames and provenance were not verified.\n\nVisual screening assessment: No strong visual cues in the samples \u2014 not proof of authentic origin\n\nVisible content: The frames show a high-angle aerial view of a coastal town with numerous houses featuring red-tiled roofs, dense vegetation, and a blue sea with distant islands under a partly cloudy sky. The camera appears to be hovering or panning slightly over the town, displaying consistent lighting and architectural details across all frames.\n\ntemporal continuity: The spatial layout of buildings, trees, and the shoreline remains stable and consistent across the sequence of frames.\nAlternative explanation: Standard aerial drone footage or a stabilized time-lapse sequence.\nCue status: ordinary explanation plausible\n\ntexture lighting: Shadows cast by the buildings and clouds remain consistent in direction and softness across the sampled offsets.\nAlternative explanation: Natural sunlight under consistent atmospheric conditions during a short duration capture.\nCue status: ordinary explanation plausible\n\nLimitations: The provided samples are still images with time gaps, which prevent detailed analysis of frame-by-frame motion fluidity, fine compression artifacts, or high-frequency sensor noise.\n\nProvenance: not checked. No finding establishes AI-generated, manipulated, or camera-original media.\n\nAudio and dialogue were not analyzed; their presence or absence is unknown.",
           "createdAt": "2026-12-31T02:16:10.414Z"
         }
-      }
+      },
+      "vtcResearchOnly": [
+        {
+          "id": "vde320d3675f1",
+          "variant": "original",
+          "sha256": "de320d3675f1e773c82210d7a1334625ef149103f94bf6404148c24a2f576e88",
+          "modelCommit": "e4d1a3262f77f25f2dba958a6c06b736f467cbf3",
+          "weightsSha256": "7ac22ae0a6ccb80783984bb2ae06c86750ad3b09d7a26ad0b2d09fc6b5867e6f",
+          "sceneCuts": [],
+          "shotCount": 1,
+          "sampledFrameIndices": [
+            0,
+            43,
+            85,
+            128,
+            170,
+            213,
+            255,
+            298
+          ],
+          "sampledTimestamps": [
+            0.033,
+            1.467767,
+            2.869167,
+            4.303933,
+            5.705333,
+            7.1401,
+            8.5415,
+            9.976267
+          ],
+          "rawLogit": 5.031586647033691,
+          "score": 0.993513822555542,
+          "threshold": 0.5,
+          "flagged": true,
+          "preprocessSeconds": 7.512,
+          "inferenceSeconds": 0.039,
+          "totalSeconds": 7.551,
+          "note": "Research-only CC BY-NC; model output not proven probability. Author sampling/published threshold; not exact published benchmark."
+        },
+        {
+          "id": "vde320d3675f1",
+          "variant": "messenger",
+          "sha256": "1fd026d8089df98622266a49c139ba174507201c8949325fe52f0ccbd396f324",
+          "modelCommit": "e4d1a3262f77f25f2dba958a6c06b736f467cbf3",
+          "weightsSha256": "7ac22ae0a6ccb80783984bb2ae06c86750ad3b09d7a26ad0b2d09fc6b5867e6f",
+          "sceneCuts": [],
+          "shotCount": 1,
+          "sampledFrameIndices": [
+            0,
+            43,
+            85,
+            128,
+            170,
+            213,
+            255,
+            298
+          ],
+          "sampledTimestamps": [
+            0.0,
+            1.434767,
+            2.836167,
+            4.270933,
+            5.672333,
+            7.1071,
+            8.5085,
+            9.943267
+          ],
+          "rawLogit": 2.4220118522644043,
+          "score": 0.9184905290603638,
+          "threshold": 0.5,
+          "flagged": true,
+          "preprocessSeconds": 0.881,
+          "inferenceSeconds": 0.031,
+          "totalSeconds": 0.911,
+          "note": "Research-only CC BY-NC; model output not proven probability. Author sampling/published threshold; not exact published benchmark."
+        }
+      ]
     },
     {
       "file": "videos/vd39cda96f08e.mp4",
@@ -564,7 +792,84 @@
           "outputText": "EXPERIMENTAL VISUAL REVIEW \u2014 not an AI-generation detector verdict.\n\nSupplied samples: 16 still images. Caller-supplied offsets: 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 3.75, 4, 4.25 seconds. Original intervening frames and provenance were not verified.\n\nVisual screening assessment: No strong visual cues in the samples \u2014 not proof of authentic origin\n\nVisible content: The frames show a static landscape view featuring rolling hills, a town in the valley, and a cloudy sky at sunset or dusk with warm light filtering through the clouds on the left. A small out-of-focus plant stem is visible in the bottom right corner across all frames.\n\ntemporal continuity: The landscape and cloud formations remain nearly static across all sampled frames spanning over four seconds.\nAlternative explanation: This is characteristic of a stationary tripod shot, a long-exposure photograph, or a time-lapse interval where atmospheric changes are subtle over a short period.\nCue status: ordinary explanation plausible\n\ntexture lighting: The lighting on the clouds and hills maintains consistent gradients and soft shadows without abrupt strobing or unnatural color shifts.\nAlternative explanation: Standard atmospheric scattering during sunset captured by an auto-exposure camera sensor.\nCue status: ordinary explanation plausible\n\nLimitations: The sampled frames are low-resolution and sparsely spaced, making fine textural details, subtle compression artifacts, or frame-level editing impossible to verify fully.\n\nProvenance: not checked. No finding establishes AI-generated, manipulated, or camera-original media.\n\nAudio and dialogue were not analyzed; their presence or absence is unknown.",
           "createdAt": "2026-12-31T02:16:03.630Z"
         }
-      }
+      },
+      "vtcResearchOnly": [
+        {
+          "id": "vd39cda96f08e",
+          "variant": "original",
+          "sha256": "d39cda96f08ec4d2c77ff2f06308054454c15dd55f21089de1e0ebf5ae6b188f",
+          "modelCommit": "e4d1a3262f77f25f2dba958a6c06b736f467cbf3",
+          "weightsSha256": "7ac22ae0a6ccb80783984bb2ae06c86750ad3b09d7a26ad0b2d09fc6b5867e6f",
+          "sceneCuts": [],
+          "shotCount": 1,
+          "sampledFrameIndices": [
+            0,
+            43,
+            85,
+            128,
+            171,
+            214,
+            256,
+            299
+          ],
+          "sampledTimestamps": [
+            0.0,
+            1.434767,
+            2.836167,
+            4.270933,
+            5.7057,
+            7.140467,
+            8.541867,
+            9.976633
+          ],
+          "rawLogit": 6.097111701965332,
+          "score": 0.9977557063102722,
+          "threshold": 0.5,
+          "flagged": true,
+          "preprocessSeconds": 3.098,
+          "inferenceSeconds": 0.037,
+          "totalSeconds": 3.136,
+          "note": "Research-only CC BY-NC; model output not proven probability. Author sampling/published threshold; not exact published benchmark."
+        },
+        {
+          "id": "vd39cda96f08e",
+          "variant": "messenger",
+          "sha256": "aa1900ad64115572d5cc3a3b568de7003ab74489a7bd731731c69b7c23aad390",
+          "modelCommit": "e4d1a3262f77f25f2dba958a6c06b736f467cbf3",
+          "weightsSha256": "7ac22ae0a6ccb80783984bb2ae06c86750ad3b09d7a26ad0b2d09fc6b5867e6f",
+          "sceneCuts": [],
+          "shotCount": 1,
+          "sampledFrameIndices": [
+            0,
+            43,
+            85,
+            128,
+            171,
+            214,
+            256,
+            299
+          ],
+          "sampledTimestamps": [
+            0.0,
+            1.434767,
+            2.836167,
+            4.270933,
+            5.7057,
+            7.140467,
+            8.541867,
+            9.976633
+          ],
+          "rawLogit": 2.991252899169922,
+          "score": 0.9521774649620056,
+          "threshold": 0.5,
+          "flagged": true,
+          "preprocessSeconds": 0.586,
+          "inferenceSeconds": 0.022,
+          "totalSeconds": 0.608,
+          "note": "Research-only CC BY-NC; model output not proven probability. Author sampling/published threshold; not exact published benchmark."
+        }
+      ]
     }
-  ]
+  ],
+  "vtcResearchOnlyScope": "Comparative research experiment, not production integration. VTC model/code CC BY-NC 4.0; no weights or code bundled. Fixed published threshold 0.5, eight uniform native-timestamp samples per shot, BGR/JPEG border crop 224x224, ImageNet normalization, PyTorch CPU 2.8.0+cpu at four threads. Original and paired variants not independent; no threshold tuning."
 }
