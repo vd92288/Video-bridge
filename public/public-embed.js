@@ -99,3 +99,10 @@ export function publicPlayerPrefill(search){
  if(values.length!==1)return '';
  try{return parsePlayerInput(values[0]).sourceUrl;}catch{return '';}
 }
+
+// Provider URL shape does not prove actual video orientation. Facebook's
+// official player defaults to a 560x315 presentation even for some Reels.
+export function defaultPlayerLayout(parsed){
+ if(!parsed?.embedUrl)return 'widget';
+ return parsed.provider==='tiktok'||parsed.shorts===true?'portrait':'landscape';
+}

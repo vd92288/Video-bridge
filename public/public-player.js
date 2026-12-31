@@ -1,12 +1,15 @@
-import {parsePublicEmbed,parsePlayerInput,publicPlayerPrefill} from './public-embed.js?v=1.5.35';
+import {parsePublicEmbed,parsePlayerInput,publicPlayerPrefill,defaultPlayerLayout} from './public-embed.js?v=1.5.36';
 const $=id=>document.getElementById(id);
-const host=$('publicFrameHost'),form=$('publicPlayerForm'),input=$('publicVideoUrl'),load=$('publicLoadBtn'),status=$('publicPlayerStatus');
+const host=$('publicFrameHost'),form=$('publicPlayerForm'),input=$('publicVideoUrl'),load=$('publicLoadBtn'),status=$('publicPlayerStatus'),aspect=$('publicAspectBtn');
 let generation=0,controller=null;
 let storedSource='';
 try{storedSource=sessionStorage.getItem('vb-public-source')||'';sessionStorage.removeItem('vb-public-source');}catch{}
 input.value=publicPlayerPrefill(location.search)||storedSource;
-function reset(){generation++;controller?.abort();controller=null;host.replaceChildren();$('publicPlayerWrap').hidden=true;load.disabled=false;}
+function reset(){generation++;controller?.abort();controller=null;host.replaceChildren();$('publicPlayerWrap').hidden=true;aspect.hidden=true;load.disabled=false;}
 function show(s){status.textContent=s;}
+function applyLayout(frame,layout){frame.classList.remove('landscape','portrait','widget');frame.classList.add(layout);aspect.hidden=layout==='widget';aspect.textContent=layout==='portrait'?'Switch to wide player':'Switch to tall player';aspect.setAttribute('aria-pressed',String(layout==='portrait'));}
+aspect.addEventListener('click',()=>{const frame=host.querySelector('iframe');if(frame&&!aspect.hidden)applyLayout(frame,frame.classList.contains('portrait')?'landscape':'portrait');});
+input.addEventListener('input',()=>{if(host.querySelector('iframe')||controller){reset();show('Link changed. Load the new public player.');status.className='status';}});
 function failed(text){show(text);status.className='status error';}
 $('publicCloseBtn').addEventListener('click',()=>{reset();show('Player closed.');status.className='status';});
 form.addEventListener('submit',async e=>{
@@ -24,7 +27,7 @@ form.addEventListener('submit',async e=>{
   if(requested.shareLink)input.value=parsed.sourceUrl;
   const frame=document.createElement('iframe');
   frame.title=parsed.provider+' public embedded player';
-  frame.className='public-embed-frame '+((parsed.provider==='tiktok'||parsed.shorts||parsed.provider==='facebook'&&new URL(parsed.sourceUrl).pathname.startsWith('/reel/'))?'portrait':parsed.embedUrl?'landscape':'widget');
+  frame.className='public-embed-frame';applyLayout(frame,defaultPlayerLayout(parsed));
   frame.allow='fullscreen; picture-in-picture; encrypted-media';frame.allowFullscreen=true;
   frame.referrerPolicy='strict-origin-when-cross-origin';
   if(parsed.embedUrl)frame.src=parsed.embedUrl;

@@ -33,10 +33,10 @@
 /* Public embeds are separate from the local-frame analysis player. */
 .public-embed-frame{display:block;width:100%;border:0;background:#111827;min-height:220px;border-radius:12px}
 .public-embed-frame.landscape{aspect-ratio:16/9;height:auto;min-height:220px}
-.public-embed-frame.portrait{width:min(100%,400px);height:clamp(440px,75vh,710px);margin-inline:auto}
+.public-embed-frame.portrait{width:min(100%,400px);height:auto;aspect-ratio:9/16;margin-inline:auto}
 .public-embed-frame.widget{height:650px;max-height:80vh}
 .embed-widget-body{background:transparent;padding:0;margin:0}#providerWidget{max-width:100%;overflow:hidden}#providerWidget a{color:#8cbcff}
-#publicCloseBtn{margin-top:12px}
+#publicAspectBtn,#publicCloseBtn{margin-top:12px}
 .rebuild-video{display:block;width:100%;max-width:720px;aspect-ratio:16/9;background:#000;border-radius:12px}
 #rebuiltWrap,#sourceWrap{margin-top:18px}
 .branch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}

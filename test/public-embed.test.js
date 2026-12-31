@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {parsePublicEmbed,parsePlayerInput,resolvePublicShare,verifyPublicEmbed,publicPlayerPrefill} from '../public/public-embed.js';
+import {parsePublicEmbed,parsePlayerInput,resolvePublicShare,verifyPublicEmbed,publicPlayerPrefill,defaultPlayerLayout} from '../public/public-embed.js';
 import {server} from '../server.js';
 test('public player supports canonical user links, strips unrelated URL data, disables autoplay',()=>{
  const y=parsePublicEmbed('https://youtu.be/SHreSTkLR7E?si=unnecessary');assert.equal(y.sourceUrl,'https://www.youtube.com/watch?v=SHreSTkLR7E');assert.match(y.embedUrl,/autoplay=0/);
@@ -71,4 +71,12 @@ test('mobile share URLs resolve only using bounded same-provider public redirect
  let calls=0;await assert.rejects(resolvePublicShare(share,async()=>{calls++;return new Response(null,{status:302,headers:{location:share.sourceUrl}});}),/did not redirect/);assert.equal(calls,1);
  const tt=parsePlayerInput('https://vm.tiktok.com/TTPdA82Fmp/');await assert.rejects(resolvePublicShare(tt,async()=>new Response(null,{status:302,headers:{location:'https://www.tiktok.com/?_r=1'}})),/complete video link/);
  assert.throws(()=>parsePlayerInput('https://fb.watch.evil.test/abcdef'));
+});
+
+test('player orientation follows presentation default, not Facebook reel URL shape',()=>{
+ assert.equal(defaultPlayerLayout(parsePublicEmbed('https://www.facebook.com/reel/1259297086299723/')),'landscape');
+ assert.equal(defaultPlayerLayout(parsePublicEmbed('https://www.youtube.com/watch?v=SHreSTkLR7E')),'landscape');
+ assert.equal(defaultPlayerLayout(parsePublicEmbed('https://www.youtube.com/shorts/SHreSTkLR7E')),'portrait');
+ assert.equal(defaultPlayerLayout(parsePublicEmbed('https://www.tiktok.com/@scout2015/video/6718335390845095173')),'portrait');
+ assert.equal(defaultPlayerLayout(parsePublicEmbed('https://www.instagram.com/reel/AbCdEf12345/')),'widget');
 });
