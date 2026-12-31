@@ -409,7 +409,7 @@ const server = http.createServer(async (req, res) => {
   try { url = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400); return res.end('Bad request.'); }
   if (req.method === 'GET' && url.pathname === '/api/health') {
     res.writeHead(200, { 'content-type':'application/json', 'cache-control':'no-store' });
-    return res.end(JSON.stringify({ ok:true, version:'1.5.12', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','local-frame-analysis','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
+    return res.end(JSON.stringify({ ok:true, version:'1.5.13', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','local-frame-analysis','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
   }
   if (req.method === 'POST' && url.pathname === '/api/platform') {
     try {

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {youtubeEvidenceLinks} from '../public/youtube-evidence.js';
+import {youtubeEvidenceLinks,parseViewerTime,buildEvidenceWindowRequest,requestedWindowLink} from '../public/youtube-evidence.js';
 const url='https://www.youtube.com/watch?v=-lmhapQ0Glk';
 test('builds click-to-verify links from timeline start times without copying model URLs',()=>{
   const text='Summary was at 12:37.\n- **00:05 - 00:20:** ice\n- **00:31:** title\n1. 1:10 — walking\n- **1:10:** duplicate\n- [01:30] credits\n- 01:99 bogus\n- 00:07:88 invalid\n- [link](https://evil.example/00:02)';
@@ -24,4 +24,20 @@ test('links the representative observation time, not its approximate scene bound
   const links=youtubeEvidenceLinks(url,text);
   assert.deepEqual(links.map(l=>l.seconds),[42,26]);
   assert.equal(links[0].url,url+'&t=42s');
+});
+
+test('viewer times accept whole seconds and mm:ss/h:mm:ss without ambiguity',()=>{
+  assert.equal(parseViewerTime('26'),26);assert.equal(parseViewerTime('0:26'),26);assert.equal(parseViewerTime('1:02:03'),3723);
+  for(const bad of ['',null,'-1','0:60','1:70:05','2.5','10e2','12:00:01'])assert.equal(parseViewerTime(bad),null);
+});
+test('viewer window builds a bounded claim request and rejects invalid inputs',()=>{
+  const p=buildEvidenceWindowRequest(url,'0:26','29','1:43',' title card ');
+  assert.deepEqual(p.evidenceWindow,{startSeconds:26,endSeconds:29});assert.equal(p.referenceDurationSeconds,103);assert.equal(p.evidenceClaim,'title card');assert.equal(buildEvidenceWindowRequest('https://youtu.be/-lmhapQ0Glk?t=5','26','29','103').url,url);
+  for(const args of [[url,'26','27','103'],[url,'26','50','103'],[url,'26','29','28'],['https://youtube.com.evil.test/watch?v=-lmhapQ0Glk','26','29','103'],[url,'26','29','103','x'.repeat(501)],['https://www.youtube.com/shorts/-lmhapQ0Glk','26','29','103']]){
+    assert.throws(()=>buildEvidenceWindowRequest(...args));
+  }
+});
+test('requested moment link uses the viewer time and canonical returned source',()=>{
+  assert.equal(requestedWindowLink(url,26),url+'&t=26s');
+  assert.equal(requestedWindowLink('https://evil.test/',26),null);assert.equal(requestedWindowLink(url,-1),null);
 });

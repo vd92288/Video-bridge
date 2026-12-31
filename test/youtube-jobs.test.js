@@ -28,7 +28,7 @@ test('job API returns promptly, then exposes completion or honest failure withou
   const url = base+'/api/analyze-youtube/jobs';
   const post = (source,settings={}) => realFetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:source,...settings})});
   const health = await (await realFetch(base+'/api/health')).json();
-  assert.equal(health.version,'1.5.12');
+  assert.equal(health.version,'1.5.13');
   assert.equal(health.revision,'a'.repeat(40));
   assert.ok(health.features.includes('youtube-analysis-jobs'));
   assert.ok(health.features.includes('youtube-sampled-visual-frames'));
@@ -101,6 +101,10 @@ test('job API returns promptly, then exposes completion or honest failure withou
   const page = await realFetch(base+'/');
   const markup=await page.text();
   assert.match(markup,/id="youtubeEvidenceLinks"/);
+  assert.match(markup,/id="windowReviewForm"/);
+  assert.match(markup,/id="windowReviewBtn"/);
+  assert.match(markup,/id="windowReviewResult" hidden/);
+  assert.match(markup,/Exact frame timing and model assessments are not independently verified/);
   assert.match(markup,/Audio and dialogue are not analyzed/);
   const helper = await realFetch(base+'/youtube-evidence.js');
   assert.equal(helper.status,200);

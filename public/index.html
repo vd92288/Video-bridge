@@ -14,6 +14,18 @@
     <label for="videoUrl">VIDEO URL</label>
     <div class="urlrow"><input id="videoUrl" type="url" inputmode="url" placeholder="https://example.com/video.mp4" autocomplete="url"><button id="loadBtn">Load / analyze <span>→</span></button></div>
     <p class="hint">YouTube: direct Gemini visual analysis. X: official API retrieval. TikTok and Facebook: require supported authorized media access or a direct video-file URL. No social actions or screen capture.</p><label for="analysisPrompt" class="focus-label">ANALYSIS FOCUS (OPTIONAL)</label><textarea id="analysisPrompt" rows="3" placeholder="What happens, what may have been overlooked, and what is the strongest explanation?">Focus on what happens, what is visible, the sequence of events, unusual details, background information, and what may have been overlooked. Distinguish observations from inferences and include timestamps.</textarea>
+    <details class="window-review">
+      <summary>Check a specific YouTube moment (experimental)</summary>
+      <p class="hint">Optional: inspect a short section without analyzing the entire video. Enter the visible video length and the start and end times (seconds or minutes:seconds). Exact frame timing and model assessments are not independently verified. Audio is not analyzed.</p>
+      <form id="windowReviewForm">
+        <div class="window-times"><div><label for="windowStart">START</label><input id="windowStart" placeholder="0:26" required autocomplete="off"></div><div><label for="windowEnd">END</label><input id="windowEnd" placeholder="0:29" required autocomplete="off"></div><div><label for="windowDuration">VIDEO LENGTH</label><input id="windowDuration" placeholder="1:43" required autocomplete="off"></div></div>
+        <label class="focus-label" for="windowClaim">VISUAL CLAIM (OPTIONAL)</label><textarea id="windowClaim" rows="2" maxlength="500" placeholder="A white-on-black title card is visible."></textarea>
+        <p class="hint">If you enter a claim, Gemini assesses whether the sampled visuals support it, contradict it, or are inconclusive. Each button press makes one analysis request.</p>
+        <button id="windowReviewBtn" class="secondary" type="submit">Analyze selected section</button>
+      </form>
+      <p id="windowReviewStatus" class="status" role="status" aria-live="polite"></p>
+      <div id="windowReviewResult" hidden><p id="windowReviewSource" class="hint"></p><p id="windowReviewClaim" class="hint"></p><pre id="windowReviewText" class="analysis-copy"></pre><a id="windowSourceLink" class="window-source-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Open requested moment on YouTube</a></div>
+    </details>
     <div id="status" class="status" role="status" aria-live="polite">Ready. Paste a YouTube, X, TikTok, Facebook, or direct video-file link.</div>
     <div id="playerWrap" class="player-wrap" hidden><video id="player" controls playsinline preload="metadata"></video><div class="player-meta"><span id="durationLabel">Duration: —</span><span id="sourceLabel">Source: —</span></div></div>
     <div class="controls" id="analysisControls" hidden><div><label for="interval">FRAME INTERVAL</label><select id="interval"><option value="1">Every 1 second</option><option value="2" selected>Every 2 seconds</option><option value="3">Every 3 seconds</option><option value="5">Every 5 seconds</option><option value="10">Every 10 seconds</option></select></div><button id="analyzeBtn" class="secondary">Analyze video</button></div>

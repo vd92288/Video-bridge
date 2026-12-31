@@ -466,3 +466,53 @@ Validate true/false and uncertain claims against two or more
 authorized independently known clips; no leading expected
 verdict in the prompt. False positive is more consequential
 than a genuine inconclusive. 45 local tests pass, live test pending.
+
+## v1.5.12 live assessment experiment (Dec 30, 7 PM ET)
+
+Exact 99e1463f31e90772e573ba75f9c3d09c06be33a5, four
+successful structured responses with matched config, actual
+primary, standard 1FPS and minimal thinking. All correctly
+limited to requested visual scope, deterministic unknown-audio
+disclosure and no generated anchors.
+
+| Claim / reference window | Expected | Returned | Seconds |
+| --- | --- | --- | ---: |
+| Polar bear 26–29s static explanatory card | supported | supported | 11.32 |
+| Same window depicts underwater swimming | contradicted | inconclusive | 5.82 |
+| Kīlauea 22–26s old flows are orange | contradicted | contradicted | 5.94 |
+| Gas Hydrates Lab 393–398s narration states funding | inconclusive | inconclusive | 5.57 |
+
+First observation correctly identified title and camera study.
+Second recognized only text card and no bear or underwater
+scene, but conservatively returned inconclusive rather than
+contradicted. Third identified purple old-flow legend, red
+dated fields: correct, reversing earlier false orange claim.
+Fourth correctly separated visible funding and credits text
+from unavailable narration. Independently checked frames
+393–403 (funding 393–395; production/camera/music CREDIT TEXT
+396–398, scientists 399–401, USGS logo 402–403). No audio
+fetched or inferred. Three exact expected verdicts of four,
+four useful and grounded descriptions; no false support.
+Useful preliminary evidence, not general verification or
+the ordinary full-video reliability gate. Keep labels honest.
+
+## v1.5.13 optional section review UI
+
+Staging-only collapsed "Check a specific YouTube moment
+(experimental)" form on the existing link workspace. Enter
+a public ordinary YouTube URL, start/end and displayed
+video length (seconds, MM:SS, or H:MM:SS), and optional
+claim. Client validates interval and canonicalizes source.
+Clicking explicitly submits a single async job; existing
+bounded polling is shared with the full-video path. No auto
+calls, no retry on uncertain submit, no account or download.
+Result checks returned canonical source, settings, window
+and requested claim before display; user-supplied start
+is the only new playable source link, not generated timestamps.
+Output remains a model interpretation with explicit limitations,
+not an independent confirmation. All display uses textContent.
+
+48 offline tests pass, including parser, interval and exact
+source link tests plus API markup checks. App syntax checks.
+Actual staging browser workflow and mobile layout remain to
+verify. Existing full-video default and production unchanged.

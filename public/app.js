@@ -1,4 +1,4 @@
-import { youtubeEvidenceLinks } from './youtube-evidence.js';
+import { youtubeEvidenceLinks, buildEvidenceWindowRequest, requestedWindowLink } from './youtube-evidence.js';
 const $ = id => document.getElementById(id);
 const urlInput=$('videoUrl'), loadBtn=$('loadBtn'), player=$('player'), status=$('status');
 let currentSource='', frames=[], analysisMeta=null, selectedFrames=[], youtubeAnalysis=null, sourceContext='';
@@ -22,7 +22,7 @@ async function loadVideo(){
  if(loadBtn.disabled)return;
  const source=urlInput.value.trim(); if(!source){setStatus('Paste a YouTube, X, TikTok, Facebook, or direct video-file URL first.','error');return;}
  try{const u=new URL(source);if(!['http:','https:'].includes(u.protocol))throw Error();}catch{setStatus('Enter a valid http or https URL.','error');return;}
- loadBtn.disabled=true; $('shareStatus').textContent='';$('youtubeShareStatus').textContent=''; $('analysisControls').hidden=true;$('results').hidden=true;$('youtubeResult').hidden=true;$('playerWrap').hidden=true;youtubeAnalysis=null;sourceContext='';revokeFrames();player.pause();player.removeAttribute('src');player.load();currentSource=source;
+ loadBtn.disabled=true; $('windowReviewResult').hidden=true;$('windowReviewStatus').textContent=''; $('shareStatus').textContent='';$('youtubeShareStatus').textContent=''; $('analysisControls').hidden=true;$('results').hidden=true;$('youtubeResult').hidden=true;$('playerWrap').hidden=true;youtubeAnalysis=null;sourceContext='';revokeFrames();player.pause();player.removeAttribute('src');player.load();currentSource=source;
  const host=new URL(source).hostname;const blocked=platformBlock(host);
  if(blocked){setStatus(blocked,'error');currentSource='';loadBtn.disabled=false;return;}
  if(isYouTubeHost(host)){
@@ -53,10 +53,8 @@ async function loadVideo(){
  }catch(e){setStatus(e.message||'Unable to load this link.','error');currentSource='';}
  finally{loadBtn.disabled=false;}
 }
-async function analyzeYouTube(source){
- $('analysisControls').hidden=true;$('playerWrap').hidden=true;$('results').hidden=true;$('youtubeResult').hidden=true;
- setStatus('Sending the public YouTube URL to Google Gemini for sampled visual analysis…');
- const response=await fetch('/api/analyze-youtube/jobs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:source,prompt:$('analysisPrompt').value}),signal:AbortSignal.timeout(30000)});
+async function runYouTubeJob(payload,reportStatus){
+ const response=await fetch('/api/analyze-youtube/jobs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(30000)});
  const started=await response.json().catch(()=>({error:`Gemini request failed (HTTP ${response.status}).`}));
  if(!response.ok||!started.jobId)throw Error(started.error||'Could not start video analysis.');
  const deadline=Date.now()+220000; let data, failures=0;
@@ -70,15 +68,21 @@ async function analyzeYouTube(source){
    failures=0;
   }catch(error){
    if(++failures>=3)throw Error('The server connection was interrupted while checking the analysis. No automatic resubmission was made.');
-   setStatus('Connection interrupted. Reconnecting to the existing analysis…');
+   reportStatus('Connection interrupted. Reconnecting to the existing analysis…');
    continue;
   }
   if(!poll.ok)throw Error(progress.error||'Analysis could not be retrieved.');
   if(progress.state==='failed')throw Error(progress.error||'Gemini could not analyze this video.');
   if(progress.state==='complete'){data=progress.result;break;}
-  setStatus('Gemini is analyzing the video. Waiting for the result…');
+  reportStatus('Gemini is analyzing the requested visuals. Waiting for the result…');
  }
  if(!data)throw Error('Analysis took longer than expected. No automatic resubmission was made.');
+ return data;
+}
+async function analyzeYouTube(source){
+ $('analysisControls').hidden=true;$('playerWrap').hidden=true;$('results').hidden=true;$('youtubeResult').hidden=true;
+ setStatus('Sending the public YouTube URL to Google Gemini for sampled visual analysis…');
+ const data=await runYouTubeJob({url:source,prompt:$('analysisPrompt').value},setStatus);
  youtubeAnalysis=data;$('youtubeAnalysisText').textContent=data.outputText;$('youtubeShareStatus').textContent='';$('youtubeResult').hidden=false;
  const evidence=$('youtubeEvidenceLinks');evidence.replaceChildren();
  const links=youtubeEvidenceLinks(data.sourceUrl,data.outputText);
@@ -187,5 +191,30 @@ $('shareBtn').addEventListener('click',async()=>{
 });
 $('jsonBtn').addEventListener('click',()=>{const payload={...analysisMeta,source:safeSourceLabel(analysisMeta.source),frames:frames.map(({time,score})=>({timeSeconds:time,displayTime:formatTime(time),visualChangeScore:score}))};download(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),'video-bridge-review.json');});
 $('contactBtn').addEventListener('click',async()=>{const imgs=[...$('frames').querySelectorAll('img')];const cols=3,cellW=320,cellH=205,rows=Math.ceil(imgs.length/cols),c=document.createElement('canvas');c.width=cols*cellW;c.height=rows*cellH;const x=c.getContext('2d');x.fillStyle='#0b1220';x.fillRect(0,0,c.width,c.height);for(let i=0;i<imgs.length;i++){const im=imgs[i];const xx=(i%cols)*cellW,yy=Math.floor(i/cols)*cellH;x.drawImage(im,xx,yy,cellW,180);x.fillStyle='#fff';x.font='14px sans-serif';x.fillText(im.alt,xx+8,yy+198);}c.toBlob(b=>{if(b)download(b,'video-bridge-contact-sheet.jpg');},'image/jpeg',.9);});
+$('windowReviewForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(loadBtn.disabled){$('windowReviewStatus').textContent='Wait for the current analysis to finish.';return;}
+ const button=$('windowReviewBtn'),progress=$('windowReviewStatus'),result=$('windowReviewResult'),sourceLink=$('windowSourceLink');
+ result.hidden=true;sourceLink.hidden=true;
+ let payload;
+ try{payload=buildEvidenceWindowRequest(urlInput.value,$('windowStart').value,$('windowEnd').value,$('windowDuration').value,$('windowClaim').value);}
+ catch(error){progress.textContent=error.message;return;}
+ loadBtn.disabled=true;button.disabled=true;progress.textContent='Sending only the requested video section to Gemini…';
+ try{
+  const data=await runYouTubeJob(payload,message=>{progress.textContent=message;});
+  if(data?.analysisMode!=='sampled-visual-window'||data.sourceUrl!==payload.url||data.samplingFps!==1||data.visualDetail!=='standard'||data.thinkingLevel!=='minimal'||data.evidenceWindow?.startSeconds!==payload.evidenceWindow.startSeconds||data.evidenceWindow?.endSeconds!==payload.evidenceWindow.endSeconds||(data.evidenceClaim??null)!==payload.evidenceClaim||typeof data.outputText!=='string'||!data.outputText.trim())
+   throw Error('The returned section does not match the request. No automatic resubmission was made.');
+  if(payload.evidenceClaim&&!['supported','contradicted','inconclusive'].includes(data.claimAssessment?.assessment))
+   throw Error('Gemini did not return a valid claim assessment.');
+  const link=requestedWindowLink(data.sourceUrl,payload.evidenceWindow.startSeconds);
+  if(!link)throw Error('The returned source link could not be verified.');
+  $('windowReviewSource').textContent='Source: '+data.sourceUrl;
+  $('windowReviewClaim').textContent=payload.evidenceClaim?'Claim: '+payload.evidenceClaim:'Visual description (no claim supplied)';
+  $('windowReviewText').textContent=data.outputText;
+  sourceLink.href=link;sourceLink.hidden=false;result.hidden=false;
+  progress.textContent='Section analyzed. Check the original video for important details.';
+ }catch(error){progress.textContent=error.message||'Section analysis failed. No automatic resubmission was made.';}
+ finally{loadBtn.disabled=false;button.disabled=false;}
+});
 loadBtn.addEventListener('click',loadVideo);urlInput.addEventListener('keydown',e=>{if(e.key==='Enter')loadVideo();});$('analyzeBtn').addEventListener('click',analyze);$('closeLightbox').addEventListener('click',()=>{$('lightbox').hidden=true;});$('lightbox').addEventListener('click',e=>{if(e.target===$('lightbox'))$('lightbox').hidden=true;});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
