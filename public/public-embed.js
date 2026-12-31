@@ -3,10 +3,30 @@ const VIDEO_ID=/^[A-Za-z0-9_-]{11}$/;
 const POSTS=/^[A-Za-z0-9_-]{5,40}$/;
 const NUMERIC=/^\d{5,30}$/;
 const USER=/^[A-Za-z0-9_.-]{1,100}$/;
-export function parsePublicEmbed(raw){
+// Validate the original URL text before WHATWG URL normalizes backslashes,
+// repeated slashes, percent-encoded dot segments or embedded control characters.
+const PATH_ERROR='Use a public HTTPS link without account credentials, encoded or ambiguous paths.';
+function checkPathText(raw){
+ const pathPart=raw.split(/[?#]/,1)[0];
+ if(/[\x00-\x20\x7f]/.test(pathPart)||/[\x00-\x1f\x7f]/.test(raw)||pathPart.includes('\\')||pathPart.includes('%')||/(?:^|\/)\.{1,2}(?:\/|$)/.test(pathPart))throw Error(PATH_ERROR);
+}
+function parsePublicHttps(raw){
  if(typeof raw!=='string'||raw.length>2048)throw Error('Paste a supported public video or post link.');
- let u;try{u=new URL(raw.trim());}catch{throw Error('Paste a complete public HTTPS link.');}
- if(u.protocol!=='https:'||u.username||u.password||u.port||u.pathname.includes('%')||u.pathname.includes('\\'))throw Error('Use a public HTTPS link without account credentials or encoded paths.');
+ const text=raw.trim();checkPathText(text);
+ const parts=/^https:\/\/([^/?#]+)(\/[^?#]*)?/i.exec(text);
+ if(!parts)throw Error('Paste a complete public HTTPS link.');
+ if(parts[2]?.includes('//'))throw Error(PATH_ERROR);
+ let u;try{u=new URL(text);}catch{throw Error('Paste a complete public HTTPS link.');}
+ if(u.protocol!=='https:'||u.username||u.password||u.port||u.pathname.includes('%')||u.pathname.includes('\\'))throw Error(PATH_ERROR);
+ return u;
+}
+function uniqueVideoQuery(u,pathId=null){
+ const values=u.searchParams.getAll('v');
+ if(values.length>1||(pathId!==null&&values.length===1&&values[0]!==pathId))throw Error('This link contains conflicting or repeated video IDs. Copy one complete public video link.');
+ return pathId??values[0]??null;
+}
+export function parsePublicEmbed(raw){
+ const u=parsePublicHttps(raw);
  const host=u.hostname.toLowerCase(),p=u.pathname.split('/').filter(Boolean);
  const result=(provider,sourceUrl,id=null,embedUrl=null)=>({provider,sourceUrl,id,embedUrl});
  // Meta's own Embedded Video Player configurator exposes this presentation
@@ -15,7 +35,7 @@ export function parsePublicEmbed(raw){
   'https://www.facebook.com/plugins/video.php?'+new URLSearchParams({href:sourceUrl,show_text:'0',width:'560'}));
  if(['www.youtube.com','youtube.com','m.youtube.com','youtu.be'].includes(host)){
   const short=host!=='youtu.be'&&p.length===2&&p[0]==='shorts';
-  const id=short?p[1]:host==='youtu.be'&&p.length===1?p[0]:p.length===1&&p[0]==='watch'?u.searchParams.get('v'):null;
+  const id=short?uniqueVideoQuery(u,p[1]):host==='youtu.be'&&p.length===1?uniqueVideoQuery(u,p[0]):p.length===1&&p[0]==='watch'?uniqueVideoQuery(u):null;
   if(!VIDEO_ID.test(id||''))throw Error('Use a YouTube watch, Shorts or youtu.be link.');
   return {...result('youtube',short?'https://www.youtube.com/shorts/'+id:'https://www.youtube.com/watch?v='+id,id,'https://www.youtube.com/embed/'+id+'?autoplay=0&playsinline=1&controls=1'),...(short?{shorts:true}:{})};
  }
@@ -24,9 +44,9 @@ export function parsePublicEmbed(raw){
   return result('tiktok','https://www.tiktok.com/'+p.join('/'),p[2],'https://www.tiktok.com/player/v1/'+p[2]+'?autoplay=0&controls=1');
  }
  if(['www.facebook.com','facebook.com','m.facebook.com'].includes(host)){
-  if(p.length===3&&USER.test(p[0])&&p[1]==='videos'&&NUMERIC.test(p[2]))return facebook('https://www.facebook.com/'+p.join('/')+'/',p[2]);
-  if(p.length===2&&p[0]==='reel'&&NUMERIC.test(p[1]))return facebook('https://www.facebook.com/reel/'+p[1]+'/',p[1]);
-  if(p.length===1&&['watch','video.php'].includes(p[0])&&NUMERIC.test(u.searchParams.get('v')||''))return facebook('https://www.facebook.com/video.php?v='+u.searchParams.get('v'),u.searchParams.get('v'));
+  if(p.length===3&&USER.test(p[0])&&p[1]==='videos'&&NUMERIC.test(p[2]))return facebook('https://www.facebook.com/'+p.join('/')+'/',uniqueVideoQuery(u,p[2]));
+  if(p.length===2&&p[0]==='reel'&&NUMERIC.test(p[1]))return facebook('https://www.facebook.com/reel/'+p[1]+'/',uniqueVideoQuery(u,p[1]));
+  if(p.length===1&&['watch','video.php'].includes(p[0])){const id=uniqueVideoQuery(u);if(NUMERIC.test(id||''))return facebook('https://www.facebook.com/video.php?v='+id,id);}
   throw Error('Use a full public Facebook video or reel link, not a share link or profile.');
  }
  if(['www.instagram.com','instagram.com'].includes(host)){
@@ -46,9 +66,7 @@ export function parsePublicEmbed(raw){
 // public video/post URL; never inspect response bodies, log in, or follow login pages.
 export function parsePlayerInput(raw){
  try{return parsePublicEmbed(raw);}catch(original){
-  if(typeof raw!=='string'||raw.length>2048)throw original;
-  let u;try{u=new URL(raw.trim());}catch{throw original;}
-  if(u.protocol!=='https:'||u.username||u.password||u.port||u.pathname.includes('%')||u.pathname.includes('\\'))throw original;
+  let u;try{u=parsePublicHttps(raw);}catch{throw original;}
   const p=u.pathname.split('/').filter(Boolean),host=u.hostname.toLowerCase(),token=/^[A-Za-z0-9_-]{4,100}$/;
   let provider=null,sourceUrl=null;
   if(['www.facebook.com','facebook.com','m.facebook.com'].includes(host)&&p.length===3&&p[0]==='share'&&['v','r'].includes(p[1])&&token.test(p[2])){provider='facebook';sourceUrl='https://www.facebook.com/'+p.join('/')+'/';}
@@ -56,6 +74,7 @@ export function parsePlayerInput(raw){
   else if(['vm.tiktok.com','vt.tiktok.com'].includes(host)&&p.length===1&&token.test(p[0])){provider='tiktok';sourceUrl='https://'+host+'/'+p[0]+'/';}
   else if(['www.tiktok.com','tiktok.com'].includes(host)&&p.length===2&&p[0]==='t'&&token.test(p[1])){provider='tiktok';sourceUrl='https://www.tiktok.com/'+p.join('/')+'/';}
   if(!provider)throw original;
+  if(provider==='facebook'&&u.searchParams.has('v'))throw Error('This share link also contains a video ID. Copy one complete public video or share link.');
   return {provider,sourceUrl,id:null,embedUrl:null,shareLink:true};
  }
 }
@@ -72,7 +91,7 @@ export async function resolvePublicShare(requested,fetchImpl=fetch,signal=AbortS
   let response;try{response=await fetchImpl(current.sourceUrl,{method:'HEAD',redirect:'manual',signal:perRequest(signal,10000),headers:{accept:'text/html'},credentials:'omit'});}catch{checkActive(signal);throw Error('The platform share link could not be resolved. Copy the complete public video URL instead.');}
   checkActive(signal);const location=response.headers?.get('location');
   if(![301,302,303,307,308].includes(response.status)||!location)break;
-  let next;try{next=parsePlayerInput(new URL(location,current.sourceUrl).href);}catch{break;}
+  let next;try{checkPathText(location);next=parsePlayerInput(new URL(location,current.sourceUrl).href);}catch{break;}
   if(next.provider!==requested.provider)break;
   if(!next.shareLink)return {...next,resolvedFrom:requested.sourceUrl};
   current=next;
