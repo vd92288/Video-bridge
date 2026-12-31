@@ -1,0 +1,20 @@
+{
+    "programs": [
+
+    ],
+    "stream_groups": [
+
+    ],
+    "streams": [
+        {
+            "codec_type": "video",
+            "width": 1920,
+            "height": 1080,
+            "duration": "19.450000",
+            "nb_frames": "1167"
+        }
+    ],
+    "format": {
+        "duration": "19.450000"
+    }
+}

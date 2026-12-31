@@ -1,0 +1,8 @@
+{
+  "status": 200,
+  "size": 9783782,
+  "sha": "3924f372b68626e0ab391431126cac790d416879ca7455bdbce7a563ffa2d9b0",
+  "header_sha": "3924f372b68626e0ab391431126cac790d416879ca7455bdbce7a563ffa2d9b0",
+  "expected": "3924f372b68626e0ab391431126cac790d416879ca7455bdbce7a563ffa2d9b0",
+  "pass": true
+}

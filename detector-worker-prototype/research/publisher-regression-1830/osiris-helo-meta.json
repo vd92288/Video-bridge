@@ -1,0 +1,20 @@
+{
+  "id": "osiris-helo",
+  "page": "https://science.nasa.gov/svs/osiris-rex-sample-return-broadcast-and-landing-highlights/",
+  "source": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014400/a014415/OSIRIS-REx_Sample_Return_Helo_B-roll_720.mp4",
+  "credit": "NASA Scientific Visualization Studio",
+  "size": 28481801,
+  "etag": "\"1b29909-65a289a689200\"",
+  "handlers": [
+    "vide",
+    "soun"
+  ],
+  "box_types": [
+    "ftyp",
+    "moov",
+    "uuid",
+    "free",
+    "mdat"
+  ],
+  "silent": false
+}

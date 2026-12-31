@@ -1,0 +1,168 @@
+{
+  "stage": "1.5.66",
+  "revision": "c19edf1cf2b5c649ac8cc3408b94a80a4b89d874",
+  "tests": [
+    {
+      "id": "S01",
+      "test": "Stage fingerprint",
+      "result": "pass",
+      "evidence": "HTTP 200, 1.5.66 c19edf1cf2b5c649ac8cc3408b94a80a4b89d874"
+    },
+    {
+      "id": "S02",
+      "test": "NASA single-source inspection regression",
+      "result": "pass",
+      "evidence": {
+        "size": 36232936,
+        "version": "ef9be66c68b4acffd6d4aead5b12a37c705c2b32c570e73132b6fb1f53767307",
+        "preview": false,
+        "credit": "NASA-GSFC",
+        "provider": "NASA"
+      }
+    },
+    {
+      "id": "S03",
+      "test": "USGS 130MB inspection regression",
+      "result": "pass",
+      "evidence": {
+        "size": 129679423,
+        "version": "2ca068f78748ff9537cfc2fe120dfd6f2d5998489dab1554516700ef3c8dce37",
+        "preview": false
+      }
+    },
+    {
+      "id": "S04",
+      "test": "NASA SVS public-domain/reuse policy",
+      "result": "pass",
+      "evidence": "Official https://science.nasa.gov/svs/svs-faq/ says public domain unless otherwise noted; visuals alone can reuse where audio rights differ."
+    },
+    {
+      "id": "S05",
+      "test": "NASA SVS MIRI page format and size discovery",
+      "result": "pass",
+      "evidence": "HTTP 200, one official original MP4 labeled 150.27 MB, above advertised 150 MB cap; explicit no audio. No media requested."
+    },
+    {
+      "id": "S06",
+      "test": "NASA SVS Magnetometry page association",
+      "result": "pass",
+      "evidence": "HTTP 200, multiple videos with one explicit silent caption; specific clip association required, not general page-wide silence. No media requested."
+    },
+    {
+      "id": "S07",
+      "test": "NASA SVS OSIRIS page association",
+      "result": "pass",
+      "evidence": "HTTP 200; explicit no-audio caption associated with one unique 27.16 MB original file."
+    },
+    {
+      "id": "S08",
+      "test": "NASA OSIRIS independent silent-file preflight",
+      "result": "fail",
+      "evidence": {
+        "id": "osiris-helo",
+        "page": "https://science.nasa.gov/svs/osiris-rex-sample-return-broadcast-and-landing-highlights/",
+        "source": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014400/a014415/OSIRIS-REx_Sample_Return_Helo_B-roll_720.mp4",
+        "credit": "NASA Scientific Visualization Studio",
+        "size": 28481801,
+        "etag": "\"1b29909-65a289a689200\"",
+        "handlers": [
+          "vide",
+          "soun"
+        ],
+        "box_types": [
+          "ftyp",
+          "moov",
+          "uuid",
+          "free",
+          "mdat"
+        ],
+        "silent": false
+      }
+    },
+    {
+      "id": "S09",
+      "test": "NOAA Ocean Today distribution policy",
+      "result": "pass",
+      "evidence": "https://oceantoday.noaa.gov/about.html allows full educational use with source credit, no alteration or resale; https://oceantoday.noaa.gov/aboutsite.html public domain except where noted."
+    },
+    {
+      "id": "S10",
+      "test": "NOAA turtle page offered exact video variants",
+      "result": "pass",
+      "evidence": "HTTP 200, explicitly NO AUDIO, 640\u00d7360 / 1280\u00d7720 direct MP4 links with download attributes; 720p size declared 167 MB, 360p 46 MB."
+    },
+    {
+      "id": "S11",
+      "test": "NOAA 720p direct preflight",
+      "result": "fail",
+      "evidence": "Strict range verification assertion; subsequent HEAD 403; no full retrieval and no further attempts."
+    },
+    {
+      "id": "S12",
+      "test": "NOAA 360p direct preflight",
+      "result": "fail",
+      "evidence": "Strict range verification assertion; subsequent HEAD 403; no full retrieval and no further attempts."
+    },
+    {
+      "id": "S13",
+      "test": "Actual Chrome Option2 single NASA source verification",
+      "result": "pass",
+      "evidence": "Verified 36,232,936 bytes, NASA-GSFC credit, watch and save links, no unintended variant selector."
+    },
+    {
+      "id": "S14",
+      "test": "Actual Chrome moving NASA video regression",
+      "result": "pass",
+      "evidence": "1920\u00d71080 19.45s; time 0\u21923.1712 s with visibly changed orbit diagram."
+    },
+    {
+      "id": "S15",
+      "test": "Actual Chrome native exact download regression",
+      "result": "pass",
+      "evidence": "36,232,936 bytes SHA256 df69857ec0b5feec5ae586b07acd88023915ae51469aac661b67e513f9c2581e identical to previous independent source; 1,167 frames, 19.45 sec, 1920\u00d71080 single video track."
+    },
+    {
+      "id": "S16",
+      "test": "Actual Chrome close regression",
+      "result": "pass",
+      "evidence": "Video src null, save href null, playback hidden."
+    },
+    {
+      "id": "S17",
+      "test": "USGS Arcticus public publisher disclosure",
+      "result": "pass",
+      "evidence": "https://www.usgs.gov/media/videos/rv-arcticus-home-page identifies Public Domain and No Audio without final punctuation, publisher offers direct download."
+    },
+    {
+      "id": "S18",
+      "test": "USGS Arcticus source-page fetch",
+      "result": "fail",
+      "evidence": "HTTP 403, no media fetch or workaround attempted."
+    },
+    {
+      "id": "S19",
+      "test": "Production main unchanged",
+      "result": "pass",
+      "evidence": "79d4702993549fbc41df290c314ab2ebec50440d"
+    },
+    {
+      "id": "S20",
+      "test": "USGS small checksum exact-copy route regression",
+      "result": "pass",
+      "evidence": {
+        "status": 200,
+        "size": 9783782,
+        "sha": "3924f372b68626e0ab391431126cac790d416879ca7455bdbce7a563ffa2d9b0",
+        "header_sha": "3924f372b68626e0ab391431126cac790d416879ca7455bdbce7a563ffa2d9b0",
+        "expected": "3924f372b68626e0ab391431126cac790d416879ca7455bdbce7a563ffa2d9b0",
+        "pass": true
+      }
+    }
+  ],
+  "attempted": 20,
+  "passed": 16,
+  "failed": 4,
+  "local_regression_last_verified": 237,
+  "google_calls": 0,
+  "note": "New publisher candidates insufficient. No code change: v66 existing routes verified successfully. No further requests after access denial, no music transfer or paid charges."
+}
