@@ -1,0 +1,887 @@
+{
+  "experiment": "Known mixed real + generated splice, same previously tested two assets, not independent holdout. Re-encoded to common 1280x720 30 fps H264 CRF16, no audio, then stream-copy concat. Additional JPEG avoided; inherited source/normalization codec compression remains.",
+  "sourceParts": [
+    {
+      "source": "boat.mp4",
+      "sourceSha256": "32aed6052fda93ccabc8bfefab85cbe139860cf599f2d7816bdd216a5ae24c76",
+      "labelAI": false,
+      "credit": "USGS, public domain",
+      "url": "https://www.usgs.gov/media/videos/boat-near-sacramento",
+      "sourceMetadata": {
+        "codec_type": "video",
+        "width": 1280,
+        "height": 720,
+        "avg_frame_rate": "30/1",
+        "duration": "18.400000",
+        "nb_frames": "552"
+      },
+      "normalizedSha256": "898b95ffadc14b893ddd1cbd45eb59773b61464175d40cb7b4e31a7c34bc5902",
+      "frameRangeInclusive": [
+        0,
+        551
+      ],
+      "timeRangeSeconds": [
+        0.0,
+        18.4
+      ],
+      "normalizedMetadata": {
+        "codec_type": "video",
+        "width": 1280,
+        "height": 720,
+        "avg_frame_rate": "30/1",
+        "duration": "18.400000",
+        "nb_frames": "552"
+      }
+    },
+    {
+      "source": "vae92c8e9e3e1.mp4",
+      "sourceSha256": "ae92c8e9e3e10fd34490f7db14946d143878bd5cc4f6a4da0411d1326beab1a9",
+      "labelAI": true,
+      "credit": "WasItAIGenerated, Hunyuan 1.5, CC BY 4.0",
+      "url": "https://huggingface.co/datasets/wasitaigeneratedcom/frontier-image-video-bench-2026-10",
+      "sourceMetadata": {
+        "codec_type": "video",
+        "width": 848,
+        "height": 480,
+        "avg_frame_rate": "24/1",
+        "duration": "5.041667",
+        "nb_frames": "121"
+      },
+      "normalizedSha256": "531e3cce5671912fb6dc1b370eac405bacd59cf0ddca4af53a806c915f5265c4",
+      "frameRangeInclusive": [
+        552,
+        702
+      ],
+      "timeRangeSeconds": [
+        18.4,
+        23.433333333333334
+      ],
+      "normalizedMetadata": {
+        "codec_type": "video",
+        "width": 1280,
+        "height": 720,
+        "avg_frame_rate": "30/1",
+        "duration": "5.033333",
+        "nb_frames": "151"
+      }
+    }
+  ],
+  "combinedSha256": "69f730ade981be19c0a5a88c4ec6a37aa125e37d67323550b06bf94d59b4b085",
+  "combinedMetadata": {
+    "codec_type": "video",
+    "width": 1280,
+    "height": 720,
+    "avg_frame_rate": "30/1",
+    "duration": "23.433333",
+    "nb_frames": "703"
+  },
+  "exactDecodedSpliceVerifiedByFrameMd5": true,
+  "cutFrameZeroBased": 552,
+  "cutSeconds": 18.4,
+  "modelSha256": "ef347d40d026370900653ab707e1dd66087af5686593eecb0b19a6b1c5d90819",
+  "modelRevision": "871aa986c6df888d35b6e7747d3d6b5eeac65226",
+  "configSha256": "07f490904d86f4af07605eba19d5dcb11702119ade530238ddda4c5411a900e9",
+  "threshold": 2.0797,
+  "profile": "uniform native samples, 640px RGB bicubic then short-side448 center crop, no extra JPEG; fixed served threshold; not original 16-frame protocol or calibrated probability",
+  "plans": [
+    {
+      "id": "prefix_14_5",
+      "requestedFrameRangeInclusive": [
+        0,
+        435
+      ],
+      "indices": [
+        0,
+        62,
+        124,
+        186,
+        249,
+        311,
+        373,
+        435
+      ],
+      "labelsAI": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "whole_uniform",
+      "requestedFrameRangeInclusive": [
+        0,
+        702
+      ],
+      "indices": [
+        0,
+        100,
+        201,
+        301,
+        401,
+        501,
+        602,
+        702
+      ],
+      "labelsAI": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "id": "fixed_6s_1",
+      "requestedFrameRangeInclusive": [
+        0,
+        179
+      ],
+      "indices": [
+        0,
+        26,
+        51,
+        77,
+        102,
+        128,
+        153,
+        179
+      ],
+      "labelsAI": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "fixed_6s_2",
+      "requestedFrameRangeInclusive": [
+        180,
+        359
+      ],
+      "indices": [
+        180,
+        206,
+        231,
+        257,
+        282,
+        308,
+        333,
+        359
+      ],
+      "labelsAI": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "fixed_6s_3",
+      "requestedFrameRangeInclusive": [
+        360,
+        539
+      ],
+      "indices": [
+        360,
+        386,
+        411,
+        437,
+        462,
+        488,
+        513,
+        539
+      ],
+      "labelsAI": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "fixed_6s_4",
+      "requestedFrameRangeInclusive": [
+        540,
+        702
+      ],
+      "indices": [
+        540,
+        563,
+        586,
+        609,
+        633,
+        656,
+        679,
+        702
+      ],
+      "labelsAI": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  ],
+  "frameResults": {
+    "0": {
+      "logit": 2.3659214973449707,
+      "labelAI": false,
+      "raw640Sha256": "f46cd715b07d07ee59ce2923d069a852c6afe6bb35c7247da2ea2c74e1da1f39"
+    },
+    "62": {
+      "logit": 2.397976875305176,
+      "labelAI": false,
+      "raw640Sha256": "6a6610413783449edbf8d75f4fa59a423abbbd8806c482a7cf4cad41202f79c0"
+    },
+    "124": {
+      "logit": -0.2058378905057907,
+      "labelAI": false,
+      "raw640Sha256": "26d9a6359c71bf9ccab06f900ae5cc2ea32d6b2304569edee0c1e266997aa6c6"
+    },
+    "186": {
+      "logit": 2.513460159301758,
+      "labelAI": false,
+      "raw640Sha256": "2496aca7c4f1b80364ec805d0404009fa9ed69eace633c582b8bac973cd78c6f"
+    },
+    "249": {
+      "logit": 0.4042692184448242,
+      "labelAI": false,
+      "raw640Sha256": "aa90e602dc10726d8f3b7b443e47bf68e11e28b2f4c384df2f4838c573b4624a"
+    },
+    "311": {
+      "logit": -1.9798500537872314,
+      "labelAI": false,
+      "raw640Sha256": "c4656298c8a4eeec05d448a177c254976f5b8c12cc49d49749c271aad7053252"
+    },
+    "373": {
+      "logit": -0.49656713008880615,
+      "labelAI": false,
+      "raw640Sha256": "3b3d231ea928447efcfee959d20f8c43e8cfd9c2375c7fb042f45b1e2abc6885"
+    },
+    "435": {
+      "logit": -0.8498818278312683,
+      "labelAI": false,
+      "raw640Sha256": "7ed798c144dc8a1d6bafdb2130a9042192eaaa57ac0e4f6ead3493b15cf0a23e"
+    },
+    "100": {
+      "logit": 1.843093752861023,
+      "labelAI": false,
+      "raw640Sha256": "1a6ef0e73f8b74abfe2b4f76bc25c0e90edf600b31d18367291615ddca1d3897"
+    },
+    "201": {
+      "logit": 0.7086300849914551,
+      "labelAI": false,
+      "raw640Sha256": "8761d2986de011f0c4901e2421151e472177e46b6bd9e864da26c52a1227e2fc"
+    },
+    "301": {
+      "logit": 0.25239264965057373,
+      "labelAI": false,
+      "raw640Sha256": "6159152380032e3b478792097fbaa146b18876c16b217fe8ec6187605f70a6ec"
+    },
+    "401": {
+      "logit": 0.4152259826660156,
+      "labelAI": false,
+      "raw640Sha256": "1861996ef04d8d463d2e360278fafc526f36ddc2c166ca7a88b9129a8927355b"
+    },
+    "501": {
+      "logit": -0.7490818500518799,
+      "labelAI": false,
+      "raw640Sha256": "fa23aaf580513b76517070818ff7766705ba0fa002319b2cabd56fca51bd5840"
+    },
+    "602": {
+      "logit": 6.564797401428223,
+      "labelAI": true,
+      "raw640Sha256": "5c066b2b64cbbaae76bfc2aef469c94f852188a9bbe324c6cbb5088f9597b8e0"
+    },
+    "702": {
+      "logit": 6.695069313049316,
+      "labelAI": true,
+      "raw640Sha256": "2d28ae54e429e161c3b55ce3e25705af8ed5010142c805a7e13f7d004d10eeec"
+    },
+    "26": {
+      "logit": 3.1801514625549316,
+      "labelAI": false,
+      "raw640Sha256": "9d4c785a6508bb7b046ba8046c1cc75d37fa2cf08afaab4473547b552fb440f4"
+    },
+    "51": {
+      "logit": 2.186100959777832,
+      "labelAI": false,
+      "raw640Sha256": "15e5dd542cb315c930073d11a1b85756308627e15707ad0664073c525d44abc5"
+    },
+    "77": {
+      "logit": 0.3221656382083893,
+      "labelAI": false,
+      "raw640Sha256": "1f03f1b82f9cce5a7534ccc8f8dcf3892fd719d4cde71801a66f0911ff55579b"
+    },
+    "102": {
+      "logit": 1.3009203672409058,
+      "labelAI": false,
+      "raw640Sha256": "f5187f49b914fe2b91a423f30ca0c2c45aed865be40b523fa0a45689ace17fab"
+    },
+    "128": {
+      "logit": 0.7595903873443604,
+      "labelAI": false,
+      "raw640Sha256": "024409270609ab515e06bfd6c6384568811c8cbaf0326874c737271b2673d6cf"
+    },
+    "153": {
+      "logit": -0.7975574135780334,
+      "labelAI": false,
+      "raw640Sha256": "62ac6f4968d981241ab9748f4dd7ef2296c32d7e359beb5c0032886c2485cc52"
+    },
+    "179": {
+      "logit": -1.4196038246154785,
+      "labelAI": false,
+      "raw640Sha256": "9bb6345077abf84e7bc4d0047565839d71f744cb4a990d5b6a1ad636c2253fba"
+    },
+    "180": {
+      "logit": -1.0644950866699219,
+      "labelAI": false,
+      "raw640Sha256": "6aa58496f8534c3701677a86aaa17335a81ef1715299344a1e31c9f6045e87b7"
+    },
+    "206": {
+      "logit": 1.1515594720840454,
+      "labelAI": false,
+      "raw640Sha256": "3cb5cd9ec23877d952b3069898f75c31d6a9232f8ed07d01503e74684801a56e"
+    },
+    "231": {
+      "logit": -0.3209713101387024,
+      "labelAI": false,
+      "raw640Sha256": "e9caaad833921b8da29d96b8fe7b580c06e0c828a71c394e67918cd0775f2b52"
+    },
+    "257": {
+      "logit": 0.7190748453140259,
+      "labelAI": false,
+      "raw640Sha256": "a12bc1f177b5ad679f92befba82d6887b7a4003ecca83550fc64deb656dcde63"
+    },
+    "282": {
+      "logit": -1.5632208585739136,
+      "labelAI": false,
+      "raw640Sha256": "75ec101b1c7512c387fd9e3e1b5c6e3dd31cd26317a470a7b251de5db0e13b31"
+    },
+    "308": {
+      "logit": -1.2764902114868164,
+      "labelAI": false,
+      "raw640Sha256": "2246465e1c849cabc57328b72b969dbaa69cee445d9e0d617dfae359b5e4dff0"
+    },
+    "333": {
+      "logit": -0.1244465559720993,
+      "labelAI": false,
+      "raw640Sha256": "88e00f4489733405966771788fa3d1b212cd085dfddb05f7ee49fe92b8347534"
+    },
+    "359": {
+      "logit": -1.0046637058258057,
+      "labelAI": false,
+      "raw640Sha256": "69317b639726bbebf19e36cb18cf5b54baed636c64d9b64746f32ecc2093b9bb"
+    },
+    "360": {
+      "logit": -0.46904733777046204,
+      "labelAI": false,
+      "raw640Sha256": "1316a3e2413e21044051573dede3bd5892bb53d0a99a5c8813343094f226466b"
+    },
+    "386": {
+      "logit": -1.763428807258606,
+      "labelAI": false,
+      "raw640Sha256": "e3a2277051f26ed59f1896f58f6bb050fac3bf0b89ceaef859c939d58aa0750e"
+    },
+    "411": {
+      "logit": -0.13585638999938965,
+      "labelAI": false,
+      "raw640Sha256": "b79a3bb32a960eba8b19a8019556cf8ed601bbd4bf4b6dde5173219adeffbaa9"
+    },
+    "437": {
+      "logit": -1.4549669027328491,
+      "labelAI": false,
+      "raw640Sha256": "e2e59b2ede7794a174a149d65e00e8fc26b5e5c3bbfe4e0162fda2d2f3b14b27"
+    },
+    "462": {
+      "logit": 2.150195598602295,
+      "labelAI": false,
+      "raw640Sha256": "e267089ff435a7339b058b05461e0fc910bead142cdff76150f34c0d53fd9c7b"
+    },
+    "488": {
+      "logit": 0.4097520112991333,
+      "labelAI": false,
+      "raw640Sha256": "c856c978bf1c3b3235a23aa6d99f2d3d45e0c940475c2947c87fde0e80cb353d"
+    },
+    "513": {
+      "logit": 1.8719921112060547,
+      "labelAI": false,
+      "raw640Sha256": "b844aead9a50168061261b4bfe9992a564977ca903701c752f56719ffb71e8b1"
+    },
+    "539": {
+      "logit": 1.9294378757476807,
+      "labelAI": false,
+      "raw640Sha256": "78024649f9a57d0d1f8b71e7b1f68bdc502854faddff3abc94ffacf9b4ca3785"
+    },
+    "540": {
+      "logit": 2.008687973022461,
+      "labelAI": false,
+      "raw640Sha256": "52695a2facc683f1388a91dd39e1de89fd667ed45df4efe1990cbe81410e8dd6"
+    },
+    "563": {
+      "logit": 6.702231407165527,
+      "labelAI": true,
+      "raw640Sha256": "52a5730f85b52e01ad002e1fca6392e792bad7c3b1861681346fd31cd4986f7d"
+    },
+    "586": {
+      "logit": 6.589914321899414,
+      "labelAI": true,
+      "raw640Sha256": "41d7aa5eda2eb2f98d8ec340c81fbef138f9404dcc09e5353515a6716f2cde51"
+    },
+    "609": {
+      "logit": 6.5572028160095215,
+      "labelAI": true,
+      "raw640Sha256": "8529b1b8d8ba904bf72307baacc88ef50af8fdbde3563f838d177263bfe0865f"
+    },
+    "633": {
+      "logit": 6.6764068603515625,
+      "labelAI": true,
+      "raw640Sha256": "09315b820287fe36fafe67ed737be9d71a4ae4f4ab8040afcab16468f7ad1867"
+    },
+    "656": {
+      "logit": 6.723187446594238,
+      "labelAI": true,
+      "raw640Sha256": "2e9501d507d5b7ee762561b4b4ecab786385418fd482f7736a7af469610fe6f0"
+    },
+    "679": {
+      "logit": 6.578392505645752,
+      "labelAI": true,
+      "raw640Sha256": "d4e8851c07aab2c88303f05d19a6c9993a2d07c37111da5419d65021bfe7d3ad"
+    }
+  },
+  "results": [
+    {
+      "id": "prefix_14_5",
+      "requestedFrameRangeInclusive": [
+        0,
+        435
+      ],
+      "indices": [
+        0,
+        62,
+        124,
+        186,
+        249,
+        311,
+        373,
+        435
+      ],
+      "labelsAI": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "logits": [
+        2.3659214973449707,
+        2.397976875305176,
+        -0.2058378905057907,
+        2.513460159301758,
+        0.4042692184448242,
+        -1.9798500537872314,
+        -0.49656713008880615,
+        -0.8498818278312683
+      ],
+      "medianLogit": 0.09921566396951675,
+      "flaggedAtServed": false,
+      "AIFrameCount": 0,
+      "aboveThresholdCount": 3
+    },
+    {
+      "id": "whole_uniform",
+      "requestedFrameRangeInclusive": [
+        0,
+        702
+      ],
+      "indices": [
+        0,
+        100,
+        201,
+        301,
+        401,
+        501,
+        602,
+        702
+      ],
+      "labelsAI": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "logits": [
+        2.3659214973449707,
+        1.843093752861023,
+        0.7086300849914551,
+        0.25239264965057373,
+        0.4152259826660156,
+        -0.7490818500518799,
+        6.564797401428223,
+        6.695069313049316
+      ],
+      "medianLogit": 1.275861918926239,
+      "flaggedAtServed": false,
+      "AIFrameCount": 2,
+      "aboveThresholdCount": 3
+    },
+    {
+      "id": "fixed_6s_1",
+      "requestedFrameRangeInclusive": [
+        0,
+        179
+      ],
+      "indices": [
+        0,
+        26,
+        51,
+        77,
+        102,
+        128,
+        153,
+        179
+      ],
+      "labelsAI": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "logits": [
+        2.3659214973449707,
+        3.1801514625549316,
+        2.186100959777832,
+        0.3221656382083893,
+        1.3009203672409058,
+        0.7595903873443604,
+        -0.7975574135780334,
+        -1.4196038246154785
+      ],
+      "medianLogit": 1.030255377292633,
+      "flaggedAtServed": false,
+      "AIFrameCount": 0,
+      "aboveThresholdCount": 3
+    },
+    {
+      "id": "fixed_6s_2",
+      "requestedFrameRangeInclusive": [
+        180,
+        359
+      ],
+      "indices": [
+        180,
+        206,
+        231,
+        257,
+        282,
+        308,
+        333,
+        359
+      ],
+      "labelsAI": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "logits": [
+        -1.0644950866699219,
+        1.1515594720840454,
+        -0.3209713101387024,
+        0.7190748453140259,
+        -1.5632208585739136,
+        -1.2764902114868164,
+        -0.1244465559720993,
+        -1.0046637058258057
+      ],
+      "medianLogit": -0.662817507982254,
+      "flaggedAtServed": false,
+      "AIFrameCount": 0,
+      "aboveThresholdCount": 0
+    },
+    {
+      "id": "fixed_6s_3",
+      "requestedFrameRangeInclusive": [
+        360,
+        539
+      ],
+      "indices": [
+        360,
+        386,
+        411,
+        437,
+        462,
+        488,
+        513,
+        539
+      ],
+      "labelsAI": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "logits": [
+        -0.46904733777046204,
+        -1.763428807258606,
+        -0.13585638999938965,
+        -1.4549669027328491,
+        2.150195598602295,
+        0.4097520112991333,
+        1.8719921112060547,
+        1.9294378757476807
+      ],
+      "medianLogit": 0.13694781064987183,
+      "flaggedAtServed": false,
+      "AIFrameCount": 0,
+      "aboveThresholdCount": 1
+    },
+    {
+      "id": "fixed_6s_4",
+      "requestedFrameRangeInclusive": [
+        540,
+        702
+      ],
+      "indices": [
+        540,
+        563,
+        586,
+        609,
+        633,
+        656,
+        679,
+        702
+      ],
+      "labelsAI": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "logits": [
+        2.008687973022461,
+        6.702231407165527,
+        6.589914321899414,
+        6.5572028160095215,
+        6.6764068603515625,
+        6.723187446594238,
+        6.578392505645752,
+        6.695069313049316
+      ],
+      "medianLogit": 6.633160591125488,
+      "flaggedAtServed": true,
+      "AIFrameCount": 7,
+      "aboveThresholdCount": 7
+    }
+  ],
+  "probeLogit": -3.5531437397003174,
+  "ort": "1.32.0",
+  "elapsedSeconds": 504.443,
+  "liveGeminiResults": [
+    {
+      "scope": "transition",
+      "actualRevision": "27000683935997a5392cafbe13db64cc0677da7b",
+      "sourceSha256": "69f730ade981be19c0a5a88c4ec6a37aa125e37d67323550b06bf94d59b4b085",
+      "indices": [
+        420,
+        460,
+        501,
+        541,
+        581,
+        621,
+        662,
+        702
+      ],
+      "knownLabelsAI": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true
+      ],
+      "frameSha256": [
+        "02c04e67a9a501fe570130baa8835bd678e083cbc81d96f6591d4476962a0168",
+        "d579ce472f18e2ff71da5139baf15410df8d27f2ea628676dcd91c743e03040e",
+        "f8eac6149167f33f884d2ea0c58572c45a4b1539d615ab3eafcf041c4c9921a2",
+        "c57a520ea550622fd900a567d609ceb294fa23d063ab4df32ccac7c080f3950d",
+        "8136b235560dc5e89eff44a93eed741169ddfb010a93dcf924297a3b7c8623e4",
+        "f21692b481a6c87cdb46ddd68225852499dea5245747903a989091ff9d7bbc5c",
+        "d1165abd6cb9089f88f29363d11822e5bfcf7d929f7c04378d089ebe762902f9",
+        "0acee04af35011ca6679c57b0d18062c4ef0897438b724dd4274403dde256222"
+      ],
+      "status": 200,
+      "seconds": 4.617,
+      "response": {
+        "model": "gemini-3.5-flash-lite",
+        "analysisMode": "supplied-frame-authenticity",
+        "frameEvidence": {
+          "frameCount": 8,
+          "callerOffsetsSeconds": [
+            14,
+            15.333333333333334,
+            16.7,
+            18.033333333333335,
+            19.366666666666667,
+            20.7,
+            22.066666666666666,
+            23.4
+          ]
+        },
+        "authenticityReview": true,
+        "authenticityAssessment": {
+          "assessment": "inconclusive",
+          "modelAssessment": "inconclusive",
+          "visualSummary": "The sampled frames depict two completely different scenes: the first set (frames 1-4) shows a boat moving forward on a river toward a green bridge, and the second set (frames 5-8) shows a large animal (elk or deer) running down a paved road toward the camera in front of a white building with a red roof.",
+          "cues": [
+            {
+              "category": "editing_compression",
+              "observation": "A sudden cut occurs between frame 4 and frame 5, completely changing the location, subject, and environment.",
+              "alternativeExplanation": "Standard video editing cut connecting two entirely separate video clips.",
+              "disposition": "ordinary_explanation_plausible",
+              "distinguishingEvidence": ""
+            }
+          ],
+          "limitations": "The provided samples consist of distinct video clips edited together rather than a continuous sequence, preventing comprehensive analysis of motion and temporal continuity across the cuts."
+        },
+        "provenanceStatus": "not_checked",
+        "outputText": "EXPERIMENTAL VISUAL REVIEW \u2014 not an AI-generation detector verdict.\n\nSupplied samples: 8 still images. Caller-supplied offsets: 14, 15.333333333333334, 16.7, 18.033333333333335, 19.366666666666667, 20.7, 22.066666666666666, 23.4 seconds. Original intervening frames and provenance were not verified.\n\nVisual screening assessment: Inconclusive\n\nVisible content: The sampled frames depict two completely different scenes: the first set (frames 1-4) shows a boat moving forward on a river toward a green bridge, and the second set (frames 5-8) shows a large animal (elk or deer) running down a paved road toward the camera in front of a white building with a red roof.\n\nediting compression: A sudden cut occurs between frame 4 and frame 5, completely changing the location, subject, and environment.\nAlternative explanation: Standard video editing cut connecting two entirely separate video clips.\nCue status: ordinary explanation plausible\n\nLimitations: The provided samples consist of distinct video clips edited together rather than a continuous sequence, preventing comprehensive analysis of motion and temporal continuity across the cuts.\n\nProvenance: not checked. No finding establishes AI-generated, manipulated, or camera-original media.\n\nAudio and dialogue were not analyzed; their presence or absence is unknown.",
+        "createdAt": "2026-12-31T05:03:30.995Z"
+      },
+      "attempts": 1
+    },
+    {
+      "scope": "final-grid",
+      "actualRevision": "27000683935997a5392cafbe13db64cc0677da7b",
+      "sourceSha256": "69f730ade981be19c0a5a88c4ec6a37aa125e37d67323550b06bf94d59b4b085",
+      "indices": [
+        540,
+        563,
+        586,
+        609,
+        633,
+        656,
+        679,
+        702
+      ],
+      "knownLabelsAI": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "frameSha256": [
+        "743ba6a3c2c00e3b86b392a225aab6a6a41b6c95f6d3aaea7256c85bfa7185a1",
+        "0b2c4feb4835669ff4adb6f8889dc0d2cd9225809d3c591e625dd5ad17db3542",
+        "dccf1cd2c075587fbedfb7bc41fbc9d7dd5ec28727dce317152ce4cf3593b1c7",
+        "991ddfb173bb50dddda72727aa7dd65896b38417fd30ba0d76545b13fccd38ac",
+        "7fc3002e55fd6c9cb154c41649a9c6a603f37d185f350c00c7b89a3c5086e570",
+        "9e4e2dc7bd30301f6e5b77dc88ecfbbca4a3465f6518a307abb02ec7dfd48119",
+        "c5d9c3e56972b6bf76764b76df8f88a3b11f77734c2fa3250d56b1d9352442a1",
+        "0acee04af35011ca6679c57b0d18062c4ef0897438b724dd4274403dde256222"
+      ],
+      "status": 200,
+      "seconds": 4.985,
+      "response": {
+        "model": "gemini-3.5-flash-lite",
+        "analysisMode": "supplied-frame-authenticity",
+        "frameEvidence": {
+          "frameCount": 8,
+          "callerOffsetsSeconds": [
+            18,
+            18.766666666666666,
+            19.533333333333335,
+            20.3,
+            21.1,
+            21.866666666666667,
+            22.633333333333333,
+            23.4
+          ]
+        },
+        "authenticityReview": true,
+        "authenticityAssessment": {
+          "assessment": "inconclusive",
+          "modelAssessment": "inconclusive",
+          "visualSummary": "The frames transition abruptly from a watercraft view on a river under a highway bridge to a static street scene facing a large white building with a red roof where an animal approaches and then disappears.",
+          "cues": [
+            {
+              "category": "temporal_continuity",
+              "observation": "An abrupt cut occurs between frame 1 and frame 2, shifting the scene completely from a river to a roadside.",
+              "alternativeExplanation": "Standard video edit or cut between different clips.",
+              "disposition": "ordinary_explanation_plausible",
+              "distinguishingEvidence": ""
+            },
+            {
+              "category": "motion_physics",
+              "observation": "In frames 2 through 7, an animal moves down the road toward the camera, then is entirely absent in frame 8.",
+              "alternativeExplanation": "The animal could have moved off-screen, or frames could be edited or cut between frame 7 and frame 8.",
+              "disposition": "ambiguous",
+              "distinguishingEvidence": ""
+            }
+          ],
+          "limitations": "The provided samples consist of a very sparse set of still frames with an abrupt cut between scenes, making it impossible to fully analyze motion continuity or verify complete scene dynamics."
+        },
+        "provenanceStatus": "not_checked",
+        "outputText": "EXPERIMENTAL VISUAL REVIEW \u2014 not an AI-generation detector verdict.\n\nSupplied samples: 8 still images. Caller-supplied offsets: 18, 18.766666666666666, 19.533333333333335, 20.3, 21.1, 21.866666666666667, 22.633333333333333, 23.4 seconds. Original intervening frames and provenance were not verified.\n\nVisual screening assessment: Inconclusive\n\nVisible content: The frames transition abruptly from a watercraft view on a river under a highway bridge to a static street scene facing a large white building with a red roof where an animal approaches and then disappears.\n\ntemporal continuity: An abrupt cut occurs between frame 1 and frame 2, shifting the scene completely from a river to a roadside.\nAlternative explanation: Standard video edit or cut between different clips.\nCue status: ordinary explanation plausible\n\nmotion physics: In frames 2 through 7, an animal moves down the road toward the camera, then is entirely absent in frame 8.\nAlternative explanation: The animal could have moved off-screen, or frames could be edited or cut between frame 7 and frame 8.\nCue status: ambiguous\n\nLimitations: The provided samples consist of a very sparse set of still frames with an abrupt cut between scenes, making it impossible to fully analyze motion continuity or verify complete scene dynamics.\n\nProvenance: not checked. No finding establishes AI-generated, manipulated, or camera-original media.\n\nAudio and dialogue were not analyzed; their presence or absence is unknown.",
+        "createdAt": "2026-12-31T05:03:50.971Z"
+      },
+      "attempts": 1
+    }
+  ],
+  "liveGeminiRevision": "27000683935997a5392cafbe13db64cc0677da7b",
+  "interpretation": "Whole clip median failed to flag known partial generation even though two samples of generated section scored high; prefix samples contained no AI content, so no model verdict for unsampled region. Fixed grid final majority-generated window was flagged, earlier windows unflagged; individual real frames exceeded threshold, so highest score is unsafe. One controlled splice of reused assets; not independent source or reliability estimate."
+}
