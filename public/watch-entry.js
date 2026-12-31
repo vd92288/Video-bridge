@@ -1,9 +1,8 @@
-import {parsePlayerInput} from './public-embed.js?v=1.5.40';
+import {playerSharePath} from './public-embed.js?v=1.5.41';
 
 // Navigation is local and canonical; it never calls a provider or analysis API.
 export function watchDestination(raw){
- const {sourceUrl}=parsePlayerInput(raw);
- return '/public-player.html?'+new URLSearchParams({url:sourceUrl});
+ return playerSharePath(raw);
 }
 if(typeof document!=='undefined'){
  for(const form of document.querySelectorAll('[data-watch-entry]')){

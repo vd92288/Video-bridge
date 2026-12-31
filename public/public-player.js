@@ -1,8 +1,9 @@
-import {parsePublicEmbed,parsePlayerInput,publicPlayerPrefill,defaultPlayerLayout} from './public-embed.js?v=1.5.40';
-import {initialTikTokPlayback,acceptTikTokMessage,updateTikTokPlayback,describeTikTokPlayback} from './tiktok-playback.js?v=1.5.40';
+import {parsePublicEmbed,parsePlayerInput,publicPlayerPrefill,defaultPlayerLayout,playerSharePath} from './public-embed.js?v=1.5.41';
+import {initialTikTokPlayback,acceptTikTokMessage,updateTikTokPlayback,describeTikTokPlayback} from './tiktok-playback.js?v=1.5.41';
 const $=id=>document.getElementById(id);
 const host=$('publicFrameHost'),form=$('publicPlayerForm'),input=$('publicVideoUrl'),load=$('publicLoadBtn'),status=$('publicPlayerStatus'),aspect=$('publicAspectBtn');
-let generation=0,controller=null,tiktokFrame=null,tiktokState=initialTikTokPlayback();
+let generation=0,controller=null,tiktokFrame=null,tiktokState=initialTikTokPlayback(),currentShare='';
+const copy=$('publicCopyBtn'),shareField=$('publicShareUrl'),shareStatus=$('publicShareStatus'),original=$('publicSourceLink');
 const telemetry=$('publicPlaybackTelemetry');
 window.addEventListener('message',event=>{
  if(!tiktokFrame||!host.contains(tiktokFrame))return;
@@ -12,11 +13,28 @@ window.addEventListener('message',event=>{
  if(telemetry.textContent!==description)telemetry.textContent=description;
 });
 input.value=publicPlayerPrefill(location.search);
-function reset(){tiktokFrame=null;tiktokState=initialTikTokPlayback();telemetry.hidden=true;telemetry.textContent='';generation++;controller?.abort();controller=null;host.replaceChildren();$('publicPlayerWrap').hidden=true;aspect.hidden=true;load.disabled=false;}
+function replacePlayerAddress(path){try{history.replaceState(null,'',path);}catch{}}
+replacePlayerAddress(input.value?playerSharePath(input.value):'/public-player.html');
+function clearShare(){
+ currentShare='';shareField.value='';shareStatus.textContent='';copy.disabled=true;original.removeAttribute('href');
+ replacePlayerAddress('/public-player.html');
+}
+copy.addEventListener('click',async()=>{
+ const link=currentShare,token=generation;if(!link)return;
+ try{
+  await navigator.clipboard.writeText(link);
+  if(token===generation&&link===currentShare)shareStatus.textContent='Player link copied.';
+ }catch{
+  if(token!==generation||link!==currentShare)return;
+  shareField.focus();shareField.select();
+  shareStatus.textContent='Copy the selected link manually.';
+ }
+});
+function reset(){clearShare();tiktokFrame=null;tiktokState=initialTikTokPlayback();telemetry.hidden=true;telemetry.textContent='';generation++;controller?.abort();controller=null;host.replaceChildren();$('publicPlayerWrap').hidden=true;aspect.hidden=true;load.disabled=false;}
 function show(s){status.textContent=s;}
 function applyLayout(frame,layout){frame.classList.remove('landscape','portrait','widget','post');frame.classList.add(layout);aspect.hidden=layout==='widget'||layout==='post';aspect.textContent=layout==='portrait'?'Switch to wide player':'Switch to tall player';aspect.setAttribute('aria-pressed',String(layout==='portrait'));}
 aspect.addEventListener('click',()=>{const frame=host.querySelector('iframe');if(frame&&!aspect.hidden)applyLayout(frame,frame.classList.contains('portrait')?'landscape':'portrait');});
-input.addEventListener('input',()=>{if(host.querySelector('iframe')||controller){reset();show('Link changed. Load the new public player.');status.className='status';}});
+input.addEventListener('input',()=>{reset();show('Link changed. Load the new public player.');status.className='status';});
 function failed(text){show(text);status.className='status error';}
 $('publicCloseBtn').addEventListener('click',()=>{reset();show('Player closed.');status.className='status';});
 form.addEventListener('submit',async e=>{
@@ -31,7 +49,7 @@ form.addEventListener('submit',async e=>{
   // Re-parse returned URL; no provider-supplied executable HTML or arbitrary src.
   const parsed=parsePublicEmbed(data.sourceUrl);
   if(parsed.provider!==requested.provider||(requested.shareLink?data.resolvedFrom!==requested.sourceUrl:parsed.id!==requested.id||parsed.sourceUrl!==requested.sourceUrl))throw Error('Player source mismatch.');
-  if(requested.shareLink)input.value=parsed.sourceUrl;
+  input.value=parsed.sourceUrl;
   const frame=document.createElement('iframe');
   frame.title=parsed.provider+' public embedded player';
   frame.className='public-embed-frame';applyLayout(frame,defaultPlayerLayout(parsed));
@@ -42,10 +60,13 @@ form.addEventListener('submit',async e=>{
    frame.sandbox='allow-scripts allow-forms allow-popups allow-presentation';
    frame.src='/public-widget.html?'+new URLSearchParams({url:parsed.sourceUrl});
   }
-  frame.addEventListener('load',()=>{if(token===generation)show(parsed.provider==='x'?'X post frame loaded. Only a visible video and successful Play confirm video availability.':data.eligibility==='embed_markup_available'?'Public embed markup was available. Try Play in the provider’s player. Actual playback is controlled by the platform.':'Player frame loaded. Try Play; availability is controlled by the platform.');},{once:true});
-  $('publicSourceLink').href=parsed.sourceUrl;$('publicPlayerWrap').hidden=false;host.replaceChildren(frame);
+  frame.addEventListener('load',()=>{if(token===generation)show(data.eligibility==='embed_markup_available'?'The platform returned embed markup. The post may still be unavailable; only successful Play confirms playback.':'Provider frame loaded. This does not establish video availability; check the visible player and try Play if available.');},{once:true});
+  original.href=parsed.sourceUrl;
+  const path=playerSharePath(parsed.sourceUrl);
+  currentShare=new URL(path,location.origin).href;shareField.value=currentShare;copy.disabled=false;replacePlayerAddress(path);
+  $('publicPlayerWrap').hidden=false;host.replaceChildren(frame);
   if(parsed.provider==='tiktok'){tiktokFrame=frame;telemetry.hidden=false;telemetry.textContent=describeTikTokPlayback(tiktokState);}
   show('Loading the provider player. This is not an analysis or video download.');
- }catch(err){if(token===generation)failed(err.message||'Could not load public player.');}
+ }catch(err){if(token===generation){reset();failed(err.message||'Could not load public player.');}}
  finally{if(token===generation){controller=null;load.disabled=false;}}
 });

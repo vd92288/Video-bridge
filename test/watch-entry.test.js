@@ -14,3 +14,15 @@ test('watch entry normalizes links and shares only canonical URL with the player
 test('watch entry rejects arbitrary, credentialed, gated and deceptive URLs',()=>{
  for(const link of ['https://example.com/video.mp4','https://user:password@youtube.com/watch?v=jNQXAC9IVRw','https://facebook.com/login/','https://youtube.com.evil.test/watch?v=jNQXAC9IVRw','javascript:alert(1)',''])assert.throws(()=>watchDestination(link));
 });
+
+import {playerSharePath} from '../public/public-embed.js';
+test('current player link uses only a validated canonical post (or unresolved share route) and never autoplay',()=>{
+ const first=new URL(playerSharePath('https://www.facebook.com/NASA/videos/10155497958441772/?tracking=demo'),'https://local.test');
+ const next=new URL(playerSharePath('https://www.tiktok.com/@murray.state.univ/video/7597489454021872951?autoplay=1'),'https://local.test');
+ assert.equal(first.searchParams.get('url'),'https://www.facebook.com/NASA/videos/10155497958441772/');
+ assert.equal(next.searchParams.get('url'),'https://www.tiktok.com/@murray.state.univ/video/7597489454021872951');
+ assert.deepEqual([...next.searchParams.keys()],['url']);
+ assert.notEqual(first.href,next.href);
+ assert.equal(publicPlayerPrefill(next.search),next.searchParams.get('url'));
+ assert.throws(()=>playerSharePath('https://evil.test/'));
+});

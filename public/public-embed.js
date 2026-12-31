@@ -109,3 +109,10 @@ export function defaultPlayerLayout(parsed){
  if(parsed.provider==='x')return 'post';
  return parsed.provider==='tiktok'||parsed.shorts===true?'portrait':'landscape';
 }
+
+// Only accepted public post URLs can be encoded into a shareable player URL.
+// This helper does not fetch or load the provider.
+export function playerSharePath(raw){
+ const {sourceUrl}=parsePlayerInput(raw);
+ return '/public-player.html?'+new URLSearchParams({url:sourceUrl});
+}

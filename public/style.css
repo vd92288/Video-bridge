@@ -57,3 +57,5 @@
 .public-embed-frame.post{width:min(100%,560px);height:850px;max-height:85vh;margin-inline:auto;background:white}
 
 .watch-hero{padding:34px 0 16px}.watch-hero h1{font-size:clamp(36px,7vw,62px);margin-bottom:12px}.watch-hero .sub{margin-bottom:0}.watch-entry{margin-bottom:24px}.analysis-workspace h2{margin:4px 0 8px}.analysis-workspace{margin-bottom:24px}
+
+.public-share{margin:16px 0 12px;padding:14px 0;border-top:1px solid var(--line)}.public-share input[readonly]{font-size:13px}.public-share p{margin:7px 0}
