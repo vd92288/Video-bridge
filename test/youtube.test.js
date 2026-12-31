@@ -115,6 +115,8 @@ test('asks for visible evidence before asserting specific identifiers and acknow
     assert.match(prompt,/Audio and speech are not supplied/);
     assert.match(prompt,/omit unsupported claims about clothing/);
     assert.match(prompt,/Compare the beginning, middle and end/);
+    assert.match(prompt,/not absolute real-world direction or speed/);
+    assert.match(prompt,/do not assert sudden cuts, gradual fades, exposure changes or continuous motion unless clearly supported/);
     return response(200,{output_text:'Visible details only.'});
   });
 });
@@ -267,6 +269,8 @@ test('multi-segment provider request sends named separate frames-only clips and 
   assert.match(body.input[2].text,/segment-2/);assert.equal(body.input[3].type,'video');
   assert.deepEqual(vids.map(x=>x.processing),windows.map(w=>({type:'static',fps:1,content_layers:['frames'],start_offset:w.startSeconds+'s',end_offset:w.endSeconds+'s'})));
   assert.equal(body.response_format.mime_type,'application/json');
+  assert.match(body.input.at(-1).text,/Sampling may miss transition frames/);
+  assert.match(body.input.at(-1).text,/do not assign a real-world direction, speed or cause of brightness changes/);
   return response(200,{status:'completed',output_text:JSON.stringify({segments:[{segmentId:'segment-2',observations:'Map.',limitations:'Sampled.'},{segmentId:'segment-1',observations:'Title.',limitations:'Sampled.'}]})});
  },'standard',1,'minimal',null,null,windows);
  assert.equal(result.analysisMode,'sampled-visual-segments');assert.deepEqual(result.segmentObservations.map(x=>x.observations),['Title.','Map.']);

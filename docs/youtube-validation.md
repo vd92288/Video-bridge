@@ -702,3 +702,74 @@ Old cached version can require refresh once to acquire new
 worker; live browser validation pending. 57 local tests pass
 including versioned assets and cache-control headers; no live
 model calls used on this UI-only pass.
+
+## v1.5.18 live browser/cache validation and new sample (Dec 30, 8 PM ET)
+
+At 7:46 PM verified updated v1.5.18 staging
+b45322a2a9147f3b38b15b74f01404b90b6c9757: after two
+refreshes on an old cached browser, HTML referenced
+/app.js?v=1.5.18. Recorded example displayed 17/102.84s
+requested (16.5%), 5 gap intervals including fractional
+tail, five bars including background, four cards, exact
+source links 19/26/40/95s, explicit 5.38s recorded example
+and no new API call label. User received direct staging link
+and separate four-frame actual public-domain reference image.
+
+8 PM live planned review on fresh background browser tab:
+ordinary NOAA squid Z72Sji4sykE, displayed length 1:33
+(official duration 93.46s). Single click, ~8.36s browser
+elapsed, buttons disabled while pending then reenabled.
+60/93s requested (64.5% of entered length), windows
+0–15,26–41,52–67,78–93, gaps 15–26,41–52,67–78,
+four cards, five chart bars, exact original source links,
+explicit audio unknown, model/timing limits. Actual stage
+browser workflow passed; provider model not shown by UI.
+Independently sampled 24 frames from official
+https://oceanexplorer.noaa.gov/wp-content/uploads/2021/11/dive10-bigfin-squid-640x360-1.mp4.
+All four broad scenes correct (ridge then squid, mid-water
+squid with fins/filaments, later squid, retreat and NOAA
+credits). Specific physical upward direction cannot be
+established from moving camera alone; omitted intro title
+and credit detail. No material broad scene error, scope
+pass but fine-detail partial. Actual 0.46s tail is outside
+the viewer-entered integer length; not claimed as requested.
+User notified with actual browser result preview.
+
+Twelfth distinct ordinary public YouTube clip: NASA Video,
+Hubble Time-Lapse of Fading Supernova in NGC 2525,
+https://www.youtube.com/watch?v=SHreSTkLR7E.
+Official downloadable unannotated source
+https://science.nasa.gov/asset/hubble/time-lapse-of-fading-supernova-in-ngc-2525/
+https://assets.science.nasa.gov/content/dam/science/missions/hubble/releases/2020/10/STScI-01EVS1ECHP2BTC1EMVJQ12QXHE.mp4
+(12.178833s, 1280x720, video-only reference). Credit NASA,
+ESA and A. Riess (STScI/JHU), SH0ES team, M. Zamani.
+Compared 13 exact integer-second frames: bright diffraction
+spikes at 0, fainter at 1–3, black 4, repeat brighter at 5
+then faded 6–7, black 8, repeat at 9 then faint 10–11 and
+fade to black 12. Default full analysis 11.69s actual
+primary: recognized repeating brightness change, but
+unsupported foreground identity and "sudden cuts" mechanism;
+0/2 anchors good, 4 is black not bright. Partial, not clean.
+Same revision planned segments 11.21s actual primary, 0–4,
+4–8,8–12 requested 12/12.178833 (98.5%), correct three broad
+states and repeated fading, no invented exact links or
+foreground identity. Did not report black transition frames
+and asserted minor exposure shifts without evidence in
+last segment. Partial fine detail, not a full content pass.
+Twelve distinct whole-video transport completions, content
+gate remains unmet. No capacity/timeout or fallback on
+the three requests in this pass.
+
+## v1.5.19 evidence-limited motion and transition language
+
+Refine full-video and segment prompts specifically against
+two repeated failure modes: physical direction inferred
+from camera-relative motion, and cut/fade/exposure mechanism
+inferred from sparse samples. Ask for significant visible
+first-to-last changes and black/title/credit frames if
+visible, apparent position relative to image, uncertainty
+about unsampled transitions, no unsupported exposure/cut
+or absolute physical motion claims. No change to schema,
+models, FPS, resolution, limits, endpoints, UI workflows
+or automatic requests. Versioned assets bump consistently.
+57 tests pass, live retest pending.
