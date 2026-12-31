@@ -1,6 +1,6 @@
-import {approvedOriginalDestination} from './frame-core.js?v=1.5.53';
-import {parsePublicEmbed,parsePlayerInput,inspectPublicPlayerPrefill,defaultPlayerLayout,playerSharePath} from './public-embed.js?v=1.5.53';
-import {initialTikTokPlayback,acceptTikTokMessage,updateTikTokPlayback,describeTikTokPlayback} from './tiktok-playback.js?v=1.5.53';
+import {approvedOriginalDestination} from './frame-core.js?v=1.5.54';
+import {parsePublicEmbed,parsePlayerInput,inspectPublicPlayerPrefill,defaultPlayerLayout,playerSharePath} from './public-embed.js?v=1.5.54';
+import {initialTikTokPlayback,acceptTikTokMessage,updateTikTokPlayback,describeTikTokPlayback} from './tiktok-playback.js?v=1.5.54';
 const $=id=>document.getElementById(id);
 const host=$('publicFrameHost'),form=$('publicPlayerForm'),input=$('publicVideoUrl'),load=$('publicLoadBtn'),status=$('publicPlayerStatus'),aspect=$('publicAspectBtn');
 let generation=0,controller=null,tiktokFrame=null,tiktokState=initialTikTokPlayback(),currentShare='';
@@ -13,6 +13,7 @@ window.addEventListener('message',event=>{
  tiktokState=updateTikTokPlayback(tiktokState,message,performance.now());
  const description=describeTikTokPlayback(tiktokState);
  if(telemetry.textContent!==description)telemetry.textContent=description;
+ showProviderStatus();
 });
 const prefill=inspectPublicPlayerPrefill(location.search);
 input.value=prefill.sourceUrl;
@@ -20,6 +21,7 @@ function replacePlayerAddress(path){try{history.replaceState(null,'',path);}catc
 replacePlayerAddress(input.value?playerSharePath(input.value):'/public-player.html');
 if(prefill.invalid)failed('This shared link is invalid or unclear. No player was opened. Paste one full public video link.');
 else if(prefill.sourceUrl)show('Link ready. Press Load public player. Nothing has been opened yet.');
+else show('Paste a public video link, then press Load public player.');
 function clearShare(){
  currentShare='';shareField.value='';shareStatus.textContent='';copy.disabled=true;original.removeAttribute('href');
  replacePlayerAddress('/public-player.html');
@@ -37,6 +39,12 @@ copy.addEventListener('click',async()=>{
 });
 function reset(){clearTimeout(requestTimer);requestTimer=null;clearTimeout(frameTimer);frameTimer=null;cancel.hidden=true;clearShare();tiktokFrame=null;tiktokState=initialTikTokPlayback();telemetry.hidden=true;telemetry.textContent='';generation++;controller?.abort();controller=null;host.replaceChildren();$('publicPlayerWrap').hidden=true;aspect.hidden=true;load.disabled=false;}
 function show(s){status.textContent=s;}
+function showProviderStatus(){
+ if(!tiktokFrame||!host.contains(tiktokFrame)||tiktokState.state==='waiting')return false;
+ if(tiktokState.state==='error')failed(describeTikTokPlayback(tiktokState)+' Close the player or open the original post.');
+ else{status.className='status';show(describeTikTokPlayback(tiktokState));}
+ return true;
+}
 function applyLayout(frame,layout){frame.classList.remove('landscape','portrait','widget','post');frame.classList.add(layout);aspect.hidden=layout==='widget'||layout==='post';aspect.textContent=layout==='portrait'?'Switch to wide player':'Switch to tall player';aspect.setAttribute('aria-pressed',String(layout==='portrait'));}
 aspect.addEventListener('click',()=>{const frame=host.querySelector('iframe');if(frame&&!aspect.hidden)applyLayout(frame,frame.classList.contains('portrait')?'landscape':'portrait');});
 input.addEventListener('input',()=>{reset();show(input.value.trim()?'Link changed. Press Load public player to check it.':'Paste a public video link, then press Load public player.');status.className='status';});
@@ -68,14 +76,18 @@ form.addEventListener('submit',async e=>{
    frame.sandbox='allow-scripts allow-forms allow-popups allow-presentation';
    frame.src='/public-widget.html?'+new URLSearchParams({url:parsed.sourceUrl});
   }
-  frame.addEventListener('load',()=>{if(token===generation){clearTimeout(frameTimer);frameTimer=null;show(data.eligibility==='embed_markup_available'?'The platform answered, but the video may still be blocked. Press Play if you see it. Playback is not confirmed.':'The player window opened. Press Play if you see it. Playback is not confirmed.');}},{once:true});
+  frame.addEventListener('load',()=>{if(token===generation){clearTimeout(frameTimer);frameTimer=null;if(!showProviderStatus())show(data.eligibility==='embed_markup_available'?'The platform answered, but the video may still be blocked. Press Play if you see it. Playback is not confirmed.':'The player window opened. Press Play if you see it. Playback is not confirmed.');}},{once:true});
   original.href=parsed.sourceUrl;
   const path=playerSharePath(parsed.sourceUrl);
   currentShare=new URL(path,location.origin).href;shareField.value=currentShare;copy.disabled=false;replacePlayerAddress(path);
-  $('publicPlayerWrap').hidden=false;host.replaceChildren(frame);
+  $('publicPlayerWrap').hidden=false;
   if(parsed.provider==='tiktok'){tiktokFrame=frame;telemetry.hidden=false;telemetry.textContent=describeTikTokPlayback(tiktokState);}
   show(requested.shareLink?'Share link found. Opening the player…':'Opening the player…');
-  frameTimer=setTimeout(()=>{if(token===generation)show('The player is taking longer than expected. If you see Play, try it. Otherwise close the player or open the original post.');},20000);
+  host.replaceChildren(frame);
+  frameTimer=setTimeout(()=>{if(token===generation&&!showProviderStatus())show('The player is taking longer than expected. If you see Play, try it. Otherwise close the player or open the original post.');},20000);
  }catch(err){if(token===generation){reset();failed(err instanceof TypeError?'Could not reach the video service. Check your connection or try again.':err.message||'Could not open the public player.');}}
  finally{if(token===generation){clearTimeout(requestTimer);requestTimer=null;controller=null;cancel.hidden=true;load.disabled=false;}}
 });
+
+// Enable only after prefill, status and all event handlers are initialized.
+input.disabled=false;load.disabled=false;

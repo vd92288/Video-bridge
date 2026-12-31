@@ -21,6 +21,9 @@ export function updateTikTokPlayback(previous,event,now){
  if(event.kind==='ready')return previous.state==='waiting'?{...previous,state:'ready'}:previous;
  if(event.kind==='error')return {...previous,state:'error',prior:null,errorCode:event.code};
  if(event.kind==='state'){
+  // Late idle/buffering reports cannot erase a provider error; an explicit
+  // playing transition is evidence that the provider has recovered.
+  if(previous.state==='error'&&event.value!==1)return previous;
   const state=({[-1]:'ready',0:'ended',1:'playing',2:'paused',3:'buffering'})[event.value];
   return {...previous,state,prior:state==='playing'&&previous.state==='playing'?previous.prior:null,errorCode:null};
  }

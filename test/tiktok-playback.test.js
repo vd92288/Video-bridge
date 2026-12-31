@@ -24,3 +24,9 @@ test('seek jumps, duplicates, buffering, incompatible duration and isolated posi
  apply('onStateChange',3,800);apply('onCurrentTime',{currentTime:13,duration:20},900);apply('onStateChange',1,1000);apply('onCurrentTime',{currentTime:14,duration:20},1100);assert.equal(s.advanced,false);
  apply('onCurrentTime',{currentTime:14.2,duration:21},1300);assert.equal(s.advanced,false);
 });
+
+test('late idle or ready events preserve an error until explicit recovery',()=>{
+ const e=updateTikTokPlayback(initialTikTokPlayback(),{kind:'error',code:1001},0);
+ for(const event of [{kind:'ready'},...[-1,0,2,3].map(value=>({kind:'state',value}))])assert.equal(updateTikTokPlayback(e,event,100),e);
+ const r=updateTikTokPlayback(e,{kind:'state',value:1},200);assert.equal(r.state,'playing');assert.equal(r.errorCode,null);
+});

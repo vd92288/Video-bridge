@@ -48,9 +48,9 @@ test('server cancels active provider fetch after HTTP client disconnects',async 
 // after cancellation exactly as a delayed asynchronous response would.
 test('player cancel, timeout, stale response and delayed frame states are race-safe',async t=>{
  const saved=Object.fromEntries(['document','window','location','history','fetch','setTimeout','clearTimeout'].map(k=>[k,globalThis[k]]));
- const elements=new Map(),timers=new Map(),requests=[];let serial=0;
+ const elements=new Map(),timers=new Map(),requests=[];let serial=0,onMessage;
  function make(){
-  return {value:'',hidden:false,disabled:false,textContent:'',className:'',children:[],listeners:{},attrs:{},
+  return {contentWindow:{},value:'',hidden:false,disabled:false,textContent:'',className:'',children:[],listeners:{},attrs:{},
   classList:{remove(){},add(){},contains(){return false;}},
   addEventListener(k,fn){this.listeners[k]=fn;},
   setAttribute(k,v){this.attrs[k]=v;},removeAttribute(k){delete this.attrs[k];delete this[k];},
@@ -62,15 +62,15 @@ test('player cancel, timeout, stale response and delayed frame states are race-s
  const empty=()=>{assert.equal(frame(),undefined);assert.equal(el('publicShareUrl').value,'');assert.equal(el('publicCopyBtn').disabled,true);assert.equal(el('publicCancelBtn').hidden,true);assert.equal(el('publicLoadBtn').disabled,false);};
  const response=(r,sourceUrl=yt)=>r.resolve({ok:true,json:async()=>({sourceUrl,eligibility:'provider_player_only'})});
  try{
-  globalThis.document={getElementById:el,createElement:make};globalThis.window={addEventListener(){}};
+  globalThis.document={getElementById:el,createElement:make};globalThis.window={addEventListener(k,fn){if(k==='message')onMessage=fn;}};
   globalThis.location={search:'?'+new URLSearchParams({url:yt}),origin:'https://test.local',assign(){assert.fail('unexpected navigation');}};
   globalThis.history={replaceState(){}};
   globalThis.fetch=async(url,opts)=>{const d=deferred();requests.push({...d,signal:opts.signal});return d.promise;};
   globalThis.setTimeout=(fn,ms)=>{const id=++serial;timers.set(id,{fn,ms});return id;};
   globalThis.clearTimeout=id=>timers.delete(id);
-  el('publicCopyBtn').disabled=true;el('publicCancelBtn').hidden=true;el('publicPlayerWrap').hidden=true;
+  el('publicLoadBtn').disabled=true;el('publicVideoUrl').disabled=true;el('publicCopyBtn').disabled=true;el('publicCancelBtn').hidden=true;el('publicPlayerWrap').hidden=true;
   await import('../public/public-player.js');
-  assert.equal(el('publicVideoUrl').value,yt);assert.match(el('publicPlayerStatus').textContent,/Link ready.*Nothing has been opened/);assert.equal(requests.length,0);empty();
+  assert.equal(el('publicVideoUrl').disabled,false);assert.equal(el('publicVideoUrl').value,yt);assert.match(el('publicPlayerStatus').textContent,/Link ready.*Nothing has been opened/);assert.equal(requests.length,0);empty();
   el('publicVideoUrl').value='';fire('publicVideoUrl','input');assert.match(el('publicPlayerStatus').textContent,/Paste a public video link/);assert.equal(requests.length,0);
   el('publicVideoUrl').value=yt;fire('publicVideoUrl','input');assert.match(el('publicPlayerStatus').textContent,/Link changed.*Load/);assert.equal(requests.length,0);
   const submit=()=>{el('publicVideoUrl').value=yt;return fire('publicPlayerForm','submit');};
@@ -84,5 +84,14 @@ test('player cancel, timeout, stale response and delayed frame states are race-s
   frame().listeners.load();assert.match(el('publicPlayerStatus').textContent,/Playback is not confirmed/);
   fire('publicCloseBtn');empty();assert.match(el('publicPlayerStatus').textContent,/closed.*try again/);assert.equal(timers.size,0);
   const offline=submit();requests[3].reject(new TypeError('Failed to fetch'));await offline;empty();assert.match(el('publicPlayerStatus').textContent,/Could not reach the video service/);assert.match(el('publicPlayerStatus').className,/error/);
+  const tk='https://www.tiktok.com/@usiedu/video/7138075377909419310';
+  el('publicVideoUrl').value=tk;const pending=fire('publicPlayerForm','submit');response(requests[4],tk);await pending;
+  const old=frame(),msg=(type,value,source=old.contentWindow)=>onMessage({source,origin:'https://www.tiktok.com',data:{'x-tiktok-player':true,type,value}});
+  msg('onPlayerError',{errorCode:1001},{});assert.doesNotMatch(el('publicPlayerStatus').textContent,/1001/);
+  msg('onPlayerError',{errorCode:1001});assert.match(el('publicPlayerStatus').textContent,/unavailable.*1001/);assert.match(el('publicPlayerStatus').className,/error/);
+  [...timers.values()].find(x=>x.ms===20000).fn();old.listeners.load();msg('onPlayerReady');msg('onStateChange',-1);
+  assert.match(el('publicPlayerStatus').textContent,/unavailable.*1001/);assert.match(el('publicShareUrl').value,/7138075377909419310/);
+  msg('onStateChange',1);assert.match(el('publicPlayerStatus').textContent,/reports playing/);assert.equal(el('publicPlayerStatus').className,'status');
+  fire('publicCloseBtn');msg('onPlayerError',{errorCode:1001});empty();assert.match(el('publicPlayerStatus').textContent,/closed/);assert.equal(el('publicPlaybackTelemetry').hidden,true);
  }finally{for(const [k,v] of Object.entries(saved)){if(v===undefined)delete globalThis[k];else globalThis[k]=v;}}
 });

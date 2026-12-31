@@ -13,7 +13,7 @@ test('device report distinguishes guest and signed playback from stills and unav
 test('checklist is same-origin navigation only, seven distinct explicit tests with no embedded media',async()=>{
  const html=await readFile(new URL('../public/playback-checklist.html',import.meta.url),'utf8');
  const hrefs=[...html.matchAll(/href="([^"]+)" target="_blank" rel="noopener noreferrer"/g)].map(m=>m[1]);
- assert.equal(hrefs.length,7);assert.equal(new Set(hrefs).size,7);
+ assert.equal(hrefs.length,8);assert.equal(new Set(hrefs).size,8);assert.match(html,/Optional X animation test/);assert.match(html,/1719399808123765003/);
  for(const href of hrefs){
   const url=new URL(href,'https://test.local');
   assert.equal(url.origin,'https://test.local');
