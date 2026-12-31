@@ -39,3 +39,11 @@
 #publicCloseBtn{margin-top:12px}
 .rebuild-video{display:block;width:100%;max-width:720px;aspect-ratio:16/9;background:#000;border-radius:12px}
 #rebuiltWrap,#sourceWrap{margin-top:18px}
+.branch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.branch-grid article{padding:16px;border:1px solid #294053;border-radius:12px}
+.branch-action{display:inline-block;padding:12px 15px;background:#75d7e4;color:#102331;border-radius:10px;font-weight:700;text-decoration:none}
+.screening-frames{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.screening-frames img{display:block;width:100%;height:auto;border-radius:6px}
+.screening-frames figure{margin:0}
+.screening-frames figcaption{color:#a8bbc8;font-size:.8rem;margin-top:4px}
+#ytSubmit,#prepareFrames,#reviewFrames{margin-top:12px}

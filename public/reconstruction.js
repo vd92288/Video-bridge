@@ -1,23 +1,16 @@
+import {SOURCE,FIXTURES,pickFixture,validateSource,fetchBounded,inspectInput} from './frame-core.js?v=1.5.33';
+export {SOURCE,FIXTURES,pickFixture,validateSource};
 // Two independently verified video-only publisher sources. No social embed extraction.
-export const SOURCE='https://assets.science.nasa.gov/content/dam/science/missions/hubble/releases/2020/10/STScI-01EVS1ECHP2BTC1EMVJQ12QXHE.mp4';
 // The website saves a local file, not a ChatGPT mobile upload. Keep a
 // separate bounded download cap while targeting a compact encode.
 export const CHAT_TARGET_BYTES=5_000_000;
 export const MAX_BYTES=25_000_000;
-export const FIXTURES=Object.freeze({
- nasa:Object.freeze({id:'nasa',url:SOURCE,reference:'https://science.nasa.gov/asset/hubble/time-lapse-of-fading-supernova-in-ngc-2525/',title:'NASA Hubble time-lapse',duration:12.178833,frames:365,bitrate:1_650_000}),
- boat:Object.freeze({id:'boat',url:'https://usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/video/boat_near_sacramento.mp4',reference:'https://www.usgs.gov/media/videos/boat-near-sacramento',title:'USGS boat near Sacramento',duration:18.4,frames:552,bitrate:1_400_000})
-});
-export function pickFixture(id){return Object.hasOwn(FIXTURES,id)?FIXTURES[id]:null;}
 export function chooseMime(supported){
  return ['video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(x=>supported(x))||'';
 }
 export function outputName(type,id='nasa'){
  const suffix=pickFixture(id)?.id==='boat'?'USGS-boat':'NASA';
  return 'VideoBridge-rebuilt-'+suffix+(type.startsWith('video/mp4')?'.mp4':'.webm');
-}
-export function validateSource(video,fixture=FIXTURES.nasa){
- if(!Number.isFinite(video.duration)||Math.abs(video.duration-fixture.duration)>.5||video.videoWidth!==1280||video.videoHeight!==720)throw Error('Unexpected test-source metadata. No export created.');
 }
 export function validateOutput(bytes,frames,fixture=null){
  if(!Number.isInteger(bytes)||bytes<=0)throw Error('The encoder produced an empty video. No export created.');
@@ -43,28 +36,6 @@ export function verifyExactCounts(fixture,decoded,encoded,verified,duration){
   throw Error('Frame-count verification failed ('+decoded+' decoded, '+encoded+' encoded, '+verified+' verified; expected '+fixture.frames+').');
  if(!Number.isFinite(duration)||Math.abs(duration-fixture.duration)>.06)
   throw Error('Output duration did not match the authorized source.');
-}
-const MAX_SOURCE_BYTES=15_000_000;
-async function fetchBounded(fixture,signal){
- const resp=await fetch('/api/video?'+new URLSearchParams({url:fixture.url}),{signal});
- if(!resp.ok||!(resp.headers.get('content-type')||'').startsWith('video/'))throw Error('Could not load the approved source video.');
- const declared=Number(resp.headers.get('content-length')||0);
- if(declared>MAX_SOURCE_BYTES)throw Error('Source exceeded the prototype input limit.');
- const reader=resp.body?.getReader();if(!reader)throw Error('No readable source.');
- const pieces=[];let total=0;
- try{for(;;){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>MAX_SOURCE_BYTES)throw Error('Source exceeded the prototype input limit.');pieces.push(value);}}
- catch(e){await reader.cancel().catch(()=>{});throw e;}
- const bytes=new Uint8Array(total);let offset=0;
- for(const part of pieces){bytes.set(part,offset);offset+=part.byteLength;}
- return bytes;
-}
-async function inspectInput(input,fixture){
- const videoTracks=await input.getVideoTracks(),audioTracks=await input.getAudioTracks();
- if(videoTracks.length!==1||audioTracks.length!==0)throw Error('Expected exactly one silent video track.');
- const track=videoTracks[0];
- validateSource({duration:await input.computeDuration(),videoWidth:await track.getDisplayWidth(),videoHeight:await track.getDisplayHeight()},fixture);
- if(!await track.canDecode())throw Error('This device cannot decode the test video.');
- return track;
 }
 if(typeof document!=='undefined'){
  const $=id=>document.getElementById(id),start=$('rebuildBtn'),cancel=$('cancelBtn'),status=$('rebuildStatus'),canvas=$('frameCanvas'),preview=$('rebuiltVideo'),download=$('downloadRebuilt'),stats=$('rebuildStats'),select=$('rebuildSource');
