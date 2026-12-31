@@ -1,12 +1,12 @@
 {
   "status": "partial",
-  "observedResults": 13,
+  "observedResults": 15,
   "expectedResults": 20,
   "protocol": "Exact same 20 public benchmark IDs, author labels and 8 sample indices; 240px short side H264 ultrafast CRF34 native FPS video-only, 448 center crop JPEG q95, pinned original GPTTrace per-frame graph SHA ef347d40d026370900653ab707e1dd66087af5686593eecb0b19a6b1c5d90819, threshold 2.0797. Process interruption required reproduction; original clips same hash prefixes previously verified silent. No generalized accuracy claim.",
   "counts": {
-    "ai_generated:False": 4,
+    "ai_generated:False": 5,
     "ai_generated:True": 2,
-    "camera_original:False": 5,
+    "camera_original:False": 6,
     "conventional_edit_or_cgi:False": 2
   },
   "results": [
@@ -451,6 +451,61 @@
       }
     },
     {
+      "id": "v7b02eeabd651",
+      "label": "ai_generated",
+      "model": "fp16-compressed",
+      "median_logit": 2.0260536670684814,
+      "flagged": false,
+      "frame_logits": [
+        2.253720760345459,
+        0.4530145227909088,
+        1.8968799114227295,
+        3.0048556327819824,
+        1.874292254447937,
+        2.1552274227142334,
+        2.233147144317627,
+        0.9803887009620667
+      ],
+      "threshold": 2.0797,
+      "seconds": 96.58535308699993,
+      "peak_rss_kib": 1938892,
+      "sample_sha256": [
+        "05951b4f53df16499ea9129fbde4d36afbe1687449f1f4c307680592fc2b455f",
+        "6c6ba7d590bfce00a905fd7a6d9658c0656dd6d18da523b0b0e4f34260c6304b",
+        "825e32bc0b413e6b08a4da3ac6bbf8d910ea496b7bd3e64f5438ed8aba8a7161",
+        "51c4cf763f3da3578ea050e4ac8d3358545b2d51e695893ab7117c51dbfad1dd",
+        "71b2ec87eadab769cfde8894709fd84141a938d272179d04a3957ae2b148c9c8",
+        "857d37ec4d91feb33a2eb50271f335b9be011c7c810ee78d59d56f2b4a1b47b3",
+        "2620dc86de75d77ff569678d80fb00555cd5048f9fb09a8a54fe589313583d50",
+        "439d03ad62f6d7464f3c76604409019645265fe9ed9671cee72135de66214e5b"
+      ],
+      "metadata": {
+        "id": "v7b02eeabd651",
+        "label": "ai_generated",
+        "license": "CC BY 4.0 (WasItAIGenerated)",
+        "author": "WasItAIGenerated",
+        "source_url": "",
+        "generator": "hunyuan-1.5",
+        "indices": [
+          0,
+          17,
+          34,
+          51,
+          69,
+          86,
+          103,
+          120
+        ],
+        "source_sha256": "7b02eeabd651b7f868f41dbd009167a569cb5ca9286ca07ea3fe990901b0fb44",
+        "compressed_sha256": "36bd5dcdae652a7f7f95043dab9e3e59197b3fb511b174c25e916e65b0ccb479",
+        "dimensions": [
+          360,
+          240
+        ],
+        "compression": "H264 CRF34 ultrafast native fps short-side 240, 448 center crop JPEG q95 sampling"
+      }
+    },
+    {
       "id": "vb90ed88c28e1",
       "label": "camera_original",
       "model": "fp16-compressed",
@@ -608,6 +663,61 @@
         ],
         "source_sha256": "d39cda96f08ec4d2c77ff2f06308054454c15dd55f21089de1e0ebf5ae6b188f",
         "compressed_sha256": "92b7a5d8bb6195dfe6e1a980188aabb4307b63d23dca714536a24404b735d558",
+        "dimensions": [
+          426,
+          240
+        ],
+        "compression": "H264 CRF34 ultrafast native fps short-side 240, 448 center crop JPEG q95 sampling"
+      }
+    },
+    {
+      "id": "vde320d3675f1",
+      "label": "camera_original",
+      "model": "fp16-compressed",
+      "median_logit": -1.8687942624092102,
+      "flagged": false,
+      "frame_logits": [
+        -3.2941389083862305,
+        -1.9541014432907104,
+        -1.4629219770431519,
+        -1.0358526706695557,
+        -1.78348708152771,
+        -2.521824836730957,
+        -1.4985390901565552,
+        -2.5048694610595703
+      ],
+      "threshold": 2.0797,
+      "seconds": 71.50077531600004,
+      "peak_rss_kib": 1938892,
+      "sample_sha256": [
+        "d750057d9a97c8cc355a5fe6582c76d010960ed1df58bbfa595cd44ce6bdb690",
+        "a71f6c1a78d431804b0a3f197ab44dc8995587ef23eb91fc973c27b7e14b8e9f",
+        "315f250ca2e39aafac1de98d53b8ddcc7589a44fdad98e65cf7b5219ff966c62",
+        "bbad2d2d7ff857f20e141da7616c857c08895c50a5dcd728bb32e03ec2a5d3dd",
+        "800c3de9db58d7c1c694fd8032ff654adbc35de51e50c8e962604208c5a252fa",
+        "a009bc00db70ba2629df83b40248e65113eec79122fb6706df8cf11f4a4b3b0c",
+        "4367486e2410067b7c23c52957cfe134c81fa68d044ead1e07bb1dd8ed912095",
+        "565287fa51fe0ce40049af5f31c527f236727ccb5492501b6226337f5fd63c15"
+      ],
+      "metadata": {
+        "id": "vde320d3675f1",
+        "label": "camera_original",
+        "license": "CC0",
+        "author": "Quahadi",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Orebi%C4%87_0098_D.webm",
+        "generator": "",
+        "indices": [
+          0,
+          43,
+          85,
+          128,
+          170,
+          213,
+          255,
+          298
+        ],
+        "source_sha256": "de320d3675f1e773c82210d7a1334625ef149103f94bf6404148c24a2f576e88",
+        "compressed_sha256": "bb7b14a62aca44b247074f69c6dc1cde9ea9063ff38c8343f4ce68ee130921f3",
         "dimensions": [
           426,
           240
@@ -867,7 +977,102 @@
       "sampleFps": 1,
       "seconds": 103.258596421,
       "peakRssKiB": 1938260
+    },
+    {
+      "id": "Little Tich and his Big Boots - 1900",
+      "source": {
+        "title": "File:Little Tich and his Big Boots - 1900.ogv",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Little_Tich_and_his_Big_Boots_-_1900.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "reference": "https://commons.wikimedia.org/wiki/File:Little_Tich_and_his_Big_Boots_-_1900.ogv",
+        "license": {
+          "value": "Public domain",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "sha256": "ebb6ddad34b31ac1391a74284f06ae56759e25dcac738e6500741589d01449e7",
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_type": "video",
+              "width": 640,
+              "height": 480
+            }
+          ],
+          "format": {
+            "duration": "58.558559"
+          }
+        }
+      },
+      "known_label": "historical_non_generated",
+      "median_logit": -3.543590545654297,
+      "flagged": false,
+      "threshold": 2.0797,
+      "logits": [
+        -3.5255446434020996,
+        -3.584078550338745,
+        -3.5488908290863037,
+        -3.6081459522247314,
+        -3.593170642852783,
+        -3.53829026222229,
+        -3.45693302154541,
+        -3.475569248199463
+      ],
+      "startSeconds": 24.2792795,
+      "frames": 8,
+      "sampleFps": 1,
+      "seconds": 114.42816562000007,
+      "peakRssKiB": 1938260
+    },
+    {
+      "id": "Ny-worldfair1939-noaudio",
+      "source": {
+        "title": "File:Ny-worldfair1939-noaudio.ogv",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/1/10/Ny-worldfair1939-noaudio.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "reference": "https://commons.wikimedia.org/wiki/File:Ny-worldfair1939-noaudio.ogv",
+        "license": {
+          "value": "Public Domain",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "sha256": "5f55cde64c3c7570899ec48d82441eac59b47f2f20b01fe7529ee54e8fc7b3d6",
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_type": "video",
+              "width": 320,
+              "height": 240
+            }
+          ],
+          "format": {
+            "duration": "61.828433"
+          }
+        }
+      },
+      "known_label": "historical_non_generated",
+      "median_logit": -3.53299880027771,
+      "flagged": false,
+      "threshold": 2.0797,
+      "logits": [
+        -3.352693796157837,
+        -3.498448610305786,
+        -3.5837197303771973,
+        -3.567548990249634,
+        -3.5750975608825684,
+        -3.5881335735321045,
+        -3.2735252380371094,
+        -3.1997320652008057
+      ],
+      "startSeconds": 25.9142165,
+      "frames": 8,
+      "sampleFps": 1,
+      "seconds": 137.53075507900007,
+      "peakRssKiB": 1938260
     }
   ],
-  "expectedLegacyControls": 5
+  "expectedLegacyControls": 5,
+  "legacyFlaggedCount": 0
 }
