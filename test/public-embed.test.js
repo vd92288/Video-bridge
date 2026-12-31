@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {parsePublicEmbed,verifyPublicEmbed,publicPlayerPrefill} from '../public/public-embed.js';
+import {parsePublicEmbed,parsePlayerInput,resolvePublicShare,verifyPublicEmbed,publicPlayerPrefill} from '../public/public-embed.js';
 import {server} from '../server.js';
 test('public player supports canonical user links, strips unrelated URL data, disables autoplay',()=>{
  const y=parsePublicEmbed('https://youtu.be/SHreSTkLR7E?si=unnecessary');assert.equal(y.sourceUrl,'https://www.youtube.com/watch?v=SHreSTkLR7E');assert.match(y.embedUrl,/autoplay=0/);
@@ -14,7 +14,7 @@ test('public player supports canonical user links, strips unrelated URL data, di
  assert.equal(parsePublicEmbed('https://twitter.com/user/status/1234567890123456789/video/1?abc=1').sourceUrl,'https://x.com/user/status/1234567890123456789');
 });
 test('rejects deceptive hosts, credentials, arbitrary remote links, short share routes and encoded paths',()=>{
- for(const u of ['http://youtu.be/SHreSTkLR7E','https://youtube.com@evil.test/watch?v=SHreSTkLR7E','https://evil.test/youtube.com/watch?v=SHreSTkLR7E','https://facebook.com.evil.test/a/videos/123456789','https://www.instagram.com/reel/%3Cscript%3E/','https://www.facebook.com:444/a/videos/123456789','https://fb.watch/abcdef','https://www.youtube.com/shorts/SHreSTkLR7E','https://www.tiktok.com/@scout2015','https://www.instagram.com/stories/user/123456','https://www.facebook.com/','javascript:alert(1)'])assert.throws(()=>parsePublicEmbed(u),u);
+ for(const u of ['http://youtu.be/SHreSTkLR7E','https://youtube.com@evil.test/watch?v=SHreSTkLR7E','https://evil.test/youtube.com/watch?v=SHreSTkLR7E','https://facebook.com.evil.test/a/videos/123456789','https://www.instagram.com/reel/%3Cscript%3E/','https://www.facebook.com:444/a/videos/123456789','https://fb.watch/abcdef','https://www.tiktok.com/@scout2015','https://www.instagram.com/stories/user/123456','https://www.facebook.com/','javascript:alert(1)'])assert.throws(()=>parsePublicEmbed(u),u);
 });
 test('only fixed official Meta embed endpoints are queried without credentials and markup is not returned',async()=>{
  const f=await verifyPublicEmbed('https://www.facebook.com/FacebookDevelopers/videos/10152454700553553/',async(url,opts)=>{
@@ -55,4 +55,20 @@ test('Facebook URL variants are canonicalized before constructing fixed provider
   assert.equal(u.searchParams.get('href'),parsed.sourceUrl);assert.deepEqual([...u.searchParams.keys()],['href','show_text','width']);
   assert.doesNotMatch(parsed.sourceUrl,/tracking|autoplay/);
  }
+});
+
+test('Shorts playback uses the official player without enabling Shorts analysis',()=>{
+ const x=parsePublicEmbed('https://www.youtube.com/shorts/SHreSTkLR7E?si=ignore');assert.equal(x.shorts,true);assert.equal(x.sourceUrl,'https://www.youtube.com/shorts/SHreSTkLR7E');assert.match(x.embedUrl,/youtube\.com\/embed\/SHreSTkLR7E/);
+});
+test('mobile share URLs resolve only using bounded same-provider public redirects and then official embed eligibility',async()=>{
+ const share=parsePlayerInput('https://www.facebook.com/share/v/181GduKLPn/?tracking=secret');assert.equal(share.shareLink,true);assert.equal(share.sourceUrl,'https://www.facebook.com/share/v/181GduKLPn/');
+ const urls=[];const result=await verifyPublicEmbed(share.sourceUrl,async(url,opts)=>{urls.push(url);
+  if(url===share.sourceUrl){assert.equal(opts.method,'HEAD');assert.equal(opts.redirect,'manual');assert.equal(opts.credentials,'omit');return new Response(null,{status:302,headers:{location:'https://www.facebook.com/reel/1259297086299723/?rdid=x'}});}
+  assert.match(url,/^https:\/\/graph\.facebook\.com\//);return {ok:true,json:async()=>({provider_name:'Facebook',html:'<iframe/>'})};
+ });assert.equal(result.sourceUrl,'https://www.facebook.com/reel/1259297086299723/');assert.equal(result.resolvedFrom,share.sourceUrl);assert.equal(urls.length,2);
+ assert.equal(publicPlayerPrefill('?'+new URLSearchParams({url:share.sourceUrl})),share.sourceUrl);
+ for(const location of ['https://evil.test/','https://www.facebook.com/login/?next=x','https://www.facebook.com/watch/','https://www.tiktok.com/@a/video/123456','https://user:pass@www.facebook.com/reel/1259297086299723/']){let calls=0;await assert.rejects(resolvePublicShare(share,async()=>{calls++;return new Response(null,{status:302,headers:{location}});}),/did not redirect/);assert.equal(calls,1);}
+ let calls=0;await assert.rejects(resolvePublicShare(share,async()=>{calls++;return new Response(null,{status:302,headers:{location:share.sourceUrl}});}),/did not redirect/);assert.equal(calls,1);
+ const tt=parsePlayerInput('https://vm.tiktok.com/TTPdA82Fmp/');await assert.rejects(resolvePublicShare(tt,async()=>new Response(null,{status:302,headers:{location:'https://www.tiktok.com/?_r=1'}})),/complete video link/);
+ assert.throws(()=>parsePlayerInput('https://fb.watch.evil.test/abcdef'));
 });

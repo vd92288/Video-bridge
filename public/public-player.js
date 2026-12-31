@@ -1,4 +1,4 @@
-import {parsePublicEmbed,publicPlayerPrefill} from './public-embed.js?v=1.5.34';
+import {parsePublicEmbed,parsePlayerInput,publicPlayerPrefill} from './public-embed.js?v=1.5.35';
 const $=id=>document.getElementById(id);
 const host=$('publicFrameHost'),form=$('publicPlayerForm'),input=$('publicVideoUrl'),load=$('publicLoadBtn'),status=$('publicPlayerStatus');
 let generation=0,controller=null;
@@ -11,8 +11,8 @@ function failed(text){show(text);status.className='status error';}
 $('publicCloseBtn').addEventListener('click',()=>{reset();show('Player closed.');status.className='status';});
 form.addEventListener('submit',async e=>{
  e.preventDefault();reset();const token=generation;
- let requested;try{requested=parsePublicEmbed(input.value);}catch(err){failed(err.message);return;}
- load.disabled=true;status.className='status';show('Checking '+requested.provider+' public player…');
+ let requested;try{requested=parsePlayerInput(input.value);}catch(err){failed(err.message);return;}
+ load.disabled=true;status.className='status';show(requested.shareLink?'Resolving public '+requested.provider+' share link…':'Checking '+requested.provider+' public player…');
  controller=new AbortController();
  try{
   const resp=await fetch('/api/public-embed',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:requested.sourceUrl}),signal:controller.signal});
@@ -20,10 +20,11 @@ form.addEventListener('submit',async e=>{
   if(!resp.ok)throw Error(data.error||'The public embed service did not respond.');
   // Re-parse returned URL; no provider-supplied executable HTML or arbitrary src.
   const parsed=parsePublicEmbed(data.sourceUrl);
-  if(parsed.provider!==requested.provider||parsed.id!==requested.id||parsed.sourceUrl!==requested.sourceUrl)throw Error('Player source mismatch.');
+  if(parsed.provider!==requested.provider||(requested.shareLink?data.resolvedFrom!==requested.sourceUrl:parsed.id!==requested.id||parsed.sourceUrl!==requested.sourceUrl))throw Error('Player source mismatch.');
+  if(requested.shareLink)input.value=parsed.sourceUrl;
   const frame=document.createElement('iframe');
   frame.title=parsed.provider+' public embedded player';
-  frame.className='public-embed-frame '+((parsed.provider==='tiktok'||parsed.provider==='facebook'&&new URL(parsed.sourceUrl).pathname.startsWith('/reel/'))?'portrait':parsed.embedUrl?'landscape':'widget');
+  frame.className='public-embed-frame '+((parsed.provider==='tiktok'||parsed.shorts||parsed.provider==='facebook'&&new URL(parsed.sourceUrl).pathname.startsWith('/reel/'))?'portrait':parsed.embedUrl?'landscape':'widget');
   frame.allow='fullscreen; picture-in-picture; encrypted-media';frame.allowFullscreen=true;
   frame.referrerPolicy='strict-origin-when-cross-origin';
   if(parsed.embedUrl)frame.src=parsed.embedUrl;

@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {FIXTURES,nativeSampleIndices,verifySourceHash,fetchBounded} from '../public/frame-core.js';
-import {buildYoutubeScreening,buildFrameScreening,validatedResult} from '../public/detector.js';
+import {buildYoutubeScreening,buildFrameScreening,validatedResult,sampleCoverage,validatedFrameResult} from '../public/detector.js';
 import {server} from '../server.js';
 test('shared frame engine chooses eight distinct native indices within the review duration limit',()=>{
  for(const f of Object.values(FIXTURES)){const a=nativeSampleIndices(f);assert.equal(a.length,8);assert.equal(new Set(a).size,8);assert.equal(a[0],0);assert.ok(a.at(-1)<f.frames);assert.ok(a.at(-1)*f.duration/f.frames<=14.5);}
@@ -33,4 +33,16 @@ test('shared fixture integrity rejects changed bytes before reconstruction or an
  globalThis.fetch=async()=>new Response(bytes,{headers:{'content-type':'video/mp4'}});
  await assert.rejects(fetchBounded(FIXTURES.boat),/publisher test file has changed/);
  await assert.rejects(fetchBounded({...FIXTURES.boat}),/verified publisher source/);
+});
+
+test('sample count is not full-video coverage and API result must match selected offsets',()=>{
+ const prepared={sourceFrames:552,decoded:552,frames:nativeSampleIndices(FIXTURES.boat).map(frameIndex=>({frameIndex,timeSeconds:frameIndex/30,data:'sample'}))};
+ assert.match(sampleCoverage(prepared),/8 of 552 decoded frames are selected \(1\.45%\)/);
+ assert.match(sampleCoverage(prepared),/544 source frames are not selected/);
+ assert.match(sampleCoverage(prepared),/116 after the last sample/);
+ assert.throws(()=>sampleCoverage({...prepared,decoded:551}));
+ assert.throws(()=>sampleCoverage({...prepared,frames:prepared.frames.map(()=>({frameIndex:0}))}));
+ const valid={analysisMode:'supplied-frame-authenticity',authenticityReview:true,provenanceStatus:'not_checked',model:'test',outputText:'Inconclusive',frameEvidence:{frameCount:8,callerOffsetsSeconds:prepared.frames.map(x=>x.timeSeconds)}};
+ assert.match(validatedFrameResult(valid,prepared),/Inconclusive/);
+ for(const frameEvidence of [null,{frameCount:7,callerOffsetsSeconds:valid.frameEvidence.callerOffsetsSeconds},{frameCount:8,callerOffsetsSeconds:[0,1,2,3,4,5,6,7]}])assert.throws(()=>validatedFrameResult({...valid,frameEvidence},prepared),/scope does not match/);
 });

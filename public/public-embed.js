@@ -14,9 +14,10 @@ export function parsePublicEmbed(raw){
  const facebook=(sourceUrl,id)=>result('facebook',sourceUrl,id,
   'https://www.facebook.com/plugins/video.php?'+new URLSearchParams({href:sourceUrl,show_text:'0',width:'560'}));
  if(['www.youtube.com','youtube.com','m.youtube.com','youtu.be'].includes(host)){
-  const id=host==='youtu.be'&&p.length===1?p[0]:p.length===1&&p[0]==='watch'?u.searchParams.get('v'):null;
-  if(!VIDEO_ID.test(id||''))throw Error('Use an ordinary YouTube watch link or youtu.be link. Shorts analysis is not enabled.');
-  return result('youtube','https://www.youtube.com/watch?v='+id,id,'https://www.youtube.com/embed/'+id+'?autoplay=0&playsinline=1&controls=1');
+  const short=host!=='youtu.be'&&p.length===2&&p[0]==='shorts';
+  const id=short?p[1]:host==='youtu.be'&&p.length===1?p[0]:p.length===1&&p[0]==='watch'?u.searchParams.get('v'):null;
+  if(!VIDEO_ID.test(id||''))throw Error('Use a YouTube watch, Shorts or youtu.be link.');
+  return {...result('youtube',short?'https://www.youtube.com/shorts/'+id:'https://www.youtube.com/watch?v='+id,id,'https://www.youtube.com/embed/'+id+'?autoplay=0&playsinline=1&controls=1'),...(short?{shorts:true}:{})};
  }
  if(['www.tiktok.com','tiktok.com'].includes(host)){
   if(p.length!==3||!p[0].startsWith('@')||!USER.test(p[0].slice(1))||p[1]!=='video'||!NUMERIC.test(p[2]))throw Error('Use a full TikTok video URL, not a short share link or profile.');
@@ -38,8 +39,41 @@ export function parsePublicEmbed(raw){
  }
  throw Error('This player accepts full public YouTube, Facebook, Instagram, TikTok or X post links only.');
 }
+// Accept platform-owned share routes as input, but do not treat them as media IDs.
+// Follow only explicit, unauthenticated HTTP redirects to a validated same-provider
+// public video/post URL; never inspect response bodies, log in, or follow login pages.
+export function parsePlayerInput(raw){
+ try{return parsePublicEmbed(raw);}catch(original){
+  if(typeof raw!=='string'||raw.length>2048)throw original;
+  let u;try{u=new URL(raw.trim());}catch{throw original;}
+  if(u.protocol!=='https:'||u.username||u.password||u.port||u.pathname.includes('%')||u.pathname.includes('\\'))throw original;
+  const p=u.pathname.split('/').filter(Boolean),host=u.hostname.toLowerCase(),token=/^[A-Za-z0-9_-]{4,100}$/;
+  let provider=null,sourceUrl=null;
+  if(['www.facebook.com','facebook.com','m.facebook.com'].includes(host)&&p.length===3&&p[0]==='share'&&['v','r'].includes(p[1])&&token.test(p[2])){provider='facebook';sourceUrl='https://www.facebook.com/'+p.join('/')+'/';}
+  else if(host==='fb.watch'&&p.length===1&&token.test(p[0])){provider='facebook';sourceUrl='https://fb.watch/'+p[0]+'/';}
+  else if(['vm.tiktok.com','vt.tiktok.com'].includes(host)&&p.length===1&&token.test(p[0])){provider='tiktok';sourceUrl='https://'+host+'/'+p[0]+'/';}
+  else if(['www.tiktok.com','tiktok.com'].includes(host)&&p.length===2&&p[0]==='t'&&token.test(p[1])){provider='tiktok';sourceUrl='https://www.tiktok.com/'+p.join('/')+'/';}
+  if(!provider)throw original;
+  return {provider,sourceUrl,id:null,embedUrl:null,shareLink:true};
+ }
+}
+export async function resolvePublicShare(requested,fetchImpl=fetch){
+ if(!requested.shareLink)return requested;
+ let current=requested;const visited=new Set();
+ for(let hop=0;hop<3;hop++){
+  if(visited.has(current.sourceUrl))break;visited.add(current.sourceUrl);
+  let response;try{response=await fetchImpl(current.sourceUrl,{method:'HEAD',redirect:'manual',signal:AbortSignal.timeout(10000),headers:{accept:'text/html'},credentials:'omit'});}catch{throw Error('The platform share link could not be resolved. Copy the complete public video URL instead.');}
+  const location=response.headers?.get('location');
+  if(![301,302,303,307,308].includes(response.status)||!location)break;
+  let next;try{next=parsePlayerInput(new URL(location,current.sourceUrl).href);}catch{break;}
+  if(next.provider!==requested.provider)break;
+  if(!next.shareLink)return {...next,resolvedFrom:requested.sourceUrl};
+  current=next;
+ }
+ throw Error('This share link did not redirect to an eligible public video URL. Copy the complete video link; private or login-only content is not supported.');
+}
 export async function verifyPublicEmbed(raw,fetchImpl=fetch){
- const result=parsePublicEmbed(raw);
+ const result=await resolvePublicShare(parsePlayerInput(raw),fetchImpl);
  if(!['facebook','instagram'].includes(result.provider))return {...result,eligibility:'provider_player_only'};
  const endpoint=new URL('https://graph.facebook.com/v27.0/'+(result.provider==='facebook'?'oembed_video':'instagram_oembed'));
  endpoint.searchParams.set('url',result.sourceUrl);
@@ -63,5 +97,5 @@ export function publicPlayerPrefill(search){
  const params=new URLSearchParams(search);
  const values=params.getAll('url');
  if(values.length!==1)return '';
- try{return parsePublicEmbed(values[0]).sourceUrl;}catch{return '';}
+ try{return parsePlayerInput(values[0]).sourceUrl;}catch{return '';}
 }
