@@ -930,3 +930,55 @@ Verify displayed duration first, don't prompt model with
 ground-truth label. Positive origin label is creator
 disclosure, not frame-level annotation. No general accuracy
 claim from one example. 63 tests pass. Live retest pending.
+
+## v1.5.21 live corrected review (8:36–8:37 PM)
+
+Exact staging 73e0cb7ea8e7a81770cb13a6f575f180a61f638e.
+NASA supernova 1FPS actual primary, 4.95s: now proposed
+and screened no_strong_visual_cues; identified periodic
+brightness changes with plausible ordinary time-lapse/edit
+explanation and no distinguishing evidence. Corrected
+over-sensitive flag on this human-edited negative control;
+exposure-level wording still not visually established.
+
+First disclosed AI-generated positive control, Google
+DeepMind Veo demo KIRh5ZnWZ5o, publisher description explicitly
+states generated clips and identifies "Leopard in the snow"
+at 1:24, next clip 1:31. Requested 85–90s (interior), 180s
+conservative caller reference reservation, exact whole
+duration not independently verified. No original video,
+frame images or audio downloaded. Visual provider used
+explicit capacity fallback gemini-3.6-flash (20.08s),
+matching requested window metadata. No_strong_visual_cues,
+described consistent spot/limb geometry and lighting, obvious
+high-quality dynamic rendering as alternative; original
+generated origin undisclosed to model. This is a missed
+positive for visual anomaly screening, not proof of real
+footage; no independent frame-by-frame visual verification
+of those detailed claims, creator origin label independently
+known. Stop additional requests this pass after fallback
+capacity trouble. User told about missed positive and
+need stronger signal than model appearance alone.
+
+## v1.5.22 benchmark harness and conservative scope wording
+
+New offline scripts/score-authenticity.mjs for explicit
+labeled records: fixture ID, ground truth category
+(camera_original/conventional_edit_or_cgi/ai_generated/
+ai_manipulated), independent label basis, exact revision,
+actual model, FPS, whole/window mode, transport and screened
+assessment. Group different configurations, reject repeat
+fixture within group, count missed positives, false flags,
+inconclusive and unavailable, report denominator all labels;
+flag precision and class rates undefined/null when no data.
+These are screening metrics, never forensic accuracy or
+proof of authenticity. Future implementation should collect
+a small licensed balanced corpus and hold out generators and
+compression levels. Source provenance/verified C2PA or
+supported generator-detection signals separate from visual
+model cues; do not infer provenance from model interpretation.
+Removed duplicate audio disclaimer for bounded authenticity
+mode and strengthened instruction not to invent exact sample
+counts or imply all-frame continuity. 66 offline tests pass.
+No extra API calls this pass; actual current demo remains
+unavailable to users until independently evaluated.

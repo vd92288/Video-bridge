@@ -315,7 +315,7 @@ export async function analyzeYouTubeWithGemini(sourceUrl, prompt, apiKey, fetchI
     if (evidenceWindow !== null) outputText = [
       'Requested interval: '+evidenceWindow.startSeconds+'–'+evidenceWindow.endSeconds+' seconds. Model interpretation of selected frames; the provider interval and exact timing are not independently verified.',
       outputText,
-      'Audio and dialogue were not analyzed; their presence or absence is unknown.',
+      ...(authenticityReview?[]:['Audio and dialogue were not analyzed; their presence or absence is unknown.']),
     ].join('\n\n');
     return { sourceUrl:videoUrl, model, analysisMode:authenticityReview?'sampled-visual-authenticity':evidenceWindows!==null?'sampled-visual-segments':evidenceWindow === null ? 'sampled-visual-frames' : 'sampled-visual-window', evidenceWindows, segmentObservations, segmentCoverage, evidenceWindow, evidenceClaim, claimAssessment, authenticityReview, authenticityAssessment, provenanceStatus:authenticityReview?'not_checked':null, samplingFps, visualDetail:detail, thinkingLevel, outputText, createdAt:new Date().toISOString() };
   }
@@ -443,7 +443,7 @@ const server = http.createServer(async (req, res) => {
   try { url = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400); return res.end('Bad request.'); }
   if (req.method === 'GET' && url.pathname === '/api/health') {
     res.writeHead(200, { 'content-type':'application/json', 'cache-control':'no-store' });
-    return res.end(JSON.stringify({ ok:true, version:'1.5.21', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','local-frame-analysis','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
+    return res.end(JSON.stringify({ ok:true, version:'1.5.22', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','local-frame-analysis','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
   }
   if (req.method === 'POST' && url.pathname === '/api/platform') {
     try {
