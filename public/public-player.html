@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1220"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Video Bridge — Public player</title><link rel="stylesheet" href="/style.css?v=1.5.24"></head>
+<body><header class="top"><a class="brand" href="/"><span class="mark">VB</span><span>VIDEO BRIDGE</span></a><span class="privacy">PUBLIC PLAYBACK TEST</span></header><main>
+<section class="hero"><p class="eyebrow">WATCH IN VIDEO BRIDGE</p><h1>Open a public<br><span>video player.</span></h1><p class="sub">An experimental player for eligible public YouTube, Facebook, Instagram, TikTok and X posts. No Video Bridge account or API key. The original platform controls access and playback.</p></section>
+<section class="panel" aria-label="Public video player">
+<form id="publicPlayerForm"><label for="publicVideoUrl">PUBLIC VIDEO OR POST URL</label><div class="urlrow"><input id="publicVideoUrl" type="url" inputmode="url" required placeholder="https://www.facebook.com/page/videos/123456…" autocomplete="url"><button id="publicLoadBtn" type="submit">Load public player</button></div></form>
+<p class="hint">Use only links you are permitted to view or embed. The provider receives the link when you press Load. Playback does not start automatically. Users may still encounter restrictions imposed by the provider.</p>
+<p id="publicPlayerStatus" class="status" role="status" aria-live="polite">Ready. Paste a complete public post link.</p>
+<div id="publicPlayerWrap" hidden><div id="publicFrameHost"></div><p class="hint">If the video does not play, its owner or platform may prevent embedding. Loading a frame does not prove playback.</p><a id="publicSourceLink" class="window-source-link" target="_blank" rel="noopener noreferrer">Open original post</a><button id="publicCloseBtn" class="secondary" type="button">Close player</button></div>
+</section>
+<section class="limits"><h2>Playback is separate from analysis</h2><p>This uses platform-hosted presentation only. It does not give Video Bridge access to the original video bytes, does not analyze the player, and cannot download or reconstruct restricted media. Private, age-restricted, login-only or embedding-disabled posts may not work.</p><a class="window-source-link" href="/">Back to video analysis</a></section>
+</main><footer>VIDEO BRIDGE · EXPERIMENTAL PUBLIC EMBED</footer><script type="module" src="/public-player.js?v=1.5.24"></script></body></html>

@@ -1,0 +1,53 @@
+// Public presentation only. Never resolve arbitrary URLs into raw media.
+const VIDEO_ID=/^[A-Za-z0-9_-]{11}$/;
+const POSTS=/^[A-Za-z0-9_-]{5,40}$/;
+const NUMERIC=/^\d{5,30}$/;
+const USER=/^[A-Za-z0-9_.-]{1,100}$/;
+export function parsePublicEmbed(raw){
+ if(typeof raw!=='string'||raw.length>2048)throw Error('Paste a supported public video or post link.');
+ let u;try{u=new URL(raw.trim());}catch{throw Error('Paste a complete public HTTPS link.');}
+ if(u.protocol!=='https:'||u.username||u.password||u.port||u.pathname.includes('%')||u.pathname.includes('\\'))throw Error('Use a public HTTPS link without account credentials or encoded paths.');
+ const host=u.hostname.toLowerCase(),p=u.pathname.split('/').filter(Boolean);
+ const result=(provider,sourceUrl,id=null,embedUrl=null)=>({provider,sourceUrl,id,embedUrl});
+ if(['www.youtube.com','youtube.com','m.youtube.com','youtu.be'].includes(host)){
+  const id=host==='youtu.be'&&p.length===1?p[0]:p.length===1&&p[0]==='watch'?u.searchParams.get('v'):null;
+  if(!VIDEO_ID.test(id||''))throw Error('Use an ordinary YouTube watch link or youtu.be link. Shorts analysis is not enabled.');
+  return result('youtube','https://www.youtube.com/watch?v='+id,id,'https://www.youtube.com/embed/'+id+'?autoplay=0&playsinline=1&controls=1');
+ }
+ if(['www.tiktok.com','tiktok.com'].includes(host)){
+  if(p.length!==3||!p[0].startsWith('@')||!USER.test(p[0].slice(1))||p[1]!=='video'||!NUMERIC.test(p[2]))throw Error('Use a full TikTok video URL, not a short share link or profile.');
+  return result('tiktok','https://www.tiktok.com/'+p.join('/'),p[2],'https://www.tiktok.com/player/v1/'+p[2]+'?autoplay=0&controls=1');
+ }
+ if(['www.facebook.com','facebook.com','m.facebook.com'].includes(host)){
+  if(p.length===3&&USER.test(p[0])&&p[1]==='videos'&&NUMERIC.test(p[2]))return result('facebook','https://www.facebook.com/'+p.join('/')+'/',p[2]);
+  if(p.length===2&&p[0]==='reel'&&NUMERIC.test(p[1]))return result('facebook','https://www.facebook.com/reel/'+p[1]+'/',p[1]);
+  if(p.length===1&&['watch','video.php'].includes(p[0])&&NUMERIC.test(u.searchParams.get('v')||''))return result('facebook','https://www.facebook.com/video.php?v='+u.searchParams.get('v'),u.searchParams.get('v'));
+  throw Error('Use a full public Facebook video or reel link, not a share link or profile.');
+ }
+ if(['www.instagram.com','instagram.com'].includes(host)){
+  if(p.length!==2||!['reel','p'].includes(p[0])||!POSTS.test(p[1]))throw Error('Use a complete public Instagram reel or post link.');
+  return result('instagram','https://www.instagram.com/'+p.join('/')+'/',p[1]);
+ }
+ if(['x.com','www.x.com','twitter.com','www.twitter.com','mobile.twitter.com'].includes(host)){
+  if(!((p.length===3||p.length===5&&p[3]==='video'&&p[4]==='1')&&USER.test(p[0])&&p[1]==='status'&&NUMERIC.test(p[2])))throw Error('Use a full public X post link.');
+  return result('x','https://x.com/'+p.slice(0,3).join('/'),p[2]);
+ }
+ throw Error('This player accepts full public YouTube, Facebook, Instagram, TikTok or X post links only.');
+}
+export async function verifyPublicEmbed(raw,fetchImpl=fetch){
+ const result=parsePublicEmbed(raw);
+ if(!['facebook','instagram'].includes(result.provider))return {...result,eligibility:'provider_player_only'};
+ const endpoint=new URL('https://graph.facebook.com/v27.0/'+(result.provider==='facebook'?'oembed_video':'instagram_oembed'));
+ endpoint.searchParams.set('url',result.sourceUrl);
+ endpoint.searchParams.set('omitscript','true');
+ endpoint.searchParams.set('maxwidth','550');
+ let response;
+ try{response=await fetchImpl(endpoint.href,{signal:AbortSignal.timeout(15000),redirect:'error',headers:{accept:'application/json'}});}catch{throw Error('The public embed service could not be reached. No player was loaded.');}
+ if(!response.ok)throw Error('The platform did not return public embed permission or availability (HTTP '+response.status+'). Try the original post or another publicly embeddable link.');
+ let data;try{data=await response.json();}catch{throw Error('Invalid public embed response.');}
+ // Only check the provider's presentation response; never return or execute its
+ // HTML, collect metadata for analytics, or extract/download the media.
+ const expected=result.provider==='facebook'?'Facebook':'Instagram';
+ if(data?.provider_name!==expected||typeof data.html!=='string'||!data.html.trim()||data.html.length>200000)throw Error('The platform did not return supported embed markup.');
+ return {...result,eligibility:'embed_markup_available'};
+}

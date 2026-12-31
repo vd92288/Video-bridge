@@ -29,3 +29,11 @@
 .planned-card .limitation{color:var(--muted);font-size:12px}
 .planned-card a{display:inline-block;color:#b9defd;font-size:13px;margin-top:7px;text-decoration:underline}
 @media(max-width:620px){.planned-cards{grid-template-columns:1fr}.planned-review form{grid-template-columns:1fr}.planned-result{padding:12px}}
+
+/* Public embeds are separate from the local-frame analysis player. */
+.public-embed-frame{display:block;width:100%;border:0;background:#111827;min-height:220px;border-radius:12px}
+.public-embed-frame.landscape{aspect-ratio:16/9;height:auto;min-height:220px}
+.public-embed-frame.portrait{width:min(100%,400px);height:clamp(440px,75vh,710px);margin-inline:auto}
+.public-embed-frame.widget{height:650px;max-height:80vh}
+.embed-widget-body{background:transparent;padding:0;margin:0}#providerWidget{max-width:100%;overflow:hidden}#providerWidget a{color:#8cbcff}
+#publicCloseBtn{margin-top:12px}

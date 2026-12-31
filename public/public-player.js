@@ -1,0 +1,37 @@
+import {parsePublicEmbed} from './public-embed.js?v=1.5.24';
+const $=id=>document.getElementById(id);
+const host=$('publicFrameHost'),form=$('publicPlayerForm'),input=$('publicVideoUrl'),load=$('publicLoadBtn'),status=$('publicPlayerStatus');
+let generation=0,controller=null;
+try{input.value=sessionStorage.getItem('vb-public-source')||'';sessionStorage.removeItem('vb-public-source');}catch{}
+function reset(){generation++;controller?.abort();controller=null;host.replaceChildren();$('publicPlayerWrap').hidden=true;load.disabled=false;}
+function show(s){status.textContent=s;}
+function failed(text){show(text);status.className='status error';}
+$('publicCloseBtn').addEventListener('click',()=>{reset();show('Player closed.');status.className='status';});
+form.addEventListener('submit',async e=>{
+ e.preventDefault();reset();const token=generation;
+ let requested;try{requested=parsePublicEmbed(input.value);}catch(err){failed(err.message);return;}
+ load.disabled=true;status.className='status';show('Checking '+requested.provider+' public player…');
+ controller=new AbortController();
+ try{
+  const resp=await fetch('/api/public-embed',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:requested.sourceUrl}),signal:controller.signal});
+  const data=await resp.json();if(token!==generation)return;
+  if(!resp.ok)throw Error(data.error||'The public embed service did not respond.');
+  // Re-parse returned URL; no provider-supplied executable HTML or arbitrary src.
+  const parsed=parsePublicEmbed(data.sourceUrl);
+  if(parsed.provider!==requested.provider||parsed.id!==requested.id||parsed.sourceUrl!==requested.sourceUrl)throw Error('Player source mismatch.');
+  const frame=document.createElement('iframe');
+  frame.title=parsed.provider+' public embedded player';
+  frame.className='public-embed-frame '+(parsed.provider==='tiktok'?'portrait':parsed.embedUrl?'landscape':'widget');
+  frame.allow='fullscreen; picture-in-picture; encrypted-media';frame.allowFullscreen=true;
+  frame.referrerPolicy='strict-origin-when-cross-origin';
+  if(parsed.embedUrl)frame.src=parsed.embedUrl;
+  else{
+   frame.sandbox='allow-scripts allow-forms allow-popups allow-presentation';
+   frame.src='/public-widget.html?'+new URLSearchParams({url:parsed.sourceUrl});
+  }
+  frame.addEventListener('load',()=>{if(token===generation)show(data.eligibility==='embed_markup_available'?'Public embed markup was available. Try Play in the provider’s player. Actual playback is controlled by the platform.':'Player frame loaded. Try Play; availability is controlled by the platform.');},{once:true});
+  $('publicSourceLink').href=parsed.sourceUrl;$('publicPlayerWrap').hidden=false;host.replaceChildren(frame);
+  show('Loading the provider player. This is not an analysis or video download.');
+ }catch(err){if(token===generation)failed(err.message||'Could not load public player.');}
+ finally{if(token===generation){controller=null;load.disabled=false;}}
+});
