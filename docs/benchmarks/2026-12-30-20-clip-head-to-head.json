@@ -1,0 +1,1728 @@
+{
+  "scope": "Research benchmark: 20 independent original clips, 10 AI-generated and 10 non-AI, 4 prior sources and 16 newly tested. Same eight exact JPEG bytes per clip, model-specific preprocessing. GPTTrace profile is nonstandard eight-frame median vs its published 16-frame profile; threshold unchanged. VTC CC BY-NC for noncommercial evaluation only; no code/weights bundled or integrated. No general accuracy claim.",
+  "dataset": "https://huggingface.co/datasets/wasitaigeneratedcom/frontier-image-video-bench-2026-10",
+  "selection": "Preselected by generator, license and varied source before any inference; six files excluded for audio-bearing streams, then six distinct silent substitute IDs chosen, order shuffled with seed 20261230. All final inputs ffprobe verified video-only. Ground-truth labels from benchmark creator disclosures and original camera creator/attribution.",
+  "excludedBeforeInference": [
+    {
+      "id": "v1e224115fd31",
+      "generator": "seedance-2.0-fast",
+      "reason": "Not video-only; excluded before any inference."
+    },
+    {
+      "id": "v0c1fe66e3f2e",
+      "generator": "wan-2.6-flash",
+      "reason": "Not video-only; excluded before any inference."
+    },
+    {
+      "id": "v1eca6407a98d",
+      "generator": "veo3-fast",
+      "reason": "Not video-only; excluded before any inference."
+    },
+    {
+      "id": "v00b3ce2d2240",
+      "generator": "kling-v3",
+      "reason": "Not video-only; excluded before any inference."
+    },
+    {
+      "id": "v0f5dc29fc094",
+      "generator": "vidu-q3",
+      "reason": "Not video-only; excluded before any inference."
+    },
+    {
+      "id": "v0079890b2403",
+      "generator": "grok-video-1.5",
+      "reason": "Not video-only; excluded before any inference."
+    }
+  ],
+  "modelVersions": {
+    "GPTTraceGraph": "https://huggingface.co/nakas/gpttrace-video-v8/tree/871aa986c6df888d35b6e7747d3d6b5eeac65226",
+    "GPTTraceGraphSha256": "ef347d40d026370900653ab707e1dd66087af5686593eecb0b19a6b1c5d90819",
+    "VTCCommit": "https://github.com/shangwei5/VTC/tree/e4d1a3262f77f25f2dba958a6c06b736f467cbf3",
+    "VTCWeightsSha256": "7ac22ae0a6ccb80783984bb2ae06c86750ad3b09d7a26ad0b2d09fc6b5867e6f"
+  },
+  "summary": {
+    "gpttrace": {
+      "TP": 10,
+      "TN": 10,
+      "FP": 0,
+      "FN": 0,
+      "unavailable": 0,
+      "correct": 20,
+      "medianModelSeconds": 37.158500000000004,
+      "newCorrect": 16
+    },
+    "vtc": {
+      "TP": 10,
+      "TN": 2,
+      "FP": 8,
+      "FN": 0,
+      "unavailable": 0,
+      "correct": 12,
+      "medianModelSeconds": 0.0415,
+      "newCorrect": 10
+    }
+  },
+  "totalSeconds": 817.44,
+  "live930SeparateImageTests": [
+    {
+      "id": "v36e3c2d971d5",
+      "revision": "92fe32b5c6fb8ae506b939f15143c70561d9d46e",
+      "httpStatus": 200,
+      "elapsed": 6.93,
+      "sampledIndices": [
+        0,
+        20,
+        40,
+        60,
+        80,
+        100,
+        120,
+        140
+      ],
+      "result": {
+        "model": "gemini-3.5-flash-lite",
+        "analysisMode": "supplied-frame-authenticity",
+        "frameEvidence": {
+          "frameCount": 8,
+          "callerOffsetsSeconds": [
+            0,
+            0.833333,
+            1.666667,
+            2.5,
+            3.333333,
+            4.166667,
+            5,
+            5.833333
+          ]
+        },
+        "authenticityReview": true,
+        "authenticityAssessment": {
+          "assessment": "no_strong_visual_cues",
+          "modelAssessment": "no_strong_visual_cues",
+          "visualSummary": "The frames show a body of water with underwater vegetation and ripples on the surface. A person with blonde hair wearing a blue long-sleeved shirt enters the frame from the left in later frames, walking into the shallow water near the plants.",
+          "cues": [
+            {
+              "category": "texture_lighting",
+              "observation": "Natural surface reflections and wave patterns shift across frames on the water.",
+              "alternativeExplanation": "Standard water surface movement and changing sunlight angles.",
+              "disposition": "ordinary_explanation_plausible",
+              "distinguishingEvidence": ""
+            },
+            {
+              "category": "geometry_identity",
+              "observation": "The person's shadow and reflection in the water remain consistent with their position.",
+              "alternativeExplanation": "Standard optical projection of light and shadow.",
+              "disposition": "ordinary_explanation_plausible",
+              "distinguishingEvidence": ""
+            }
+          ],
+          "limitations": "The sampled frames provide only a sparse temporal sequence of a simple outdoor scene, limiting the ability to analyze fine motion physics or audio-visual synchronization."
+        },
+        "provenanceStatus": "not_checked",
+        "outputText": "EXPERIMENTAL VISUAL REVIEW \u2014 not an AI-generation detector verdict.\n\nSupplied samples: 8 still images. Caller-supplied offsets: 0, 0.833333, 1.666667, 2.5, 3.333333, 4.166667, 5, 5.833333 seconds. Original intervening frames and provenance were not verified.\n\nVisual screening assessment: No strong visual cues in the samples \u2014 not proof of authentic origin\n\nVisible content: The frames show a body of water with underwater vegetation and ripples on the surface. A person with blonde hair wearing a blue long-sleeved shirt enters the frame from the left in later frames, walking into the shallow water near the plants.\n\ntexture lighting: Natural surface reflections and wave patterns shift across frames on the water.\nAlternative explanation: Standard water surface movement and changing sunlight angles.\nCue status: ordinary explanation plausible\n\ngeometry identity: The person's shadow and reflection in the water remain consistent with their position.\nAlternative explanation: Standard optical projection of light and shadow.\nCue status: ordinary explanation plausible\n\nLimitations: The sampled frames provide only a sparse temporal sequence of a simple outdoor scene, limiting the ability to analyze fine motion physics or audio-visual synchronization.\n\nProvenance: not checked. No finding establishes AI-generated, manipulated, or camera-original media.\n\nAudio and dialogue were not analyzed; their presence or absence is unknown.",
+        "createdAt": "2026-12-31T02:29:43.937Z"
+      }
+    },
+    {
+      "id": "vbe7a246b8157",
+      "revision": "92fe32b5c6fb8ae506b939f15143c70561d9d46e",
+      "httpStatus": 503,
+      "elapsed": 16.62,
+      "sampledIndices": [
+        0,
+        43,
+        85,
+        128,
+        171,
+        214,
+        256,
+        299
+      ],
+      "result": {
+        "error": "Gemini frame review failed: gemini-3.5-flash-lite is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+      }
+    }
+  ],
+  "records": [
+    {
+      "id": "v3c3f0ab2a4c9",
+      "inputSha256": "3c3f0ab2a4c9099a3aa2549ae7b553624e5ef6543e39ae804d224d0977398658",
+      "source": {
+        "file": "videos/v3c3f0ab2a4c9.mp4",
+        "id": "v3c3f0ab2a4c9",
+        "media": "video",
+        "label": "ai",
+        "variant": "original",
+        "generator": "hunyuan-1.5",
+        "license": "CC BY 4.0 (WasItAIGenerated)",
+        "author": "WasItAIGenerated",
+        "source_url": "",
+        "groundTruthLabel": "ai_generated",
+        "priorSmoke": true
+      },
+      "profile": "same eight JPEGs, GPTTrace nonstandard eight-frame median, published served threshold unchanged; VTC official eight-frame research profile",
+      "sceneCuts": [],
+      "shotCount": 1,
+      "shot": [
+        0,
+        120
+      ],
+      "sampledFrameIndices": [
+        0,
+        17,
+        34,
+        51,
+        69,
+        86,
+        103,
+        120
+      ],
+      "sampledTimestamps": [
+        0.0,
+        0.708333,
+        1.416667,
+        2.125,
+        2.875,
+        3.583333,
+        4.291667,
+        5.0
+      ],
+      "frameSha256": [
+        "0b6d5bc49e284e8c468f79ae93ed91a746ed081e6160027bcd7b735c5148eb21",
+        "1a15bf2867fa26a46eaa57483eacf11a56f3eaaeeb52369bc849bd29140e1aab",
+        "73dad8f05e398f5456abf3973ae7ae799be66078157b738796e16e7a02b73875",
+        "a5b1d5f1d9204035ab231e0fff94ff4b9a08cc910404fe242ab7a6d4a570944d",
+        "f003340018c65b46ae833053e5b778ad9d95e9c8bcb97d364deb74c278c9a0f9",
+        "348b0c2b9af641f1df3b724729bf2ca83ef55f9d6f81bd24fff335729bc2c67e",
+        "49ae4e281d959e98440f89d3d435628da3a49cecdfcb6b8eae64543c5823a8bc",
+        "2c28f5850e823f7ffebd9fa3b2e4a0fdedaed39ed598254aceb0388d30e050c1"
+      ],
+      "preprocessSeconds": 0.953,
+      "vtc": {
+        "rawLogit": 10.487988471984863,
+        "score": 0.9999721050262451,
+        "flagged": true,
+        "threshold": 0.5,
+        "elapsedSeconds": 0.065
+      },
+      "gpttrace": {
+        "medianLogit": 6.505628347396851,
+        "perFrameLogits": [
+          6.356040954589844,
+          6.534895896911621,
+          6.539527416229248,
+          6.4423041343688965,
+          6.51644229888916,
+          6.5175652503967285,
+          6.3503899574279785,
+          6.494814395904541
+        ],
+        "threshold": 2.0797,
+        "flagged": true,
+        "elapsedSeconds": 40.373
+      },
+      "totalSeconds": 41.391
+    },
+    {
+      "id": "v36e3c2d971d5",
+      "inputSha256": "36e3c2d971d57cfe1e12323fd4afdaef013351995c1403d131bcb96d86c08789",
+      "source": {
+        "file": "videos/v36e3c2d971d5.mp4",
+        "id": "v36e3c2d971d5",
+        "media": "video",
+        "label": "ai",
+        "variant": "original",
+        "generator": "hailuo-02",
+        "license": "CC BY 4.0 (WasItAIGenerated)",
+        "author": "WasItAIGenerated",
+        "source_url": "",
+        "groundTruthLabel": "ai_generated",
+        "priorSmoke": false
+      },
+      "profile": "same eight JPEGs, GPTTrace nonstandard eight-frame median, published served threshold unchanged; VTC official eight-frame research profile",
+      "sceneCuts": [],
+      "shotCount": 1,
+      "shot": [
+        0,
+        140
+      ],
+      "sampledFrameIndices": [
+        0,
+        20,
+        40,
+        60,
+        80,
+        100,
+        120,
+        140
+      ],
+      "sampledTimestamps": [
+        0.0,
+        0.833333,
+        1.666667,
+        2.5,
+        3.333333,
+        4.166667,
+        5.0,
+        5.833333
+      ],
+      "frameSha256": [
+        "dd8c12fab4623985a1ac68615596d43dbac6cfe27265088587555bd0796d9ad5",
+        "f1567aef41f135d38c3240b8f86c3529ca8fb2177898e805c7e1808e4fd1f66d",
+        "d52e5b8d965c4743ce572a1c5e067cbedc7696aa8f55a872f803383e714ef1dd",
+        "705670979bb5d13c7c70074397dd706bca87f1b09be717e7e13fb2e979815dec",
+        "102b0e750bb833b7114c16072bac25c401785769e9492bc461f395e79000331b",
+        "3bf8d2628d208431546565b980d5d9c1ce9c426f472f8eb7e38f910ebba14de6",
+        "216de8902c97e6806f76e809c91393dc6890ab52943282661ea82ec07520c34d",
+        "cb4111a4bc2265557e34fa883c7fdf4cedbe2e18bd80edc3fe3a11084700cfc4"
+      ],
+      "preprocessSeconds": 1.801,
+      "vtc": {
+        "rawLogit": 9.40652084350586,
+        "score": 0.9999178647994995,
+        "flagged": true,
+        "threshold": 0.5,
+        "elapsedSeconds": 0.042
+      },
+      "gpttrace": {
+        "medianLogit": 3.7428959608078003,
+        "perFrameLogits": [
+          1.4788792133331299,
+          3.4981367588043213,
+          -0.5485591292381287,
+          3.8168492317199707,
+          3.66894268989563,
+          5.446422576904297,
+          5.982114791870117,
+          5.312697887420654
+        ],
+        "threshold": 2.0797,
+        "flagged": true,
+        "elapsedSeconds": 37.164
+      },
+      "totalSeconds": 39.008
+    },
+    {
+      "id": "v486d509f7f5d",
+      "inputSha256": "486d509f7f5d55ce5fef804255fcdb5df4f7d184ca979eddd5e4fdc3e64434c3",
+      "source": {
+        "file": "videos/v486d509f7f5d.mp4",
+        "id": "v486d509f7f5d",
+        "media": "video",
+        "label": "ai",
+        "variant": "original",
+        "generator": "hailuo-02",
+        "license": "CC BY 4.0 (WasItAIGenerated)",
+        "author": "WasItAIGenerated",
+        "source_url": "",
+        "groundTruthLabel": "ai_generated",
+        "priorSmoke": false
+      },
+      "profile": "same eight JPEGs, GPTTrace nonstandard eight-frame median, published served threshold unchanged; VTC official eight-frame research profile",
+      "sceneCuts": [],
+      "shotCount": 1,
+      "shot": [
+        0,
+        140
+      ],
+      "sampledFrameIndices": [
+        0,
+        20,
+        40,
+        60,
+        80,
+        100,
+        120,
+        140
+      ],
+      "sampledTimestamps": [
+        0.0,
+        0.833333,
+        1.666667,
+        2.5,
+        3.333333,
+        4.166667,
+        5.0,
+        5.833333
+      ],
+      "frameSha256": [
+        "a80dbc72a2594294fbfa1ec56c5d0a8de783dd0567620896046fefba2526212d",
+        "cf617f3928fb14548ec28d3d87f09196f3767dbd83454731e5a7671199df6588",
+        "cab0400eeab0a0f4da9bf24a18d4f1fbbec9575aaad91ceda6da65ec7e201d6c",
+        "e9cbb980797503da38ed61da6fff1f50f4c6036cf2c04c6c2d476d402a92987c",
+        "fd2d74727a01c9f4dcdd145d938328b1f3d07ca45f4cc0038f14599ff64da363",
+        "f5fd3d451896fcf75f889bb581b0d0668279ceb785647cb97a63c5146bbd0892",
+        "8cad77f1ba4f756abdacd93c553851e941d834cc24dde8b38932c34d23ca071e",
+        "e208cd7faf9cb65c2934c1209c1929147d04dc72338b82400190da51d1b20db7"
+      ],
+      "preprocessSeconds": 2.497,
+      "vtc": {
+        "rawLogit": 8.292267799377441,
+        "score": 0.9997496008872986,
+        "flagged": true,
+        "threshold": 0.5,
+        "elapsedSeconds": 0.05
+      },
+      "gpttrace": {
+        "medianLogit": 6.294070243835449,
+        "perFrameLogits": [
+          6.088927268981934,
+          6.4464240074157715,
+          6.655449867248535,
+          6.535714626312256,
+          4.253134727478027,
+          6.367343902587891,
+          6.220796585083008,
+          5.949235916137695
+        ],
+        "threshold": 2.0797,
+        "flagged": true,
+        "elapsedSeconds": 35.155
+      },
+      "totalSeconds": 37.702
+    },
+    {
+      "id": "vfe2c2bc901c6",
+      "inputSha256": "fe2c2bc901c6959fb1a3029496a8c0085ba83d95548726c8ef4b918d777c8381",
+      "source": {
+        "file": "videos/vfe2c2bc901c6.mp4",
+        "id": "vfe2c2bc901c6",
+        "media": "video",
+        "label": "real",
+        "variant": "original",
+        "generator": "",
+        "license": "Public domain",
+        "author": "semeion.photo",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Deimos_transit_-_Perseverance_Sol_1037_-_realtime_(53481468181).webm",
+        "groundTruthLabel": "conventional_edit_or_cgi",
+        "priorSmoke": false
+      },
+      "profile": "same eight JPEGs, GPTTrace nonstandard eight-frame median, published served threshold unchanged; VTC official eight-frame research profile",
+      "sceneCuts": [],
+      "shotCount": 1,
+      "shot": [
+        0,
+        249
+      ],
+      "sampledFrameIndices": [
+        0,
+        36,
+        71,
+        107,
+        142,
+        178,
+        213,
+        249
+      ],
+      "sampledTimestamps": [
+        0.0,
+        1.44,
+        2.84,
+        4.28,
+        5.68,
+        7.12,
+        8.52,
+        9.96
+      ],
+      "frameSha256": [
+        "c74ca9d2ed70e139fe6297a843b66688b56f8e2be9f46aeeb15befa6d2bf505e",
+        "4bbf9a3e4ff5d69fb28053595a2962a63f70ed9c62e73d6fe22ab41ade610354",
+        "03f7136b78e4d726777aea86b362def40f64666c3e47a81705446a977638c131",
+        "1a90f64c8a0971c00df5f05a0833e85139d8f0084619b188d89fc73411a71877",
+        "93f61020bd409f925c63bf9efe802de9a1d0482627711087ff20598d0ab19b7a",
+        "1d35deade2e1908a023034212a26a8902536874864077fd9e3b97c0e3911da57",
+        "17ebec7d4209891529fda76caf179900e2ea0d235023b5917d61c36942b12ead",
+        "4bb7706589b58aa91cf977494fa7bd56ffe71d7afb5ead567469b8d972510503"
+      ],
+      "preprocessSeconds": 1.319,
+      "vtc": {
+        "rawLogit": 5.478194713592529,
+        "score": 0.9958404898643494,
+        "flagged": true,
+        "threshold": 0.5,
+        "elapsedSeconds": 0.04
+      },
+      "gpttrace": {
+        "medianLogit": -1.36788409948349,
+        "perFrameLogits": [
+          -1.2243835926055908,
+          -1.8204940557479858,
+          -0.8159927725791931,
+          -0.9991307854652405,
+          -1.4472661018371582,
+          -1.2885020971298218,
+          -2.2151949405670166,
+          -2.9358110427856445
+        ],
+        "threshold": 2.0797,
+        "flagged": false,
+        "elapsedSeconds": 40.334
+      },
+      "totalSeconds": 41.693
+    },
+    {
+      "id": "v0cdff3403e5e",
+      "inputSha256": "0cdff3403e5ef93abea5df28eb9803cf18d09be401ade60c336b50cc56e26ef3",
+      "source": {
+        "file": "videos/v0cdff3403e5e.mp4",
+        "id": "v0cdff3403e5e",
+        "media": "video",
+        "label": "ai",
+        "variant": "original",
+        "generator": "hailuo-02",
+        "license": "CC BY 4.0 (WasItAIGenerated)",
+        "author": "WasItAIGenerated",
+        "source_url": "",
+        "groundTruthLabel": "ai_generated",
+        "priorSmoke": true
+      },
+      "profile": "same eight JPEGs, GPTTrace nonstandard eight-frame median, published served threshold unchanged; VTC official eight-frame research profile",
+      "sceneCuts": [],
+      "shotCount": 1,
+      "shot": [
+        0,
+        140
+      ],
+      "sampledFrameIndices": [
+        0,
+        20,
+        40,
+        60,
+        80,
+        100,
+        120,
+        140
+      ],
+      "sampledTimestamps": [
+        0.0,
+        0.833333,
+        1.666667,
+        2.5,
+        3.333333,
+        4.166667,
+        5.0,
+        5.833333
+      ],
+      "frameSha256": [
+        "a185060b2c53f549baa66e7b20ec297fe0290d6b677aa68adf457785bbe137ba",
+        "5523445df104704532d1fe2230bc96b106f3d1fe19213c6c7df3b39342f010b8",
+        "70de0a31a6da0b50e7c31356334c5d33d46d91f8d3f6dfe6487a8f5317feb06a",
+        "6b06da3db9b5dff9d4635806af11eeab23bc9d9704651b67c1c122fe1c694339",
+        "2ea16fd74bcccd7abfe4c6c9186d2b5a88baf048af055535ce3a08ae5543edf8",
+        "8e456601f02293554d3357fa3565e43ae478d06f42c9148658baf02b16dbb69e",
+        "aa3bfc1f5a4e22df95e790a11a585cc1f57a96c6dccec336e1bfd75539f81d1f",
+        "5ec597b84df80a7a2c71d5452b96499de9afd532a6e924e688544efb2aaf6093"
+      ],
+      "preprocessSeconds": 1.446,
+      "vtc": {
+        "rawLogit": 11.50517463684082,
+        "score": 0.9999898672103882,
+        "flagged": true,
+        "threshold": 0.5,
+        "elapsedSeconds": 0.035
+      },
+      "gpttrace": {
+        "medianLogit": 6.419875144958496,
+        "perFrameLogits": [
+          6.344593524932861,
+          6.288493633270264,
+          6.240846157073975,
+          6.495156764984131,
+          6.580697536468506,
+          6.708117961883545,
+          6.70168924331665,
+          5.820444107055664
+        ],
+        "threshold": 2.0797,
+        "flagged": true,
+        "elapsedSeconds": 38.57
+      },
+      "totalSeconds": 40.051
+    },
+    {
+      "id": "vd39cda96f08e",
+      "inputSha256": "d39cda96f08ec4d2c77ff2f06308054454c15dd55f21089de1e0ebf5ae6b188f",
+      "source": {
+        "file": "videos/vd39cda96f08e.mp4",
+        "id": "vd39cda96f08e",
+        "media": "video",
+        "label": "real",
+        "variant": "original",
+        "generator": "",
+        "license": "CC BY 4.0",
+        "author": "Thomas Bresson",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Thomas_Bresson_-_nuages2_(footage).webm",
+        "groundTruthLabel": "conventional_edit_or_cgi",
+        "priorSmoke": true
+      },
+      "profile": "same eight JPEGs, GPTTrace nonstandard eight-frame median, published served threshold unchanged; VTC official eight-frame research profile",
+      "sceneCuts": [],
+      "shotCount": 1,
+      "shot": [
+        0,
+        299
+      ],
+      "sampledFrameIndices": [
+        0,
+        43,
+        85,
+        128,
+        171,
+        214,
+        256,
+        299
+      ],
+      "sampledTimestamps": [
+        0.0,
+        1.434767,
+        2.836167,
+        4.270933,
+        5.7057,
+        7.140467,
+        8.541867,
+        9.976633
+      ],
+      "frameSha256": [
+        "c2660c5bb367c0bbcad2dc0d5179765dc48d26fba9587718e365cfc439ea295c",
+        "0d7243330fd4ff6288bc1aecfcb9d68e2606b88c24302f2d888294c5f3dfaa8a",
+        "c0ee1543685c38c66be73919e3d6a901c3b6a8729dd64baf97109c0c450ec7de",
+        "83f52325886f62a11bbaa8c3ca13744ef9b380eb7d7fc985526be8ea45602f6f",
+        "aa0373be9f47f8b39f6bfc793182a2df7e77948ec33a0f61052cbf1f00214d89",
+        "e632a0e169479243bddcc9947b0b45a2c1f04923beb3d302d8a5bdb51122767a",
+        "455fe9da813bd1d0249b02bc16e310f3495c8e16ae6e6aa983d4a656f5bf30ce",
+        "85196f158c5942378b2abd3573bc657242cb1a0650b3e1bba85c5ed22f95411c"
+      ],
+      "preprocessSeconds": 3.141,
+      "vtc": {
+        "rawLogit": 6.097111701965332,
+        "score": 0.9977557063102722,
+        "flagged": true,
+        "threshold": 0.5,
+        "elapsedSeconds": 0.056
+      },
+      "gpttrace": {
+        "medianLogit": -1.5298134684562683,
+        "perFrameLogits": [
+          -1.0961002111434937,
+          -2.1092140674591064,
+          -1.4481406211853027,
+          -1.6114863157272339,
+          -1.3312774896621704,
+          -1.8383539915084839,
+          -2.0382864475250244,
+          -1.3454912900924683
+        ],
+        "threshold": 2.0797,
+        "flagged": false,
+        "elapsedSeconds": 34.193
+      },
+      "totalSeconds": 37.39
+    },
+    {
+      "id": "v0643b62c1cd1",
+      "inputSha256": "0643b62c1cd180be6f23764a7aebeac4c3c403f600daa27b890a95d2f3e01e46",
+      "source": {
+        "file": "videos/v0643b62c1cd1.mp4",
+        "id": "v0643b62c1cd1",
+        "media": "video",
+        "label": "ai",
+        "variant": "original",
+        "generator": "pixverse-v6",
+        "license": "CC BY 4.0 (WasItAIGenerated)",
+        "author": "WasItAIGenerated",
+        "source_url": "",
+        "groundTruthLabel": "ai_generated",
+        "priorSmoke": false
+      },
+      "profile": "same eight JPEGs, GPTTrace nonstandard eight-frame median, published served threshold unchanged; VTC official eight-frame research profile",
+      "sceneCuts": [],
+      "shotCount": 1,
+      "shot": [
+        0,
+        120
+      ],
+      "sampledFrameIndices": [
+        0,
+        17,
+        34,
+        51,
+        69,
+        86,
+        103,
+        120
+      ],
+      "sampledTimestamps": [
+        0.0,
+        0.708333,
+        1.416667,
+        2.125,
+        2.875,
+        3.583333,
+        4.291667,
+        5.0
+      ],
+      "frameSha256": [
+        "93dbc531cc2eb8c3a08bee52cd2b9fe6c72cf126e58b4acf1198d1f4eebd8f47",
+        "681b30d6622d85e7df58a43f4f1e786e1982ce159288b78fa829fb6004701b33",
+        "4bf225138eb37c887aca412d63a3d9c3eb055b7cfaeafecc1f9141e251cb1171",
+        "35f14e7d2aa4b47ff8f540ac89c2fe4a44d4777d96129a45d625113ecd6b3e8b",
+        "e1704b40d583d8f05b645d204b1f4d2aa37b68f7a0b1ada1a2978acd112ffd87",
+        "c24d477f6a88ca6b31cd34e5c3338882942d147408db5880813d60c99a019405",
+        "c0899d72c48718aa0578baf58519f7283d3d7f7e0e2b84b6fd4a52b36929d590",
+        "0db9173438687be2ef411ae42adc1e4202e9eefda3d65925dd5e8cb0450c92df"
+      ],
+      "preprocessSeconds": 1.799,
+      "vtc": {
+        "rawLogit": 5.33010196685791,
+        "score": 0.9951797723770142,
+        "flagged": true,
+        "threshold": 0.5,
+        "elapsedSeconds": 0.039
+      },
+      "gpttrace": {
+        "medianLogit": 6.5130181312561035,
+        "perFrameLogits": [
+          6.686775207519531,
+          6.624634265899658,
+          6.593526363372803,
+          6.432509899139404,
+          6.280149936676025,
+          6.137139320373535,
+          6.308287620544434,
+          6.6440019607543945
+        ],
+        "threshold": 2.0797,
+        "flagged": true,
+        "elapsedSeconds": 31.515
+      },
+      "totalSeconds": 33.353
+    },
+    {
+      "id": "v480eb6a7893c",
+      "inputSha256": "480eb6a7893c27b0c575dba2d0379c07ba076c10b4e99275b73fe01ea08a112e",
+      "source": {
+        "file": "videos/v480eb6a7893c.mp4",
+        "id": "v480eb6a7893c",
+        "media": "video",
+        "label": "real",
+        "variant": "original",
+        "generator": "",
+        "license": "CC0",
+        "author": "NutzerAusBerlin",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Flughafen_BER_20260623_Abflug_Embraer_190_Helvetic_Airways.webm",
+        "groundTruthLabel": "camera_original",
+        "priorSmoke": false
+      },
+      "profile": "same eight JPEGs, GPTTrace nonstandard eight-frame median, published served threshold unchanged; VTC official eight-frame research profile",
+      "sceneCuts": [],
+      "shotCount": 1,
+      "shot": [
+        0,
+        249
+      ],
+      "sampledFrameIndices": [
+        0,
+        36,
+        71,
+        107,
+        142,
+        178,
+        213,
+        249
+      ],
+      "sampledTimestamps": [
+        0.0,
+        1.44,
+        2.84,
+        4.28,
+        5.68,
+        7.12,
+        8.52,
+        9.96
+      ],
+      "frameSha256": [
+        "7f5b65d59fff79f47a4afb84a1753dd95988a02d891c786f8c9018c648a8c3f9",
+        "197f294a0def10bb92b78a8b642ce40f108c3bc70981be9c7f8273e4f155a99c",
+        "70df14bd160baa25257996463183b3337171756e27dee3885fc0048c3713443b",
+        "d7e2a5762a94233e3bfd387cfb88bbe81d8ea5222015e31e986967c3f7e80ba6",
+        "6de5c54c2f90c8dd6a30d4b749aa49c13656e3b4cba0d1d4fcc5b555225e437d",
+        "7737cb8c5c6e7c1da93022b9b5a7e644ee13013ca0d03b16f7994b1c4330808a",
+        "cdf7ff98ea1eddb343ef45a1bd5d8ad429fd6bfc5bce439d6b8c2dccc953eebf",
+        "a7a378a3e8d66876f179f3e23b11ca870fdb42a6138f0ac6c7ae8de05803ef9a"
+      ],
+      "preprocessSeconds": 5.517,
+      "vtc": {
+        "rawLogit": 6.247154712677002,
+        "score": 0.9980677962303162,
+        "flagged": true,
+        "threshold": 0.5,
+        "elapsedSeconds": 0.034
+      },
+      "gpttrace": {
+        "medianLogit": -3.7841949462890625,
+        "perFrameLogits": [
+          -3.819403648376465,
+          -3.746750831604004,
+          -3.7944979667663574,
+          -3.7779951095581055,
+          -3.2193305492401123,
+          -3.7658586502075195,
+          -3.7903947830200195,
+          -3.8075671195983887
+        ],
+        "threshold": 2.0797,
+        "flagged": false,
+        "elapsedSeconds": 34.538
+      },
+      "totalSeconds": 40.089
+    },
+    {
+      "id": "v1e723ebf3a8e",
+      "inputSha256": "1e723ebf3a8e78b62706875b37c9522a305a3515566bae42f27b2004b6a4e312",
+      "source": {
+        "file": "videos/v1e723ebf3a8e.mp4",
+        "id": "v1e723ebf3a8e",
+        "media": "video",
+        "label": "real",
+        "variant": "original",
+        "generator": "",
+        "license": "CC BY-SA 4.0",
+        "author": "Angulidayaaluta",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Jane_pouring_beer.webm",
+        "groundTruthLabel": "camera_original",
+        "priorSmoke": false
+      },
+      "profile": "same eight JPEGs, GPTTrace nonstandard eight-frame median, published served threshold unchanged; VTC official eight-frame research profile",
+      "sceneCuts": [],
+      "shotCount": 1,
+      "shot": [
+        0,
+        299
+      ],
+      "sampledFrameIndices": [
+        0,
+        43,
+        85,
+        128,
+        171,
+        214,
+        256,
+        299
+      ],
+      "sampledTimestamps": [
+        0.0,
+        1.434767,
+        2.836167,
+        4.270933,
+        5.7057,
+        7.140467,
+        8.541867,
+        9.976633
+      ],
+      "frameSha256": [
+        "1d448db444e83dd671025f0fa76dcaf3d3e682c622181ca3b5448f42580f6d4d",
+        "b55481f28af26e6df30914db7615a78da8e5f6adc94c10795202ec7f945f8653",
+        "e9586047e2c0a75575bf307c0dd85a2c56a4bb35ad69f4056f998f9b60beb6b2",
+        "2b2d222c019ce805dbee6097e548f75c0cddc739765ce76811d4c861d9c899f9",
+        "1cd1690202fa306da74e7b2fbc1348cf4f3ebecd964dca275f6bff000e7d0960",
+        "15bd7dc1334f23f5af6ff82271d7fc8524f4d3091728965f31bf5fe2a603caac",
+        "5987705e6531dd361211d4b844dfc366c0a67cba627fc3dbf300350f85446ee0",
+        "c2f4030184e6eeb6914f1f5f026c8cdb70d84f9f24e05b0283b9138c185f0ab8"
+      ],
+      "preprocessSeconds": 9.006,
+      "vtc": {
+        "rawLogit": -4.157351970672607,
+        "score": 0.015407825820147991,
+        "flagged": false,
+        "threshold": 0.5,
+        "elapsedSeconds": 0.034
+      },
+      "gpttrace": {
+        "medianLogit": -3.558381199836731,
+        "perFrameLogits": [
+          -3.611802816390991,
+          -3.545851230621338,
+          -3.3837778568267822,
+          -3.570911169052124,
+          -3.413501501083374,
+          -3.539804697036743,
+          -3.6503546237945557,
+          -3.572828769683838
+        ],
+        "threshold": 2.0797,
+        "flagged": false,
+        "elapsedSeconds": 40.127
+      },
+      "totalSeconds": 49.167
+    },
+    {
+      "id": "vc8c3f6d8248d",
+      "inputSha256": "c8c3f6d8248d85b0f417235c67214342b1a71281be2dbb64cc322db8f12308a7",
+      "source": {
+        "file": "videos/vc8c3f6d8248d.mp4",
+        "id": "vc8c3f6d8248d",
+        "media": "video",
+        "label": "real",
+        "variant": "original",
+        "generator": "",
+        "license": "CC BY 3.0",
+        "author": "@shananphotos",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_a_kangaroo_mob_at_Point_Addis,_Victoria,_Australia.webm",
+        "groundTruthLabel": "camera_original",
+        "priorSmoke": false
+      },
+      "profile": "same eight JPEGs, GPTTrace nonstandard eight-frame median, published served threshold unchanged; VTC official eight-frame research profile",
+      "sceneCuts": [],
+      "shotCount": 1,
+      "shot": [
+        0,
+        238
+      ],
+      "sampledFrameIndices": [
+        0,
+        34,
+        68,
+        102,
+        136,
+        170,
+        204,
+        238
+      ],
+      "sampledTimestamps": [
+        0.041,
+        1.459083,
+        2.877167,
+        4.29525,
+        5.713333,
+        7.131417,
+        8.5495,
+        9.967583
+      ],
+      "frameSha256": [
+        "d58e08688b09d9e5b312e601b73b81b03f3ae635c21e83644b215d78f9600e0a",
+        "da6d21ad2c67aa5312b50ce10c429c605ed453df3c3721b64b1156e236c59f2d",
+        "aeee0ebf5a08774b58d51628ce583c33e33cafb0537488c9ce764a49b1d5411d",
+        "35489d35e473314b4fce3e11a1cbe73d19a91fc82fde03b205668899a8612347",
+        "37ef0464514ef53b19b3a25133e510b61059b8297c9200c9c34f14dd9e3a7180",
+        "a5e21ba997329777f5da0ed89f999e896d1fa6ad9fce5f67d5c3661bbe5f6abc",
+        "01eab0e32cabf5bc9775d03260c0b2e5e20f7cec25f6a45d797c136db9a4ec05",
+        "db79fdf6db1723e684c7d4b8695dfa93cd24acaaf0e83013b1d967cdba93daa7"
+      ],
+      "preprocessSeconds": 7.875,
+      "vtc": {
+        "rawLogit": 12.633389472961426,
+        "score": 0.9999967813491821,
+        "flagged": true,
+        "threshold": 0.5,
+        "elapsedSeconds": 0.038
+      },
+      "gpttrace": {
+        "medianLogit": -3.4134002923965454,
+        "perFrameLogits": [
+          -3.2749462127685547,
+          -3.495720386505127,
+          -3.5509161949157715,
+          -3.497802257537842,
+          -3.389237880706787,
+          -3.4375627040863037,
+          -3.2328593730926514,
+          -3.05478572845459
+        ],
+        "threshold": 2.0797,
+        "flagged": false,
+        "elapsedSeconds": 37.153
+      },
+      "totalSeconds": 45.067
+    },
+    {
+      "id": "vb90ed88c28e1",
+      "inputSha256": "b90ed88c28e1be1c844070405f3945ff048a419c33a27f20cf23f9750ecbe664",
+      "source": {
+        "file": "videos/vb90ed88c28e1.mp4",
+        "id": "vb90ed88c28e1",
+        "media": "video",
+        "label": "real",
+        "variant": "original",
+        "generator": "",
+        "license": "CC0",
+        "author": "Mojmir Churavy",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Plastika_Very_Caslavske_od_Davida_Cerneho.webm",
+        "groundTruthLabel": "camera_original",
+        "priorSmoke": false
+      },
+      "profile": "same eight JPEGs, GPTTrace nonstandard eight-frame median, published served threshold unchanged; VTC official eight-frame research profile",
+      "sceneCuts": [],
+      "shotCount": 1,
+      "shot": [
+        0,
+        149
+      ],
+      "sampledFrameIndices": [
+        0,
+        21,
+        43,
+        64,
+        85,
+        106,
+        128,
+        149
+      ],
+      "sampledTimestamps": [
+        0.0,
+        1.4,
+        2.866667,
+        4.266667,
+        5.666667,
+        7.066667,
+        8.533333,
+        9.933333
+      ],
+      "frameSha256": [
+        "8942ebc9378836ded7b38a2006fe8561c09d7297ed6dee5f8250919934daa324",
+        "a018009d5768552161ef59277267c7e14fa8c3c3728661a1d6031c79706cd33c",
+        "cd591af984c4342479b3c9202f1de666ff44e40b82fb0b8f36606c19feaf3dfe",
+        "3a21ee6276722e22bc6dc3a59b270e9bfa4aab021a6db55144e2e92fda4ed7c8",
+        "417a5003841ec967651bf43ef694cf10075e451ab834cb5ea312cd0d6e501f76",
+        "bbdb9bfdd563dfd9be4e932957100f016a40fcad2508114a3867af213ebd1eca",
+        "24ea8596c2ff340e4a1801494527d1e79b8a448b623fc28c6cea918643d9a296",
+        "45229c8de607aab9226016d8756530c6f70c8e669c9d54a2c1193dfa7ca87a08"
+      ],
+      "preprocessSeconds": 0.695,
+      "vtc": {
+        "rawLogit": 3.1007680892944336,
+        "score": 0.9569244384765625,
+        "flagged": true,
+        "threshold": 0.5,
+        "elapsedSeconds": 0.039
+      },
+      "gpttrace": {
+        "medianLogit": -3.2863649129867554,
+        "perFrameLogits": [
+          -3.265397310256958,
+          -3.3674845695495605,
+          -2.916027307510376,
+          -3.4628496170043945,
+          -3.347388744354248,
+          -2.8954813480377197,
+          -3.3073325157165527,
+          -2.70281720161438
+        ],
+        "threshold": 2.0797,
+        "flagged": false,
+        "elapsedSeconds": 39.202
+      },
+      "totalSeconds": 39.936
+    },
+    {
+      "id": "v3fae73976c72",
+      "inputSha256": "3fae73976c724425caa902f85d5e77e62c6e57883f5068cb8f77a8fd2e91d4f3",
+      "source": {
+        "file": "videos/v3fae73976c72.mp4",
+        "id": "v3fae73976c72",
+        "media": "video",
+        "label": "ai",
+        "variant": "original",
+        "generator": "luma-ray-3.2",
+        "license": "CC BY 4.0 (WasItAIGenerated)",
+        "author": "WasItAIGenerated",
+        "source_url": "",
+        "groundTruthLabel": "ai_generated",
+        "priorSmoke": false
+      },
+      "profile": "same eight JPEGs, GPTTrace nonstandard eight-frame median, published served threshold unchanged; VTC official eight-frame research profile",
+      "sceneCuts": [],
+      "shotCount": 1,
+      "shot": [
+        0,
+        120
+      ],
+      "sampledFrameIndices": [
+        0,
+        17,
+        34,
+        51,
+        69,
+        86,
+        103,
+        120
+      ],
+      "sampledTimestamps": [
+        0.0,
+        0.708333,
+        1.416667,
+        2.125,
+        2.875,
+        3.583333,
+        4.291667,
+        5.0
+      ],
+      "frameSha256": [
+        "0c2fa665081b814354527e4985d750932a275c7b89b6335d3f4f3817358d0904",
+        "437cd0514445e3695c19d38d4edf4b50889f77fe01122872f2869e4406f0a5ff",
+        "3907773fa6a1fdb6b9183d25fdf30d35bd016a35401cda0c9b19123dc6d2b996",
+        "0c668407cdc67f73352e95b747d79ef7a28c774de5e0f1f1b7011272ad86262c",
+        "c06f497de4b83cca28b5a3124880269103bfe92b150af7e1e5f575f0f2d8e360",
+        "a9145edbad92fc2854fd9e95943e4f638d960e73a65598f988b9dcdd66dcdf05",
+        "35810bd5ea0bf27df8c021bf35cdab9846dd7078179a96b9144b3c6a73c3e712",
+        "5664d9b8569c7342c36aa639603d736ff05274f2777dc678c36e416d8191f38e"
+      ],
+      "preprocessSeconds": 1.835,
+      "vtc": {
+        "rawLogit": 9.041576385498047,
+        "score": 0.9998816251754761,
+        "flagged": true,
+        "threshold": 0.5,
+        "elapsedSeconds": 0.041
+      },
+      "gpttrace": {
+        "medianLogit": 6.376711130142212,
+        "perFrameLogits": [
+          4.563601016998291,
+          5.840572834014893,
+          5.988070487976074,
+          6.303481578826904,
+          6.4717888832092285,
+          6.4499406814575195,
+          6.504266262054443,
+          6.486518383026123
+        ],
+        "threshold": 2.0797,
+        "flagged": true,
+        "elapsedSeconds": 35.455
+      },
+      "totalSeconds": 37.331
+    },
+    {
+      "id": "ve2ea5fe29e63",
+      "inputSha256": "e2ea5fe29e63a346c70f8cef3bc10aff29269d4f63b8e4b7507d0adbff878bd9",
+      "source": {
+        "file": "videos/ve2ea5fe29e63.mp4",
+        "id": "ve2ea5fe29e63",
+        "media": "video",
+        "label": "real",
+        "variant": "original",
+        "generator": "",
+        "license": "CC BY-SA 4.0",
+        "author": "-stk",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Photovoltaics_on_the_former_SpoSo-Building_2024.webm",
+        "groundTruthLabel": "camera_original",
+        "priorSmoke": false
+      },
+      "profile": "same eight JPEGs, GPTTrace nonstandard eight-frame median, published served threshold unchanged; VTC official eight-frame research profile",
+      "sceneCuts": [],
+      "shotCount": 1,
+      "shot": [
+        0,
+        299
+      ],
+      "sampledFrameIndices": [
+        0,
+        43,
+        85,
+        128,
+        171,
+        214,
+        256,
+        299
+      ],
+      "sampledTimestamps": [
+        0.0,
+        1.434767,
+        2.836167,
+        4.270933,
+        5.7057,
+        7.140467,
+        8.541867,
+        9.976633
+      ],
+      "frameSha256": [
+        "19e478ec102932eabafde9e1b3b872ace82a16419df11383439019e0ed507d18",
+        "f40f811f83d94f4f656b354908810080acfb098cce108d0e985250566c60d8c6",
+        "707fd090c50094b7e76cb60ea332b121fb42180c3a9e9ffa5438f1dbfedaafd9",
+        "fbd062252f9d215739e2a10fe9946e8bbd82a67861058a6a1537de7a023c2232",
+        "b067899388006a5b16cd7bed28b89a1cc18c08e65c5e6153c21bac51604cfaba",
+        "0655d520505b864b6640c4307f361c22fcc86e9b7a13a28e3e84ff77272b2b87",
+        "0e63d67c815ba9a7b7d4caba85e81d67e7c813f97efd4e6a62a6956d083ee8af",
+        "75201f632d9627404fd0da11ea7a6e64155ed0052c2ed0ba94e1d8cadcb83db0"
+      ],
+      "preprocessSeconds": 12.49,
+      "vtc": {
+        "rawLogit": -0.2090703547000885,
+        "score": 0.4479219913482666,
+        "flagged": false,
+        "threshold": 0.5,
+        "elapsedSeconds": 0.051
+      },
+      "gpttrace": {
+        "medianLogit": -3.730153203010559,
+        "perFrameLogits": [
+          -3.774188280105591,
+          -3.577845811843872,
+          -3.6167008876800537,
+          -3.536506414413452,
+          -3.6861181259155273,
+          -3.781569242477417,
+          -3.8124544620513916,
+          -3.801820993423462
+        ],
+        "threshold": 2.0797,
+        "flagged": false,
+        "elapsedSeconds": 36.391
+      },
+      "totalSeconds": 48.932
+    },
+    {
+      "id": "vde320d3675f1",
+      "inputSha256": "de320d3675f1e773c82210d7a1334625ef149103f94bf6404148c24a2f576e88",
+      "source": {
+        "file": "videos/vde320d3675f1.mp4",
+        "id": "vde320d3675f1",
+        "media": "video",
+        "label": "real",
+        "variant": "original",
+        "generator": "",
+        "license": "CC0",
+        "author": "Quahadi",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Orebi%C4%87_0098_D.webm",
+        "groundTruthLabel": "camera_original",
+        "priorSmoke": true
+      },
+      "profile": "same eight JPEGs, GPTTrace nonstandard eight-frame median, published served threshold unchanged; VTC official eight-frame research profile",
+      "sceneCuts": [],
+      "shotCount": 1,
+      "shot": [
+        0,
+        298
+      ],
+      "sampledFrameIndices": [
+        0,
+        43,
+        85,
+        128,
+        170,
+        213,
+        255,
+        298
+      ],
+      "sampledTimestamps": [
+        0.033,
+        1.467767,
+        2.869167,
+        4.303933,
+        5.705333,
+        7.1401,
+        8.5415,
+        9.976267
+      ],
+      "frameSha256": [
+        "7b4c7ef88e58fb379afcf22bdd5b7384e6c79e889f60d49edd34693951c14b43",
+        "0e2491759d7adf78dd1aceefa66e5b516f482f56be14d265be713074309a2abb",
+        "411406b9cdb9bac8dabd64929d4d1d390f23b22179a518e94b166c0a8badd69f",
+        "0c1ebcfcebebd9f1236648a4fbc64c5972c3be9d819ba122eef6610d71a6da2d",
+        "f5be90d54b363c3cb8f673ff4a575c7293a3a6dea8c6f75c19e32c96196d5739",
+        "20a57e08b2f4b6236b4d6fc091c96d8262b8cf7a46f3ffef421561ca9ff63586",
+        "ebe4ba0683cf9b2566e4a03908f2edf2dc19de0013d26b5d0fd018c8f94914aa",
+        "c5e7ebf0402c8ca1c6030448b58bf474406c1d2af05beb9e0436da05b4660a78"
+      ],
+      "preprocessSeconds": 6.326,
+      "vtc": {
+        "rawLogit": 5.031586647033691,
+        "score": 0.993513822555542,
+        "flagged": true,
+        "threshold": 0.5,
+        "elapsedSeconds": 0.048
+      },
+      "gpttrace": {
+        "medianLogit": -3.588340640068054,
+        "perFrameLogits": [
+          -3.5236551761627197,
+          -3.3955984115600586,
+          -3.5939745903015137,
+          -3.5827066898345947,
+          -3.542301893234253,
+          -3.6814124584198,
+          -3.7183265686035156,
+          -3.621309757232666
+        ],
+        "threshold": 2.0797,
+        "flagged": false,
+        "elapsedSeconds": 34.884
+      },
+      "totalSeconds": 41.258
+    },
+    {
+      "id": "v7b02eeabd651",
+      "inputSha256": "7b02eeabd651b7f868f41dbd009167a569cb5ca9286ca07ea3fe990901b0fb44",
+      "source": {
+        "file": "videos/v7b02eeabd651.mp4",
+        "id": "v7b02eeabd651",
+        "media": "video",
+        "label": "ai",
+        "variant": "original",
+        "generator": "hunyuan-1.5",
+        "license": "CC BY 4.0 (WasItAIGenerated)",
+        "author": "WasItAIGenerated",
+        "source_url": "",
+        "groundTruthLabel": "ai_generated",
+        "priorSmoke": false
+      },
+      "profile": "same eight JPEGs, GPTTrace nonstandard eight-frame median, published served threshold unchanged; VTC official eight-frame research profile",
+      "sceneCuts": [],
+      "shotCount": 1,
+      "shot": [
+        0,
+        120
+      ],
+      "sampledFrameIndices": [
+        0,
+        17,
+        34,
+        51,
+        69,
+        86,
+        103,
+        120
+      ],
+      "sampledTimestamps": [
+        0.0,
+        0.708333,
+        1.416667,
+        2.125,
+        2.875,
+        3.583333,
+        4.291667,
+        5.0
+      ],
+      "frameSha256": [
+        "2d698ad580fe341fc7dddb99cf79a5f96e26840389453bd22698a81257bd69db",
+        "30ce6d1a89d67f4b4cf36c1fb702fabb307f36383d5cd8cff5a77227e146f384",
+        "e757f16fbda741d7d5a69d2d04abef94f65e7bdd462f921fc2e874332fa2f1b4",
+        "769c69da31f5255131fa556faf8be273910b2bfd9d2f2e4ba79ec45539f4c9cc",
+        "4cb9aa4012dd37323479da12caf91543ca4847826f1beaa352822c8734032ff0",
+        "570c32ec80ee9637b178d04d97fcc15122e3b19b1b78b657a25726161795f760",
+        "9e661f263c96d002d7f31c89a7d75387a8abcb790e104b23cf22e54e304cf02a",
+        "8b7ccb21d02e86f71bdefba08a7a8de11af87d9ea0417f18a8915ce80b891a46"
+      ],
+      "preprocessSeconds": 1.131,
+      "vtc": {
+        "rawLogit": 10.710630416870117,
+        "score": 0.999977707862854,
+        "flagged": true,
+        "threshold": 0.5,
+        "elapsedSeconds": 0.048
+      },
+      "gpttrace": {
+        "medianLogit": 6.448097229003906,
+        "perFrameLogits": [
+          3.6932485103607178,
+          6.568876266479492,
+          6.470382213592529,
+          6.5369415283203125,
+          6.4509100914001465,
+          5.9307661056518555,
+          6.445284366607666,
+          4.296632289886475
+        ],
+        "threshold": 2.0797,
+        "flagged": true,
+        "elapsedSeconds": 32.726
+      },
+      "totalSeconds": 33.906
+    },
+    {
+      "id": "vbe7a246b8157",
+      "inputSha256": "be7a246b81572ddd8b7bafc7a9901c81169f074ce669c1966f0dc6600ef7adce",
+      "source": {
+        "file": "videos/vbe7a246b8157.mp4",
+        "id": "vbe7a246b8157",
+        "media": "video",
+        "label": "real",
+        "variant": "original",
+        "generator": "",
+        "license": "CC0",
+        "author": "Estormiz",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Passenger_train_Oulu_railway_station_20230328.webm",
+        "groundTruthLabel": "camera_original",
+        "priorSmoke": false
+      },
+      "profile": "same eight JPEGs, GPTTrace nonstandard eight-frame median, published served threshold unchanged; VTC official eight-frame research profile",
+      "sceneCuts": [],
+      "shotCount": 1,
+      "shot": [
+        0,
+        299
+      ],
+      "sampledFrameIndices": [
+        0,
+        43,
+        85,
+        128,
+        171,
+        214,
+        256,
+        299
+      ],
+      "sampledTimestamps": [
+        0.0,
+        1.433333,
+        2.833333,
+        4.266667,
+        5.7,
+        7.133333,
+        8.533333,
+        9.966667
+      ],
+      "frameSha256": [
+        "2bd5dff1f2806fe9a4222a55bdf79cef87d897f7804bae0a00ca926210f834b5",
+        "668d0cfccba0c0247bde1a337518858752ef35c46c7264d88dd16ad508dbdc68",
+        "284aa2fdaa441e007c10bd326a91f7ff292efee15d2e4ee10a0ca66450b75637",
+        "b896477e4429d73f4a59983baef4da7e0a7255553d800ac9bb6545a4496af618",
+        "8cd538c6481b5a66cf5b0ac05d243a5d790a086fd6bc6c1b49fe2d9c1d2b0dc1",
+        "2dfb87f267f7d8f3c825508b4818abcf86eb24609150e5e122ef20a6a45d8056",
+        "4883c140b08161bc9d945990cbf60607d3b6b5e8ae997494a3fd3693b2e09d4d",
+        "b0b80a4b56cc479b52004c095264e1b95f3d7957f1b1e4dfce59e0b6d03ee790"
+      ],
+      "preprocessSeconds": 8.559,
+      "vtc": {
+        "rawLogit": 8.04790210723877,
+        "score": 0.9996803998947144,
+        "flagged": true,
+        "threshold": 0.5,
+        "elapsedSeconds": 0.036
+      },
+      "gpttrace": {
+        "medianLogit": -3.7646673917770386,
+        "perFrameLogits": [
+          -3.6466214656829834,
+          -3.6363351345062256,
+          -3.796302080154419,
+          -3.857389211654663,
+          -3.7985968589782715,
+          -3.701183795928955,
+          -3.772592067718506,
+          -3.7567427158355713
+        ],
+        "threshold": 2.0797,
+        "flagged": false,
+        "elapsedSeconds": 35.868
+      },
+      "totalSeconds": 44.463
+    },
+    {
+      "id": "v5b3eec207c14",
+      "inputSha256": "5b3eec207c147b6803d0efa5903addee2424051a1767236729d03480c376f362",
+      "source": {
+        "file": "videos/v5b3eec207c14.mp4",
+        "id": "v5b3eec207c14",
+        "media": "video",
+        "label": "real",
+        "variant": "original",
+        "generator": "",
+        "license": "CC BY-SA 4.0",
+        "author": "Manfred Werner (WMAT)",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Schneekugel_Wikipedia25_WMAT-2026_B.webm",
+        "groundTruthLabel": "camera_original",
+        "priorSmoke": false
+      },
+      "profile": "same eight JPEGs, GPTTrace nonstandard eight-frame median, published served threshold unchanged; VTC official eight-frame research profile",
+      "sceneCuts": [],
+      "shotCount": 1,
+      "shot": [
+        0,
+        299
+      ],
+      "sampledFrameIndices": [
+        0,
+        43,
+        85,
+        128,
+        171,
+        214,
+        256,
+        299
+      ],
+      "sampledTimestamps": [
+        0.0,
+        1.433333,
+        2.833333,
+        4.266667,
+        5.7,
+        7.133333,
+        8.533333,
+        9.966667
+      ],
+      "frameSha256": [
+        "b4c82ae4132e7eb86104905c26af93de81636ae9ef70b9797f647ace663dc167",
+        "30e0d6a9899f57e095f2c2d9c6c01f0891d655bd9f1fa84bb424bbe73c27009a",
+        "cc88e20de518f2ed9902a43c9cf52aa21500b2c2e03421f9f2a0c297a6eae299",
+        "121db39f4df2f26eca8c02c4baca58b1f7621b1d28b668730b95c8952127e5fd",
+        "13b7fcf536708c7b89c64ddabd0f05fd6450eede66dd86bf244e35043feb0097",
+        "ca921c888c5a6f8fb712101582b8ab771144ef5c85b2fdd80571def92a2f0992",
+        "f990ddefccf7f2b770af81db121ac636499040f6bb95ba129f8fae82cc179c30",
+        "0faf6ba1630854ea13a330eab66765ddd824cf924d84a2aa519bd550d678d18b"
+      ],
+      "preprocessSeconds": 4.666,
+      "vtc": {
+        "rawLogit": 3.933682918548584,
+        "score": 0.9808042645454407,
+        "flagged": true,
+        "threshold": 0.5,
+        "elapsedSeconds": 0.042
+      },
+      "gpttrace": {
+        "medianLogit": -2.7306020259857178,
+        "perFrameLogits": [
+          -0.9287211298942566,
+          -2.930201292037964,
+          -3.0508110523223877,
+          -2.5076515674591064,
+          -2.0333311557769775,
+          -2.6989905834198,
+          -2.937885046005249,
+          -2.7622134685516357
+        ],
+        "threshold": 2.0797,
+        "flagged": false,
+        "elapsedSeconds": 40.159
+      },
+      "totalSeconds": 44.867
+    },
+    {
+      "id": "v1ebcbbc210b8",
+      "inputSha256": "1ebcbbc210b80ed490c68a66e011caeec430097ff504f0aace01431f737457ec",
+      "source": {
+        "file": "videos/v1ebcbbc210b8.mp4",
+        "id": "v1ebcbbc210b8",
+        "media": "video",
+        "label": "ai",
+        "variant": "original",
+        "generator": "pixverse-v6",
+        "license": "CC BY 4.0 (WasItAIGenerated)",
+        "author": "WasItAIGenerated",
+        "source_url": "",
+        "groundTruthLabel": "ai_generated",
+        "priorSmoke": false
+      },
+      "profile": "same eight JPEGs, GPTTrace nonstandard eight-frame median, published served threshold unchanged; VTC official eight-frame research profile",
+      "sceneCuts": [],
+      "shotCount": 1,
+      "shot": [
+        0,
+        120
+      ],
+      "sampledFrameIndices": [
+        0,
+        17,
+        34,
+        51,
+        69,
+        86,
+        103,
+        120
+      ],
+      "sampledTimestamps": [
+        0.0,
+        0.708333,
+        1.416667,
+        2.125,
+        2.875,
+        3.583333,
+        4.291667,
+        5.0
+      ],
+      "frameSha256": [
+        "fdeab89ae3f725d38a1225dceef3dfe1224becb1f0950a004e6478dac72448a5",
+        "a092552b928fe019847f724b644c861a0f5f3484aa3a40afc5e0920433b5b3a1",
+        "caeb36aa20022aacef9a38bfa721911ae69ca29b984349b04b0c2ba0dc92d5d2",
+        "678f48750f23a7bbb01e6c2d6446d58f2197f0f996cf5e7809cec62f0555402c",
+        "339fdb44bcf88fff56a40daadbbcd82c329faa178b5325e521a6797279b85638",
+        "eb52d3e8201e5ff8515b473c58accc65315c8f314ed19738db6feb0be312fcb2",
+        "af0eefe5d3447257ec08b27b5b1281fd14c1c427e812ac4384dabba063a61a0c",
+        "fd08f377dc695326e659b576bfb2fc753ff15cf940e4952051d0a9eefc88fb4f"
+      ],
+      "preprocessSeconds": 1.564,
+      "vtc": {
+        "rawLogit": 11.638383865356445,
+        "score": 0.9999911785125732,
+        "flagged": true,
+        "threshold": 0.5,
+        "elapsedSeconds": 0.036
+      },
+      "gpttrace": {
+        "medianLogit": 6.214850664138794,
+        "perFrameLogits": [
+          5.124942779541016,
+          6.460758209228516,
+          6.4982781410217285,
+          6.399680137634277,
+          6.374913215637207,
+          6.054788112640381,
+          5.778982639312744,
+          5.705296993255615
+        ],
+        "threshold": 2.0797,
+        "flagged": true,
+        "elapsedSeconds": 38.648
+      },
+      "totalSeconds": 40.247
+    },
+    {
+      "id": "va834d1d27c72",
+      "inputSha256": "a834d1d27c72d0402f80917f22af6cad28954c0f3f0873e217e69878bb7090ec",
+      "source": {
+        "file": "videos/va834d1d27c72.mp4",
+        "id": "va834d1d27c72",
+        "media": "video",
+        "label": "ai",
+        "variant": "original",
+        "generator": "hunyuan-1.5",
+        "license": "CC BY 4.0 (WasItAIGenerated)",
+        "author": "WasItAIGenerated",
+        "source_url": "",
+        "groundTruthLabel": "ai_generated",
+        "priorSmoke": false
+      },
+      "profile": "same eight JPEGs, GPTTrace nonstandard eight-frame median, published served threshold unchanged; VTC official eight-frame research profile",
+      "sceneCuts": [],
+      "shotCount": 1,
+      "shot": [
+        0,
+        120
+      ],
+      "sampledFrameIndices": [
+        0,
+        17,
+        34,
+        51,
+        69,
+        86,
+        103,
+        120
+      ],
+      "sampledTimestamps": [
+        0.0,
+        0.708333,
+        1.416667,
+        2.125,
+        2.875,
+        3.583333,
+        4.291667,
+        5.0
+      ],
+      "frameSha256": [
+        "c3f9a3c27d215701a51209b075af7af3ce1f97c5a870a1f2bcd4aa3314ff0961",
+        "84848ed8df7b2e1256b94da031c1e06e7be918f923615a1b06d5448b5a28dc3a",
+        "ee5a4b500182afbabe45960de8258f6d77f0cea498122070df8c170452f06d33",
+        "d968e74e899c1d924858b340a39fff1d18bb80d71b4ffea4c081c78421ce3e1f",
+        "2ba5cd23a6724556d09dc49333d2bc854afbf9a4c7cf8c1565e03464cb7be32f",
+        "2815f9930468f8be251a6a029847e2cf93de7e8d4862b44accb99b06d257b53a",
+        "2b19a0894626de360f619ad050586419ca25349a6effc7bae3e60472af6d7437",
+        "c6484bc746a044c5c826e3d361d0bfc2fda19554bd8ebacbb5b9a2006bcc038d"
+      ],
+      "preprocessSeconds": 0.926,
+      "vtc": {
+        "rawLogit": 2.1956911087036133,
+        "score": 0.8998618721961975,
+        "flagged": true,
+        "threshold": 0.5,
+        "elapsedSeconds": 0.042
+      },
+      "gpttrace": {
+        "medianLogit": 6.2094104290008545,
+        "perFrameLogits": [
+          6.355254173278809,
+          6.2925567626953125,
+          6.236122131347656,
+          6.182698726654053,
+          6.352562427520752,
+          5.9106550216674805,
+          5.5882368087768555,
+          4.947536468505859
+        ],
+        "threshold": 2.0797,
+        "flagged": true,
+        "elapsedSeconds": 39.18
+      },
+      "totalSeconds": 40.147
+    },
+    {
+      "id": "v368dfe5ff881",
+      "inputSha256": "368dfe5ff8812d96189fec8ccf38884290cecac4f41e6983ac45af7ec448c23d",
+      "source": {
+        "file": "videos/v368dfe5ff881.mp4",
+        "id": "v368dfe5ff881",
+        "media": "video",
+        "label": "ai",
+        "variant": "original",
+        "generator": "luma-ray-3.2",
+        "license": "CC BY 4.0 (WasItAIGenerated)",
+        "author": "WasItAIGenerated",
+        "source_url": "",
+        "groundTruthLabel": "ai_generated",
+        "priorSmoke": false
+      },
+      "profile": "same eight JPEGs, GPTTrace nonstandard eight-frame median, published served threshold unchanged; VTC official eight-frame research profile",
+      "sceneCuts": [],
+      "shotCount": 1,
+      "shot": [
+        0,
+        120
+      ],
+      "sampledFrameIndices": [
+        0,
+        17,
+        34,
+        51,
+        69,
+        86,
+        103,
+        120
+      ],
+      "sampledTimestamps": [
+        0.0,
+        0.708333,
+        1.416667,
+        2.125,
+        2.875,
+        3.583333,
+        4.291667,
+        5.0
+      ],
+      "frameSha256": [
+        "31b3f30801835d4be5a7f5da4f4b762400d9b50ac40409ca2ff91918e56a8911",
+        "9dfff5007a656a2ca0c2269826fbcb78bfef49e7ab21c948e542e9851a578fd3",
+        "19134717b07f758a15ab9636de8e0d19609f449c7cd9bb6c61575551575bfe57",
+        "4eb558a5da459000fbf1f00fe888e51c1ca005e2776aed9b857759be5a16d9b7",
+        "a26d0f7a689747937c9a23d7433b9d911a3bcbf78a4dbd6b887c31c049217aa4",
+        "2eae5b0acb84d1d2cf7837ea63347ef1c3f4f9c38da6ce12fa51d0a372c0a4ca",
+        "439c32a106b1211079588faa4f961ca8aed7f4109966d944d92abea41032bc34",
+        "0f69dd02e11391a147c33414a8b67c9da5151494fd2835dced0dabef2e6902ec"
+      ],
+      "preprocessSeconds": 1.356,
+      "vtc": {
+        "rawLogit": 9.425628662109375,
+        "score": 0.9999194145202637,
+        "flagged": true,
+        "threshold": 0.5,
+        "elapsedSeconds": 0.053
+      },
+      "gpttrace": {
+        "medianLogit": 6.35291600227356,
+        "perFrameLogits": [
+          4.753192901611328,
+          6.299195289611816,
+          6.497134685516357,
+          6.6808576583862305,
+          6.293049335479736,
+          6.406636714935303,
+          6.512562274932861,
+          5.803909778594971
+        ],
+        "threshold": 2.0797,
+        "flagged": true,
+        "elapsedSeconds": 40.033
+      },
+      "totalSeconds": 41.442
+    }
+  ]
+}
