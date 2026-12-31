@@ -1,12 +1,12 @@
 {
   "status": "partial",
-  "observedResults": 8,
+  "observedResults": 13,
   "expectedResults": 20,
   "protocol": "Exact same 20 public benchmark IDs, author labels and 8 sample indices; 240px short side H264 ultrafast CRF34 native FPS video-only, 448 center crop JPEG q95, pinned original GPTTrace per-frame graph SHA ef347d40d026370900653ab707e1dd66087af5686593eecb0b19a6b1c5d90819, threshold 2.0797. Process interruption required reproduction; original clips same hash prefixes previously verified silent. No generalized accuracy claim.",
   "counts": {
-    "ai_generated:False": 3,
+    "ai_generated:False": 4,
     "ai_generated:True": 2,
-    "camera_original:False": 1,
+    "camera_original:False": 5,
     "conventional_edit_or_cgi:False": 2
   },
   "results": [
@@ -115,6 +115,61 @@
         "compressed_sha256": "62cffe2ced8056d3337f8147e4a1954a07bfcf987ffd80550e750f9b153201f6",
         "dimensions": [
           360,
+          240
+        ],
+        "compression": "H264 CRF34 ultrafast native fps short-side 240, 448 center crop JPEG q95 sampling"
+      }
+    },
+    {
+      "id": "v1e723ebf3a8e",
+      "label": "camera_original",
+      "model": "fp16-compressed",
+      "median_logit": -3.0931588411331177,
+      "flagged": false,
+      "frame_logits": [
+        -0.44715601205825806,
+        -3.18005633354187,
+        -2.841794013977051,
+        -3.3138527870178223,
+        -3.0681662559509277,
+        -3.373969316482544,
+        -2.7791593074798584,
+        -3.1181514263153076
+      ],
+      "threshold": 2.0797,
+      "seconds": 60.477458321000086,
+      "peak_rss_kib": 1938892,
+      "sample_sha256": [
+        "640b48f67028eb742d0b4f6f6495b074c55b4600257096c9f15c2436150ea77f",
+        "4bacaac93603b621c4b9e6380baf02cf55b30492c816c1325b86ee31641b6f6e",
+        "8ce05ea2d1cf4a148a045349ea21a222d3cffeb74a0e04866274501104dc1a23",
+        "45806b337e56e390e82cbbe0c49172f7282802d88c51a1563012ef0370919cad",
+        "a13fca57803d5eef1cbdadb2fa2b641f01acb681413539480044fbb58fbd5fe3",
+        "bf33f00b320962266e3c39c69280a2c890d48588524b531b84bfc265b302ebb3",
+        "a3c0e00f15f4e0c56a1970eec0529a3dcf8c44cab83eca81bd8db2ef5b641a19",
+        "7aa3c14fe1da2a64ae75079c6e0bbbf8fa3ba14438c3255dd8037e90be711c3c"
+      ],
+      "metadata": {
+        "id": "v1e723ebf3a8e",
+        "label": "camera_original",
+        "license": "CC BY-SA 4.0",
+        "author": "Angulidayaaluta",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Jane_pouring_beer.webm",
+        "generator": "",
+        "indices": [
+          0,
+          43,
+          85,
+          128,
+          171,
+          214,
+          256,
+          299
+        ],
+        "source_sha256": "1e723ebf3a8e78b62706875b37c9522a305a3515566bae42f27b2004b6a4e312",
+        "compressed_sha256": "b85c7d00dc4d4e938f278953fdd62460518acd6c6400b50f43642a1858e2b7a3",
+        "dimensions": [
+          426,
           240
         ],
         "compression": "H264 CRF34 ultrafast native fps short-side 240, 448 center crop JPEG q95 sampling"
@@ -231,6 +286,61 @@
       }
     },
     {
+      "id": "v3fae73976c72",
+      "label": "ai_generated",
+      "model": "fp16-compressed",
+      "median_logit": -2.0632246136665344,
+      "flagged": false,
+      "frame_logits": [
+        -2.711277723312378,
+        -3.0237040519714355,
+        -2.696293830871582,
+        -1.7328568696975708,
+        -0.9347978830337524,
+        -1.3010751008987427,
+        -0.796785831451416,
+        -2.393592357635498
+      ],
+      "threshold": 2.0797,
+      "seconds": 72.6044733230001,
+      "peak_rss_kib": 1938892,
+      "sample_sha256": [
+        "252a6cb3ee08ad95085f24865212dd830d8847c2fc27c9cd25e46e7e14278a43",
+        "15a550727dc377953b41ff4fb2407be8d2d22071ede891febff657cd707a91ec",
+        "21057fb9ff33e69ab67c394f977e5c4b2c3aff461f400894e3c77ba55e885141",
+        "28a37b797984b2e621df8a11918e597b1bc8cf037f0e1a1dd53051405478b751",
+        "253716671dbc68fccc728235980c8c687c4b9a22556f62309eb53956e181dbcb",
+        "2fb12f9d6af6932375129c9e74fed4e231be1194fc1c7ca6bb7f121c9100edca",
+        "7e18104cc23318a3570261e6291ae47691d6f152fe4603087baa15ce25f367a5",
+        "019df61b3472086ce40fa93eb872fd79986c3f75913fe25fc701d36e11a75351"
+      ],
+      "metadata": {
+        "id": "v3fae73976c72",
+        "label": "ai_generated",
+        "license": "CC BY 4.0 (WasItAIGenerated)",
+        "author": "WasItAIGenerated",
+        "source_url": "",
+        "generator": "luma-ray-3.2",
+        "indices": [
+          0,
+          17,
+          34,
+          51,
+          69,
+          86,
+          103,
+          120
+        ],
+        "source_sha256": "3fae73976c724425caa902f85d5e77e62c6e57883f5068cb8f77a8fd2e91d4f3",
+        "compressed_sha256": "71f5df92057c92b65ff02fa9df99fe448989d715dffcdc455043cfbbff8346b4",
+        "dimensions": [
+          240,
+          320
+        ],
+        "compression": "H264 CRF34 ultrafast native fps short-side 240, 448 center crop JPEG q95 sampling"
+      }
+    },
+    {
       "id": "v480eb6a7893c",
       "label": "camera_original",
       "model": "fp16-compressed",
@@ -341,6 +451,116 @@
       }
     },
     {
+      "id": "vb90ed88c28e1",
+      "label": "camera_original",
+      "model": "fp16-compressed",
+      "median_logit": -3.0696979761123657,
+      "flagged": false,
+      "frame_logits": [
+        -3.598379135131836,
+        -3.2921881675720215,
+        -3.00638484954834,
+        -3.4676921367645264,
+        -3.1026864051818848,
+        -1.5608956813812256,
+        -3.0367095470428467,
+        -2.864710807800293
+      ],
+      "threshold": 2.0797,
+      "seconds": 65.821201255,
+      "peak_rss_kib": 1938892,
+      "sample_sha256": [
+        "cb32bc65f2519bbfffc120388d174f7cb2cf362ad78dc10eb060946125ad7763",
+        "5c04563115cadb998450e93e05ffb415ad54784213db3db3d61ab360e7c96c2f",
+        "21ef48e883f2737cc318b51b9e9d5cc3eab2e5d9032ae59f744e9ce35ffb1432",
+        "d09138f2f29ff13992360302184d9a0832f2762a6c637adea4fbf70099a7c696",
+        "9c4edb137e0463f2b68fe17cb91699354d92de6baadb245044e4aff743c69fd8",
+        "de4b3ba6622eb888b77b79bfe6a61813bb517950569171b3e430d4de2784a8c5",
+        "b3b195e27b09050264761704203646d2b24c6f1d03f9fe8c513025877f575d71",
+        "5924bca1eb526d66d3739175c6403c75e5757630147a63f6d570e52c3e5ea13f"
+      ],
+      "metadata": {
+        "id": "vb90ed88c28e1",
+        "label": "camera_original",
+        "license": "CC0",
+        "author": "Mojmir Churavy",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Plastika_Very_Caslavske_od_Davida_Cerneho.webm",
+        "generator": "",
+        "indices": [
+          0,
+          21,
+          43,
+          64,
+          85,
+          106,
+          128,
+          149
+        ],
+        "source_sha256": "b90ed88c28e1be1c844070405f3945ff048a419c33a27f20cf23f9750ecbe664",
+        "compressed_sha256": "654316445f143fddac99047006abb14cdade64847b712730193dcfea1805203f",
+        "dimensions": [
+          240,
+          320
+        ],
+        "compression": "H264 CRF34 ultrafast native fps short-side 240, 448 center crop JPEG q95 sampling"
+      }
+    },
+    {
+      "id": "vc8c3f6d8248d",
+      "label": "camera_original",
+      "model": "fp16-compressed",
+      "median_logit": -0.7929536700248718,
+      "flagged": false,
+      "frame_logits": [
+        0.5970660448074341,
+        -0.576461672782898,
+        -1.0146571397781372,
+        -1.1884797811508179,
+        -2.124588966369629,
+        -1.0094456672668457,
+        0.5469686388969421,
+        -0.5486958622932434
+      ],
+      "threshold": 2.0797,
+      "seconds": 59.020479721000015,
+      "peak_rss_kib": 1938892,
+      "sample_sha256": [
+        "f0e3cff2fa3e41585e4628d3ec186551d86ea3acfcb3d926a7df22da9193b384",
+        "e194f10c44e17f64f7379ae689953f73638a38b7ebc7e6b51734531c6f1098be",
+        "46ec1503128e762313c5ee597e21c331b006ee9a03f3d5125cb391a435859b75",
+        "18a6f951d7444dd7d22071a33e1f6277556eb2a6e7170f5afaf2da6f9396cc3c",
+        "b1f74aa80fc4a59ee416f0abe907cd48f01bcf181a66a0efff9919be6feecd22",
+        "17b5f9eedb5154547f15bdcbf89b4690ade2108b54e2d60a543418cf9224ea44",
+        "a42607dc0834c11f371479308281bac5d470a7ba7a2236a748a722fd98443265",
+        "7c14ba02bf43509ad6831f5caf5cda50c77d699688caa6562bc636c902853970"
+      ],
+      "metadata": {
+        "id": "vc8c3f6d8248d",
+        "label": "camera_original",
+        "license": "CC BY 3.0",
+        "author": "@shananphotos",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_a_kangaroo_mob_at_Point_Addis,_Victoria,_Australia.webm",
+        "generator": "",
+        "indices": [
+          0,
+          34,
+          68,
+          102,
+          136,
+          170,
+          204,
+          238
+        ],
+        "source_sha256": "c8c3f6d8248d85b0f417235c67214342b1a71281be2dbb64cc322db8f12308a7",
+        "compressed_sha256": "0074c1e291e3d9f085a4c62c21b2309f7f6f184216c693d22575781a258d7ff4",
+        "dimensions": [
+          426,
+          240
+        ],
+        "compression": "H264 CRF34 ultrafast native fps short-side 240, 448 center crop JPEG q95 sampling"
+      }
+    },
+    {
       "id": "vd39cda96f08e",
       "label": "conventional_edit_or_cgi",
       "model": "fp16-compressed",
@@ -388,6 +608,61 @@
         ],
         "source_sha256": "d39cda96f08ec4d2c77ff2f06308054454c15dd55f21089de1e0ebf5ae6b188f",
         "compressed_sha256": "92b7a5d8bb6195dfe6e1a980188aabb4307b63d23dca714536a24404b735d558",
+        "dimensions": [
+          426,
+          240
+        ],
+        "compression": "H264 CRF34 ultrafast native fps short-side 240, 448 center crop JPEG q95 sampling"
+      }
+    },
+    {
+      "id": "ve2ea5fe29e63",
+      "label": "camera_original",
+      "model": "fp16-compressed",
+      "median_logit": -2.3573949337005615,
+      "flagged": false,
+      "frame_logits": [
+        -1.1886680126190186,
+        -2.7546839714050293,
+        -2.7602572441101074,
+        -2.439239740371704,
+        -1.728979468345642,
+        -2.275550127029419,
+        -1.9647310972213745,
+        -2.7559988498687744
+      ],
+      "threshold": 2.0797,
+      "seconds": 77.76026974000001,
+      "peak_rss_kib": 1938892,
+      "sample_sha256": [
+        "77e1088d02c61b5f95e50c58f7d5fa5d81930f8206c47dcf4d24c13f8ec4c625",
+        "6e2d1fd7f46cc983fa6ff9f5f6c9a1e9874f22a46b14e27e8ed0466f99ce45f0",
+        "f312cb23edf308f7ca3ae742acf441eaf18641f16b15a329a605ebc545d4a07c",
+        "3d2b3b5ab4c9064698389f50101a291a18d8f673ee85ddddc12b96f33c5aae1d",
+        "77818fd1dec875569d36066fa65e0312a06970b589c9baffdeba77f3a9119d39",
+        "1966f81c47f4c2c298044f3244f6c19e4a4cc1a7b1d7663a4f037a7152b3c3a9",
+        "8a01942143575d542ebbe914b1f76d160db200c5aea7a1c735c07a8de170a95b",
+        "06419d3c8409b3ec0df1d07df1ac18030ab828588ea1e87accdc08c3c9b0f4a0"
+      ],
+      "metadata": {
+        "id": "ve2ea5fe29e63",
+        "label": "camera_original",
+        "license": "CC BY-SA 4.0",
+        "author": "-stk",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Photovoltaics_on_the_former_SpoSo-Building_2024.webm",
+        "generator": "",
+        "indices": [
+          0,
+          43,
+          85,
+          128,
+          171,
+          214,
+          256,
+          299
+        ],
+        "source_sha256": "e2ea5fe29e63a346c70f8cef3bc10aff29269d4f63b8e4b7507d0adbff878bd9",
+        "compressed_sha256": "cf071a24c878e680ef1cf81c35778ea5d58bdb759ae58692347de5ee4cce3477",
         "dimensions": [
           426,
           240
@@ -450,5 +725,149 @@
         "compression": "H264 CRF34 ultrafast native fps short-side 240, 448 center crop JPEG q95 sampling"
       }
     }
-  ]
+  ],
+  "legacyControls": [
+    {
+      "id": "Apollo8Launch",
+      "source": {
+        "title": "File:Apollo8Launch.ogv",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/1/17/Apollo8Launch.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "reference": "https://commons.wikimedia.org/wiki/File:Apollo8Launch.ogv",
+        "license": {
+          "value": "Public domain",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "sha256": "1a688fa3250a32e18062d0949ae1a6f6efd664aa0d74d6e2f727229e67430513",
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_type": "video",
+              "width": 320,
+              "height": 240
+            }
+          ],
+          "format": {
+            "duration": "230.096533"
+          }
+        }
+      },
+      "known_label": "historical_non_generated",
+      "median_logit": -3.3463692665100098,
+      "flagged": false,
+      "threshold": 2.0797,
+      "logits": [
+        -3.3896079063415527,
+        -3.3366408348083496,
+        -3.166231155395508,
+        -3.3409476280212402,
+        -3.377262592315674,
+        -3.3604798316955566,
+        -3.350008726119995,
+        -3.3427298069000244
+      ],
+      "startSeconds": 110.0482665,
+      "frames": 8,
+      "sampleFps": 1,
+      "seconds": 92.95025241899998,
+      "peakRssKiB": 1938260
+    },
+    {
+      "id": "Controlled Impact Demonstration",
+      "source": {
+        "title": "File:Controlled Impact Demonstration.ogv",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/0/09/Controlled_Impact_Demonstration.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "reference": "https://commons.wikimedia.org/wiki/File:Controlled_Impact_Demonstration.ogv",
+        "license": {
+          "value": "Public domain",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "sha256": "2a053c9a109003bcd73341a8a15bdf8db861d4257eb0b3f0da8bcb5eebe56dc6",
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_type": "video",
+              "width": 320,
+              "height": 240
+            }
+          ],
+          "format": {
+            "duration": "28.400000"
+          }
+        }
+      },
+      "known_label": "historical_non_generated",
+      "median_logit": -3.1336904764175415,
+      "flagged": false,
+      "threshold": 2.0797,
+      "logits": [
+        -3.6112451553344727,
+        -3.5927586555480957,
+        -3.5598278045654297,
+        -3.448390007019043,
+        -2.721920967102051,
+        -2.81899094581604,
+        -2.614387273788452,
+        -2.156344413757324
+      ],
+      "startSeconds": 9.2,
+      "frames": 8,
+      "sampleFps": 1,
+      "seconds": 100.44926272299995,
+      "peakRssKiB": 1938260
+    },
+    {
+      "id": "Le livre magique (1900)",
+      "source": {
+        "title": "File:Le livre magique (1900).ogv",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/5/53/Le_livre_magique_%281900%29.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "reference": "https://commons.wikimedia.org/wiki/File:Le_livre_magique_(1900).ogv",
+        "license": {
+          "value": "Public domain",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "sha256": "867690e85c147d7a844407377ecc0c2b099b83c4d6a743b3e0c6c19f4a677fd8",
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_type": "video",
+              "width": 496,
+              "height": 360
+            }
+          ],
+          "format": {
+            "duration": "157.791667"
+          }
+        }
+      },
+      "known_label": "historical_non_generated",
+      "median_logit": -3.111111879348755,
+      "flagged": false,
+      "threshold": 2.0797,
+      "logits": [
+        -3.1497268676757812,
+        -3.270944833755493,
+        -2.6709647178649902,
+        -3.4285941123962402,
+        -3.0724968910217285,
+        -3.0122179985046387,
+        -3.544973373413086,
+        -2.0723044872283936
+      ],
+      "startSeconds": 73.8958335,
+      "frames": 8,
+      "sampleFps": 1,
+      "seconds": 103.258596421,
+      "peakRssKiB": 1938260
+    }
+  ],
+  "expectedLegacyControls": 5
 }
