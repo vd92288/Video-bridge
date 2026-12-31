@@ -1,7 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { youtubeEvidenceLinks, validateSegmentWindows, normalizeSegmentObservations } from '../public/youtube-evidence.js';
+import { youtubeEvidenceLinks, validateSegmentWindows, normalizeSegmentObservations, planSegmentWindows, segmentRequestCoverage } from '../public/youtube-evidence.js';
 
 export const STAGING = 'https://video-bridge-test.onrender.com';
 export const PROMPT = 'Describe the visual sequence from beginning to end, with at least three distinct timestamps and specific visible details at each. Distinguish observed features from interpretation. Do not quote speech or music.';
@@ -37,7 +37,8 @@ export async function validateYouTube({ url, revision, durationSeconds = null, d
     if(durationSeconds===null)throw Error('Segment review requires a reference duration.');
     evidenceWindows=validateSegmentWindows(evidenceWindows,durationSeconds);
   }
-  const report = { requestedEvidenceWindows:evidenceWindows, requestedEvidenceClaim:evidenceClaim, requestedEvidenceWindow:evidenceWindow, requestedThinkingLevel:thinkingLevel, requestedSamplingFps:samplingFps, requestedVisualDetail:detail, sourceUrl: source.href, expectedRevision: revision,
+  const expectedSegmentCoverage=evidenceWindows===null?null:segmentRequestCoverage(evidenceWindows,durationSeconds);
+  const report = { requestedSegmentCoverage:expectedSegmentCoverage, requestedEvidenceWindows:evidenceWindows, requestedEvidenceClaim:evidenceClaim, requestedEvidenceWindow:evidenceWindow, requestedThinkingLevel:thinkingLevel, requestedSamplingFps:samplingFps, requestedVisualDetail:detail, sourceUrl: source.href, expectedRevision: revision,
     checkedAt: new Date().toISOString(), referenceDurationSeconds: durationSeconds,
     transport: 'not_started', content: 'ungraded' };
   const call = async (path, init = {}, timeout = 25_000) => {
@@ -87,10 +88,11 @@ export async function validateYouTube({ url, revision, durationSeconds = null, d
       const claimMatched = report.evidenceClaim === evidenceClaim && (evidenceClaim === null ? report.claimAssessment === null : ['supported','contradicted','inconclusive'].includes(report.claimAssessment?.assessment) && typeof report.claimAssessment?.observations === 'string' && report.claimAssessment.observations.trim() && typeof report.claimAssessment?.limitations === 'string' && report.claimAssessment.limitations.trim());
       report.evidenceWindows=state.result.evidenceWindows??null;
       report.segmentObservations=state.result.segmentObservations??null;
+      report.segmentCoverage=state.result.segmentCoverage??null;
       let segmentsMatched=evidenceWindows===null?report.evidenceWindows===null&&report.segmentObservations===null:JSON.stringify(report.evidenceWindows)===JSON.stringify(evidenceWindows);
       if(evidenceWindows!==null){try{
         const checked=normalizeSegmentObservations(evidenceWindows,report.segmentObservations);
-        segmentsMatched=segmentsMatched&&JSON.stringify(checked)===JSON.stringify(report.segmentObservations);
+        segmentsMatched=segmentsMatched&&JSON.stringify(checked)===JSON.stringify(report.segmentObservations)&&JSON.stringify(report.segmentCoverage)===JSON.stringify(expectedSegmentCoverage);
       }catch{segmentsMatched=false;}}
       report.configurationMatched = segmentsMatched && Boolean(claimMatched) && windowMatched && report.analysisMode === (evidenceWindows!==null?'sampled-visual-segments':evidenceWindow === null ? 'sampled-visual-frames' : 'sampled-visual-window') && report.samplingFps === samplingFps && report.visualDetail === detail && report.thinkingLevel === thinkingLevel;
       report.outputText = state.result.outputText;
@@ -112,11 +114,11 @@ export async function validateYouTube({ url, revision, durationSeconds = null, d
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [flag, url, revision, duration, detail, fps, thinking, start, end, claim] = process.argv.slice(2);
   if (flag !== '--live' || !url || !revision) {
-    console.error('Usage: node scripts/validate-youtube.mjs --live <ordinary-public-youtube-url> <expected-staging-sha> [reference-duration-seconds] [standard|high] [1|2] [minimal|low] [window-start-seconds window-end-seconds [evidence-claim] | --segments JSON-array]');
+    console.error('Usage: node scripts/validate-youtube.mjs --live <ordinary-public-youtube-url> <expected-staging-sha> [reference-duration-seconds] [standard|high] [1|2] [minimal|low] [window-start-seconds window-end-seconds [evidence-claim] | --segments JSON-array | --planned-segments]');
     process.exitCode = 2;
   } else {
     try {
-      const report = await validateYouTube({ url, revision, durationSeconds: duration === undefined ? null : Number(duration), detail:detail || 'standard', samplingFps:fps === undefined ? 1 : Number(fps), thinkingLevel:thinking || 'minimal', evidenceWindow:start==='--segments'||(start===undefined&&end===undefined)?null:{startSeconds:Number(start),endSeconds:Number(end)}, evidenceClaim:claim??null,evidenceWindows:start==='--segments'?JSON.parse(end):null });
+      const report = await validateYouTube({ url, revision, durationSeconds: duration === undefined ? null : Number(duration), detail:detail || 'standard', samplingFps:fps === undefined ? 1 : Number(fps), thinkingLevel:thinking || 'minimal', evidenceWindow:['--segments','--planned-segments'].includes(start)||(start===undefined&&end===undefined)?null:{startSeconds:Number(start),endSeconds:Number(end)}, evidenceClaim:claim??null,evidenceWindows:start==='--segments'?JSON.parse(end):start==='--planned-segments'?planSegmentWindows(Number(duration)):null });
       console.log(JSON.stringify(report, null, 2));
       if (report.transport !== 'complete' || !report.configurationMatched) process.exitCode = 1;
     } catch (error) { console.error(error.message); process.exitCode = 2; }

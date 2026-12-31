@@ -603,3 +603,61 @@ other processing, UI/default or model change. 53 tests pass.
 Retest only after deployment of the corrected revision; if the
 provider rejects multiple URL inputs, document limitation rather
 than keep changing unrelated parameters.
+
+## v1.5.15 corrected live tests (Dec 30, 7:37–7:39 PM ET)
+
+Verified exact 88e9306ecd152055e072d34040c4c444d9caf685.
+Three successful multi-segment requests (all actual primary,
+standard detail, 1FPS, minimal, metadata matched and no
+generated timestamp links). No provider retries or fallback.
+
+| Source | Requested intervals | Seconds | Broad scope |
+| --- | --- | ---: | --- |
+| Kīlauea map | 10–14,22–26,63–66 | 5.45 | 3/3 matched |
+| Polar bear | 19–22,26–29,40–47,95–99 | 5.38 | 4/4 matched |
+| Uranus new moon | 0–6,6–12,12–17 | 5.32 | 3/3 matched |
+
+Map compared to 14 official frames: correct intro title, May
+30 and 31 maps, GIS shapefile attribution/URL. Omitted May
+28 visible at reference 22s; "only two map frames" was not
+independently established. Partial fine detail.
+
+Polar compared to 21 independent integer-second reference
+frames including end boundaries: red meat near bear's mouth
+and ice (19–22), explanatory text card (26–29), underwater
+POV/ice near surface (40–47) and closing acknowledgments
+(95–99). Correct scope and no unsupported precise credit
+names, prey identity or second bear. Broad visual segment pass;
+not whole coverage or frame-by-frame proof.
+
+Uranus: compared 18 integer-second frames 0–17 of official
+17.65s silent reference (https://science.nasa.gov/asset/webb/uranus-new-moon/).
+0–6 observation title/date/new moon S/2025 U1 and labels,
+6–12 ring/moon positions changing with UT timestamps,
+12–17 transition to correct NASA/ESA/CSA/STScI credits.
+No recurring false two-encircled-object or erroneous SETI
+claim; omitted single circled moon's actual movement but
+otherwise no material false detail found. Broad scene pass.
+Final fractional 0.65s not requested; no claim of full
+coverage. These are three tested video sources and ten broad
+matching requested scenes, not ten whole-video content passes.
+
+## v1.5.16 deterministic segment coverage and planner
+
+New pure planSegmentWindows(referenceDurationSeconds) for
+known duration 4–120s: for integer part <=60s uses 2–4
+balanced contiguous bounded windows; >60s uses four 15s
+windows spanning start to end, explicitly leaving gaps.
+Fractional tail preserved as an unrequested gap. Server
+calculates actual requested interval union (nonoverlapping),
+duration and conservative one-decimal requested percentage,
+explicit gap list. Neither percentage nor metadata proves
+provider decoded each frame. CLI probe verifies coverage
+metadata matches requested windows; no automatic links;
+scope always "not a whole-video analysis." No UI/default
+or inference behavior changes. Optional CLI --planned-segments
+instead of --segments JSON, still explicit --live required.
+
+55 offline tests pass, exhaustive integer durations 4–120,
+fractional endpoint gap and invalid input, API and probe
+coverage matching. Actual live planned-section test pending.

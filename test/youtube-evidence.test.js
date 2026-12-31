@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {youtubeEvidenceLinks,parseViewerTime,buildEvidenceWindowRequest,requestedWindowLink,validateSegmentWindows,normalizeSegmentObservations} from '../public/youtube-evidence.js';
+import {youtubeEvidenceLinks,parseViewerTime,buildEvidenceWindowRequest,requestedWindowLink,validateSegmentWindows,normalizeSegmentObservations,planSegmentWindows,segmentRequestCoverage} from '../public/youtube-evidence.js';
 const url='https://www.youtube.com/watch?v=-lmhapQ0Glk';
 test('builds click-to-verify links from timeline start times without copying model URLs',()=>{
   const text='Summary was at 12:37.\n- **00:05 - 00:20:** ice\n- **00:31:** title\n1. 1:10 — walking\n- **1:10:** duplicate\n- [01:30] credits\n- 01:99 bogus\n- 00:07:88 invalid\n- [link](https://evil.example/00:02)';
@@ -52,4 +52,22 @@ test('segment observations map only to known ids exactly once',()=>{
  const a={segmentId:'segment-1',observations:'Title.',limitations:'Sampled.'},b={segmentId:'segment-2',observations:'Map.',limitations:'Sampled.'};
  assert.deepEqual(normalizeSegmentObservations(w,[b,a]).map(x=>x.observations),['Title.','Map.']);
  for(const rows of [[a],[a,a],[a,{...b,segmentId:'other'}],[a,{...b,limitations:''}]])assert.throws(()=>normalizeSegmentObservations(w,rows));
+});
+
+test('planned segments are deterministic and fully cover integer durations up to 60s, beyond that show gaps',()=>{
+ for(let n=4;n<=120;n++){
+  const windows=planSegmentWindows(n);
+  assert.deepEqual(windows,planSegmentWindows(n));
+  const coverage=segmentRequestCoverage(windows,n);
+  assert.equal(coverage.requestedSeconds,Math.min(n,60));assert.equal(coverage.gaps.length===0,n<=60);
+  assert.equal(coverage.requestedSeconds+coverage.gaps.reduce((sum,g)=>sum+g.endSeconds-g.startSeconds,0),n);
+ }
+});
+test('fractional tails and skipped ranges remain explicit, invalid durations rejected',()=>{
+ const w=planSegmentWindows(17.65),c=segmentRequestCoverage(w,17.65);
+ assert.equal(c.requestedSeconds,17);assert.equal(c.requestedPercent,96.3);
+ assert.deepEqual(c.gaps,[{startSeconds:17,endSeconds:17.65}]);
+ const x=segmentRequestCoverage([{startSeconds:10,endSeconds:14},{startSeconds:22,endSeconds:26}],72.12);
+ assert.deepEqual(x.gaps,[{startSeconds:0,endSeconds:10},{startSeconds:14,endSeconds:22},{startSeconds:26,endSeconds:72.12}]);
+ for(const invalid of [null,NaN,3.99,120.1,'80'])assert.throws(()=>planSegmentWindows(invalid));
 });

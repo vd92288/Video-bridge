@@ -28,7 +28,7 @@ test('job API returns promptly, then exposes completion or honest failure withou
   const url = base+'/api/analyze-youtube/jobs';
   const post = (source,settings={}) => realFetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:source,...settings})});
   const health = await (await realFetch(base+'/api/health')).json();
-  assert.equal(health.version,'1.5.15');
+  assert.equal(health.version,'1.5.16');
   assert.equal(health.revision,'a'.repeat(40));
   assert.ok(health.features.includes('youtube-analysis-jobs'));
   assert.ok(health.features.includes('youtube-sampled-visual-frames'));
@@ -108,6 +108,8 @@ test('job API returns promptly, then exposes completion or honest failure withou
   const segmented=await (await realFetch(url+'/'+segmentedJob.jobId)).json();
   assert.equal(segmented.state,'complete');assert.equal(segmented.result.analysisMode,'sampled-visual-segments');
   assert.deepEqual(segmented.result.segmentObservations.map(x=>x.startSeconds),[10,22]);
+  assert.equal(segmented.result.segmentCoverage.requestedSeconds,8);
+  assert.deepEqual(segmented.result.segmentCoverage.gaps,[{startSeconds:0,endSeconds:10},{startSeconds:14,endSeconds:22},{startSeconds:26,endSeconds:100}]);
   assert.equal(requests,7);
   nextWindowClock.mock.restore();
   const page = await realFetch(base+'/');

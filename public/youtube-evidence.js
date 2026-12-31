@@ -80,3 +80,29 @@ export function normalizeSegmentObservations(windows,observations){
  }
  return windows.map(w=>({...w,...byId.get(w.segmentId)}));
 }
+
+// Deterministic review plan from known duration. Whole seconds only:
+// preserve fractional tail as an explicit uncovered interval.
+export function planSegmentWindows(referenceDurationSeconds){
+ if(!Number.isFinite(referenceDurationSeconds)||referenceDurationSeconds<4||referenceDurationSeconds>120)throw Error('Planned segment review requires a reference duration from 4 to 120 seconds.');
+ const length=Math.floor(referenceDurationSeconds);
+ let windows;
+ if(length<=60){
+  const count=Math.max(2,Math.ceil(length/15),Math.min(3,Math.floor(length/2)));
+  windows=Array.from({length:count},(_,i)=>({startSeconds:Math.floor(i*length/count),endSeconds:Math.floor((i+1)*length/count)}));
+ }else{
+  windows=Array.from({length:4},(_,i)=>{const startSeconds=Math.round((length-15)*i/3);return {startSeconds,endSeconds:startSeconds+15};});
+ }
+ return validateSegmentWindows(windows,referenceDurationSeconds);
+}
+export function segmentRequestCoverage(windows,referenceDurationSeconds){
+ if(!Number.isFinite(referenceDurationSeconds)||referenceDurationSeconds<=0||referenceDurationSeconds>120)throw Error('Coverage requires a known positive reference duration of at most 120 seconds.');
+ const ranges=validateSegmentWindows(windows,referenceDurationSeconds),gaps=[];
+ let previous=0,requestedSeconds=0;
+ for(const w of ranges){
+  if(w.startSeconds>previous)gaps.push({startSeconds:previous,endSeconds:w.startSeconds});
+  requestedSeconds+=w.endSeconds-w.startSeconds;previous=w.endSeconds;
+ }
+ if(previous<referenceDurationSeconds)gaps.push({startSeconds:previous,endSeconds:referenceDurationSeconds});
+ return {referenceDurationSeconds,requestedSeconds,requestedPercent:Math.floor(requestedSeconds/referenceDurationSeconds*1000)/10,gaps};
+}
