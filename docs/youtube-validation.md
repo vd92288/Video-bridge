@@ -684,3 +684,21 @@ to user, not represented as provider frame export.
 
 57 offline tests pass, app syntax clean. Actual browser
 example and live planned-review path still need verification.
+
+## v1.5.18 browser asset compatibility fix
+
+Confirmed exact v1.5.17 staging, but the already-used cloud
+browser initially rendered prior HTML; reload showed new
+timeline form with inactive example button even though direct
+staging app.js and helper both contained the new code. Existing
+service worker cached unversioned HTML/JS/CSS under an old
+release; server sent JS/CSS max-age=3600. This risks mixed
+versions on existing users' devices. v1.5.18 versions HTML
+script/CSS references, app's helper module import and precache
+URLs with matching revision; online navigation uses network-first
+with offline shell fallback, exact version cache keys only, worker
+updates bypass HTTP cache, JS/CSS/HTML use no-cache revalidation.
+Old cached version can require refresh once to acquire new
+worker; live browser validation pending. 57 local tests pass
+including versioned assets and cache-control headers; no live
+model calls used on this UI-only pass.

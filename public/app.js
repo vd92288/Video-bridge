@@ -1,4 +1,4 @@
-import { youtubeEvidenceLinks, buildEvidenceWindowRequest, requestedWindowLink, buildPlannedSegmentRequest, segmentReviewViewModel, recordedSegmentExample } from './youtube-evidence.js';
+import { youtubeEvidenceLinks, buildEvidenceWindowRequest, requestedWindowLink, buildPlannedSegmentRequest, segmentReviewViewModel, recordedSegmentExample } from './youtube-evidence.js?v=1.5.18';
 const $ = id => document.getElementById(id);
 const urlInput=$('videoUrl'), loadBtn=$('loadBtn'), player=$('player'), status=$('status');
 let currentSource='', frames=[], analysisMeta=null, selectedFrames=[], youtubeAnalysis=null, sourceContext='';
@@ -259,4 +259,4 @@ $('plannedReviewForm').addEventListener('submit',async event=>{
  finally{loadBtn.disabled=false;button.disabled=false;}
 });
 loadBtn.addEventListener('click',loadVideo);urlInput.addEventListener('keydown',e=>{if(e.key==='Enter')loadVideo();});$('analyzeBtn').addEventListener('click',analyze);$('closeLightbox').addEventListener('click',()=>{$('lightbox').hidden=true;});$('lightbox').addEventListener('click',e=>{if(e.target===$('lightbox'))$('lightbox').hidden=true;});
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(()=>{}));

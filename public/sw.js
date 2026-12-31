@@ -1,10 +1,16 @@
-const CACHE='video-bridge-shell-v1.5.17';
-const ASSETS=['/','/style.css','/app.js','/youtube-evidence.js','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
+const CACHE='video-bridge-shell-v1.5.18';
+const ASSETS=['/','/style.css?v=1.5.18','/app.js?v=1.5.18','/youtube-evidence.js?v=1.5.18','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS.map(asset=>new Request(asset,{cache:'reload'})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('video-bridge-shell-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
  const request=event.request;const url=new URL(request.url);
  if(request.method!=='GET'||url.origin!==self.location.origin||url.pathname.startsWith('/api/')||url.pathname.startsWith('/review/'))return;
- if(!ASSETS.includes(url.pathname))return;
- event.respondWith(caches.match(request).then(cached=>cached||fetch(request)));
+ // Load the current HTML online; only fall back to the cached version when offline.
+ if(request.mode==='navigate'&&url.pathname==='/'){
+  event.respondWith(fetch(request,{cache:'no-cache'}).catch(()=>caches.match('/')));
+  return;
+ }
+ // Never use an asset cached under a different version or unversioned URL.
+ if(!ASSETS.includes(url.pathname+url.search))return;
+ event.respondWith(caches.open(CACHE).then(cache=>cache.match(request)).then(cached=>cached||fetch(request)));
 });
