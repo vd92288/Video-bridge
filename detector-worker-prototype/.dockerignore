@@ -1,0 +1,7 @@
+__pycache__
+*.log
+smoke-results.json
+smoke.py
+*.onnx
+*.mp4
+.env
