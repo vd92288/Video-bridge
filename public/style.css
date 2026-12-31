@@ -74,3 +74,5 @@
  #publicPlayerWrap .window-source-link{padding:10px;overflow-wrap:anywhere}
  #publicPlayerWrap input{width:100%}
 }
+
+.original-integrity{overflow-wrap:anywhere}#originalDownload{display:inline-flex;align-items:center;min-height:44px;padding:10px 14px;border:1px solid #3a506d;border-radius:10px}
