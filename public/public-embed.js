@@ -79,6 +79,50 @@ export async function resolvePublicShare(requested,fetchImpl=fetch,signal=AbortS
  }
  throw Error('This share link did not redirect to an eligible public video URL. Copy the complete video link; private or login-only content is not supported.');
 }
+// Decode a bounded response body, including the post-decompression byte count.
+// Provider markup is only inspected for eligibility and is never returned.
+export const MAX_PUBLIC_EMBED_JSON_BYTES=1024*1024;
+const invalidResponse='Invalid public embed response.';
+const oversizedResponse='The platform embed response was too large. No player was loaded.';
+function cancelStream(stream){try{void stream?.cancel().catch(()=>{});}catch{}}
+export async function readPublicEmbedJson(response,signal){
+ const type=response.headers?.get('content-type')?.split(';')[0].trim().toLowerCase();
+ const length=response.headers?.get('content-length');
+ const fail=message=>{cancelStream(response.body);throw Error(message);};
+ if(signal.aborted)fail(abortMessage);
+ if(type!=='application/json'&&!/^application\/[a-z0-9.+-]+\+json$/.test(type||''))fail(invalidResponse);
+ if(length!==null&&length!==undefined){
+  if(!/^\d+$/.test(length))fail(invalidResponse);
+  if(Number(length)>MAX_PUBLIC_EMBED_JSON_BYTES)fail(oversizedResponse);
+ }
+ if(!response.body)throw Error(invalidResponse);
+ const reader=response.body.getReader();
+ const stop=()=>cancelStream(reader);
+ signal.addEventListener('abort',stop,{once:true});
+ let total=0,complete=false;
+ // Fixed maximum allocation avoids large provider payloads or arbitrarily many
+ // tiny stream chunks accumulating unbounded object overhead.
+ const bytes=new Uint8Array(MAX_PUBLIC_EMBED_JSON_BYTES);
+ try{
+  checkActive(signal);
+  while(true){
+   const {done,value}=await reader.read();checkActive(signal);
+   if(done){complete=true;break;}
+   if(!(value instanceof Uint8Array))throw Error(invalidResponse);
+   if(value.byteLength>MAX_PUBLIC_EMBED_JSON_BYTES-total)throw Error(oversizedResponse);
+   bytes.set(value,total);total+=value.byteLength;
+  }
+  try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(0,total)));}catch{throw Error(invalidResponse);}
+ }catch(error){
+  checkActive(signal);
+  if(error.message===oversizedResponse)throw error;
+  throw Error(invalidResponse);
+ }finally{
+  signal.removeEventListener('abort',stop);
+  if(!complete)stop();
+  reader.releaseLock();
+ }
+}
 export async function verifyPublicEmbed(raw,fetchImpl=fetch,signal=AbortSignal.timeout(PUBLIC_EMBED_BUDGET_MS)){
  const result=await resolvePublicShare(parsePlayerInput(raw),fetchImpl,signal);checkActive(signal);
  if(!['facebook','instagram'].includes(result.provider))return {...result,eligibility:'provider_player_only'};
@@ -86,10 +130,11 @@ export async function verifyPublicEmbed(raw,fetchImpl=fetch,signal=AbortSignal.t
  endpoint.searchParams.set('url',result.sourceUrl);
  endpoint.searchParams.set('omitscript','true');
  endpoint.searchParams.set('maxwidth','550');
- let response;
- try{response=await fetchImpl(endpoint.href,{signal:perRequest(signal,15000),redirect:'error',credentials:'omit',headers:{accept:'application/json'}});}catch{checkActive(signal);throw Error('The public embed service could not be reached. No player was loaded.');}
- checkActive(signal);if(!response.ok)throw Error('The platform did not return public embed permission or availability (HTTP '+response.status+'). Try the original post or another publicly embeddable link.');
- let data;try{data=await response.json();}catch{checkActive(signal);throw Error('Invalid public embed response.');}
+ let response;const requestSignal=perRequest(signal,15000);
+ try{response=await fetchImpl(endpoint.href,{signal:requestSignal,redirect:'error',credentials:'omit',headers:{accept:'application/json'}});}catch{checkActive(signal);throw Error('The public embed service could not be reached. No player was loaded.');}
+ if(signal.aborted){cancelStream(response.body);checkActive(signal);}
+ if(!response.ok){cancelStream(response.body);throw Error('The platform did not return public embed permission or availability (HTTP '+response.status+'). Try the original post or another publicly embeddable link.');}
+ const data=await readPublicEmbedJson(response,requestSignal);
  checkActive(signal);
  // Only check the provider's presentation response; never return or execute its
  // HTML, collect metadata for analytics, or extract/download the media.

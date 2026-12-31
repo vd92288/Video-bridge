@@ -1,4 +1,4 @@
-import {SOURCE,FIXTURES,pickFixture,validateSource,fetchBounded,inspectInput} from './frame-core.js?v=1.5.45';
+import {SOURCE,FIXTURES,pickFixture,validateSource,fetchBounded,inspectInput} from './frame-core.js?v=1.5.46';
 export {SOURCE,FIXTURES,pickFixture,validateSource};
 // Two independently verified video-only publisher sources. No social embed extraction.
 // The website saves a local file, not a ChatGPT mobile upload. Keep a

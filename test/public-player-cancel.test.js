@@ -29,8 +29,9 @@ test('late redirect after a cancelled HEAD cannot start a new hop or Meta call',
 });
 test('cancel after response headers but before response body blocks late embed markup',async()=>{
  const c=new AbortController(),d=deferred(),started=deferred();let signal;
- const pending=verifyPublicEmbed(reel,async(url,opts)=>{signal=opts.signal;assert.equal(opts.credentials,'omit');return {ok:true,json:()=>{started.resolve();return d.promise;}};},c.signal);
- await started.promise;c.abort();assert.ok(signal.aborted);d.resolve({provider_name:'Facebook',html:'<iframe/>'});await assert.rejects(pending,/cancelled or timed out/);
+ let cancelled=false;
+ const pending=verifyPublicEmbed(reel,async(url,opts)=>{signal=opts.signal;assert.equal(opts.credentials,'omit');return new Response(new ReadableStream({pull(){started.resolve();return d.promise;},cancel(){cancelled=true;}}),{headers:{'content-type':'application/json'}});},c.signal);
+ await started.promise;c.abort();assert.ok(signal.aborted);d.resolve();await assert.rejects(pending,/cancelled or timed out/);assert.equal(cancelled,true);
 });
 test('server cancels active provider fetch after HTTP client disconnects',async t=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));

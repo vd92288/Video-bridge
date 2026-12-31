@@ -18,14 +18,14 @@ test('rejects deceptive hosts, credentials, arbitrary remote links, short share 
 });
 test('only fixed official Meta embed endpoints are queried without credentials and markup is not returned',async()=>{
  const f=await verifyPublicEmbed('https://www.facebook.com/FacebookDevelopers/videos/10152454700553553/',async(url,opts)=>{
-  const u=new URL(url);assert.equal(u.origin,'https://graph.facebook.com');assert.equal(u.pathname,'/v27.0/oembed_video');assert.equal(u.searchParams.get('access_token'),null);assert.equal(u.searchParams.get('omitscript'),'true');assert.equal(opts.redirect,'error');return {ok:true,json:async()=>({provider_name:'Facebook',html:'<div>Remote markup</div>'})};
+  const u=new URL(url);assert.equal(u.origin,'https://graph.facebook.com');assert.equal(u.pathname,'/v27.0/oembed_video');assert.equal(u.searchParams.get('access_token'),null);assert.equal(u.searchParams.get('omitscript'),'true');assert.equal(opts.redirect,'error');return Response.json({provider_name:'Facebook',html:'<div>Remote markup</div>'});
  });
  assert.equal(f.eligibility,'embed_markup_available');assert.equal(f.html,undefined);
- const i=await verifyPublicEmbed('https://www.instagram.com/p/fA9uwTtkSN/',async(url)=>{assert.match(url,/instagram_oembed/);return {ok:true,json:async()=>({provider_name:'Instagram',html:'<blockquote>Remote HTML</blockquote>'})};});assert.equal(i.eligibility,'embed_markup_available');
+ const i=await verifyPublicEmbed('https://www.instagram.com/p/fA9uwTtkSN/',async(url)=>{assert.match(url,/instagram_oembed/);return Response.json({provider_name:'Instagram',html:'<blockquote>Remote HTML</blockquote>'});});assert.equal(i.eligibility,'embed_markup_available');
 });
 test('provider failure is surfaced; no credential retry or raw media fetch',async()=>{
  let attempts=0;await assert.rejects(verifyPublicEmbed('https://www.facebook.com/FacebookDevelopers/videos/10152454700553553/',async()=>{attempts++;return {ok:false,status:403};}),/HTTP 403/);assert.equal(attempts,1);
- await assert.rejects(verifyPublicEmbed('https://www.instagram.com/p/fA9uwTtkSN/',async()=>({ok:true,json:async()=>({provider_name:'Other',html:'<script>x</script>'})})),/supported embed markup/);
+ await assert.rejects(verifyPublicEmbed('https://www.instagram.com/p/fA9uwTtkSN/',async()=>Response.json({provider_name:'Other',html:'<script>x</script>'})),/supported embed markup/);
  const t=await verifyPublicEmbed('https://www.tiktok.com/@scout2015/video/6718335390845095173',async()=>assert.fail('No network request for deterministic player'));assert.equal(t.eligibility,'provider_player_only');
 });
 test('public player and widget isolate provider sources and do not loosen analysis CSP',async t=>{
@@ -66,7 +66,7 @@ test('mobile share URLs resolve only using bounded same-provider public redirect
  const share=parsePlayerInput('https://www.facebook.com/share/v/181GduKLPn/?tracking=secret');assert.equal(share.shareLink,true);assert.equal(share.sourceUrl,'https://www.facebook.com/share/v/181GduKLPn/');
  const urls=[];const result=await verifyPublicEmbed(share.sourceUrl,async(url,opts)=>{urls.push(url);
   if(url===share.sourceUrl){assert.equal(opts.method,'HEAD');assert.equal(opts.redirect,'manual');assert.equal(opts.credentials,'omit');return new Response(null,{status:302,headers:{location:'https://www.facebook.com/reel/1259297086299723/?rdid=x'}});}
-  assert.match(url,/^https:\/\/graph\.facebook\.com\//);return {ok:true,json:async()=>({provider_name:'Facebook',html:'<iframe/>'})};
+  assert.match(url,/^https:\/\/graph\.facebook\.com\//);return Response.json({provider_name:'Facebook',html:'<iframe/>'});
  });assert.equal(result.sourceUrl,'https://www.facebook.com/reel/1259297086299723/');assert.equal(result.resolvedFrom,share.sourceUrl);assert.equal(urls.length,2);
  assert.equal(publicPlayerPrefill('?'+new URLSearchParams({url:share.sourceUrl})),share.sourceUrl);
  for(const location of ['https://evil.test/','https://www.facebook.com/login/?next=x','https://www.facebook.com/watch/','https://www.tiktok.com/@a/video/123456','https://user:pass@www.facebook.com/reel/1259297086299723/']){let calls=0;await assert.rejects(resolvePublicShare(share,async()=>{calls++;return new Response(null,{status:302,headers:{location}});}),/did not redirect/);assert.equal(calls,1);}
