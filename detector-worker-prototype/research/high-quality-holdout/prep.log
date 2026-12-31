@@ -1,0 +1,32 @@
+selected v21f2562b9cdd real [1920, 1080]
+selected v6baca0df85f1 real [1920, 1080]
+selected vfe9a952941b2 real [1280, 720]
+selected veb0d5590287d real [1920, 1080]
+selected vab3de20376f5 real [1920, 1080]
+final {'ai': 0, 'real': 5}
+skipped v7e6ee4c14195 audio track or marker present
+skipped vf0ece4678052 audio track or marker present
+skipped v3cf102fa248b audio track or marker present
+skipped v81d61a43b51a audio track or marker present
+skipped v24293874d72e audio track or marker present
+skipped vd2c9cb390798 audio track or marker present
+selected vae5a05f9c755 ai [768, 512]
+skipped v332444cf25e7 audio track or marker present
+skipped v42b1702a9db1 audio track or marker present
+selected vd8942d9d5bbe ai [1200, 800]
+skipped v2a6cd70f2aac audio track or marker present
+skipped vcc2be4317d00 audio track or marker present
+selected vf995c35d1493 ai [1260, 540]
+skipped v7e83a6ad831f audio track or marker present
+selected v7e828f9fee9b ai [960, 540]
+skipped v9333b9d698c2 audio track or marker present
+skipped v57857446b5c9 audio track or marker present
+skipped v96beadf24c0d audio track or marker present
+skipped vba6058b4a7e1 audio track or marker present
+skipped v1e224115fd31 audio track or marker present
+skipped va5ad7d0e0db4 audio track or marker present
+skipped v45c3aac788e8 <urlopen error Remote end closed connection without response>
+skipped v90a030c6276e <urlopen error [Errno 111] Connection refused>
+skipped v45c3aac788e8 audio track or marker present
+selected v90a030c6276e ai [1366, 768]
+final {'ai': 5, 'real': 5}

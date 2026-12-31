@@ -1,0 +1,1580 @@
+{
+  "status": "complete",
+  "selection": [
+    {
+      "file": "videos/v21f2562b9cdd.mp4",
+      "id": "v21f2562b9cdd",
+      "media": "video",
+      "label": "real",
+      "variant": "original",
+      "generator": "",
+      "license": "CC BY-SA 4.0",
+      "author": "Quahadi",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Landing_on_Pannerdense_kop_0593_D.webm",
+      "source_sha256": "21f2562b9cdd7c57fdfbfede525d50e318d0a4069d39e2e3e00325533839be99",
+      "native": [
+        1920,
+        1080
+      ],
+      "visual_sample": [
+        960,
+        540
+      ],
+      "duration": 9.976633,
+      "indices": [
+        123,
+        130,
+        138,
+        145,
+        153,
+        160,
+        168,
+        175
+      ],
+      "offsets": [
+        4.1041,
+        4.337666666666666,
+        4.6046000000000005,
+        4.838166666666667,
+        5.1051,
+        5.338666666666667,
+        5.6056,
+        5.839166666666666
+      ],
+      "raw_sha256": "63c367411cc62533e2e5142d1f250de729bbe5c8df351f8ddc3e82443c2809f9"
+    },
+    {
+      "file": "videos/v6baca0df85f1.mp4",
+      "id": "v6baca0df85f1",
+      "media": "video",
+      "label": "real",
+      "variant": "original",
+      "generator": "",
+      "license": "CC0",
+      "author": "NutzerAusBerlin",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Flughafen_BER_20260623_Pushback_Airbus_A320-200_Austrian_Airlines_02.webm",
+      "source_sha256": "6baca0df85f108e7ed9689504fbb1a223d7a83558f3b2799e6b6f68aad4d603c",
+      "native": [
+        1920,
+        1080
+      ],
+      "visual_sample": [
+        960,
+        540
+      ],
+      "duration": 10.0,
+      "indices": [
+        103,
+        109,
+        116,
+        122,
+        128,
+        134,
+        141,
+        147
+      ],
+      "offsets": [
+        4.12,
+        4.36,
+        4.64,
+        4.88,
+        5.12,
+        5.36,
+        5.64,
+        5.88
+      ],
+      "raw_sha256": "f1aac6f7290e3944514cfe86c3e0f213d635851bcd3fc5374ec6e261df308e0e"
+    },
+    {
+      "file": "videos/vfe9a952941b2.mp4",
+      "id": "vfe9a952941b2",
+      "media": "video",
+      "label": "real",
+      "variant": "original",
+      "generator": "",
+      "license": "CC BY 4.0",
+      "author": "Thomas Bresson",
+      "source_url": "https://commons.wikimedia.org/wiki/File:2020-07-18_tdf-Lure.webm",
+      "source_sha256": "fe9a952941b241dc0745a60f5e874550f5dc66dcc951a032821c7fdde2caca96",
+      "native": [
+        1280,
+        720
+      ],
+      "visual_sample": [
+        960,
+        540
+      ],
+      "duration": 10.01,
+      "indices": [
+        124,
+        131,
+        139,
+        146,
+        154,
+        161,
+        169,
+        176
+      ],
+      "offsets": [
+        4.137466666666667,
+        4.371033333333333,
+        4.637966666666666,
+        4.871533333333334,
+        5.138466666666667,
+        5.372033333333333,
+        5.638966666666667,
+        5.872533333333333
+      ],
+      "raw_sha256": "0b5224b0a5f05ffe3fd7adbc56686377a04951a977ddcf0f7f77e8f88ca2b589"
+    },
+    {
+      "file": "videos/veb0d5590287d.mp4",
+      "id": "veb0d5590287d",
+      "media": "video",
+      "label": "real",
+      "variant": "original",
+      "generator": "",
+      "license": "CC BY-SA 4.0",
+      "author": "Olksolo",
+      "source_url": "https://commons.wikimedia.org/wiki/File:%D0%9B%D0%BE%D0%B4%D0%B5%D0%B9%D0%BD%D0%BE%D0%BF%D0%BE%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%B9_%D1%80-%D0%BD,_%D0%94%D0%BE%D0%BC%D0%BE%D0%B6%D0%B8%D1%80%D0%BE%D0%B2%D0%BE,_%D0%B3%D0%B0%D0%BB%D0%BA%D0%B0_(1).webm",
+      "source_sha256": "eb0d5590287d9448dc6d2e9291a1d4b15c88505f325d59c74ec118901153db1d",
+      "native": [
+        1920,
+        1080
+      ],
+      "visual_sample": [
+        960,
+        540
+      ],
+      "duration": 10.0,
+      "indices": [
+        124,
+        131,
+        139,
+        146,
+        154,
+        161,
+        169,
+        176
+      ],
+      "offsets": [
+        4.133333333333334,
+        4.366666666666666,
+        4.633333333333334,
+        4.866666666666666,
+        5.133333333333334,
+        5.366666666666666,
+        5.633333333333334,
+        5.866666666666666
+      ],
+      "raw_sha256": "cade3860f809a01b5d83fa8ee9c121a1efa115dc2a12f81beb16682e0f1f2e6e"
+    },
+    {
+      "file": "videos/vab3de20376f5.mp4",
+      "id": "vab3de20376f5",
+      "media": "video",
+      "label": "real",
+      "variant": "original",
+      "generator": "",
+      "license": "CC BY-SA 4.0",
+      "author": "Quahadi",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Ozalj_174909.webm",
+      "source_sha256": "ab3de20376f5574c4977f695fdeefa487bdd85768429ef51cb12ab67fecadb7d",
+      "native": [
+        1920,
+        1080
+      ],
+      "visual_sample": [
+        960,
+        540
+      ],
+      "duration": 10.0,
+      "indices": [
+        124,
+        131,
+        139,
+        146,
+        154,
+        161,
+        169,
+        176
+      ],
+      "offsets": [
+        4.133333333333334,
+        4.366666666666666,
+        4.633333333333334,
+        4.866666666666666,
+        5.133333333333334,
+        5.366666666666666,
+        5.633333333333334,
+        5.866666666666666
+      ],
+      "raw_sha256": "a63db7924bdd38a88467cd89335040955937cdd2d598baac98eac85f9475c975"
+    },
+    {
+      "file": "videos/vae5a05f9c755.mp4",
+      "id": "vae5a05f9c755",
+      "media": "video",
+      "label": "ai",
+      "variant": "original",
+      "generator": "hunyuan-1.5",
+      "license": "CC BY 4.0 (WasItAIGenerated)",
+      "author": "WasItAIGenerated",
+      "source_url": "",
+      "source_sha256": "ae5a05f9c75597f11e764000c2227d715e5558d42527026b67a3fb7023a008e4",
+      "native": [
+        768,
+        512
+      ],
+      "visual_sample": [
+        768,
+        512
+      ],
+      "duration": 5.041667,
+      "indices": [
+        39,
+        45,
+        51,
+        57,
+        63,
+        69,
+        75,
+        81
+      ],
+      "offsets": [
+        1.625,
+        1.875,
+        2.125,
+        2.375,
+        2.625,
+        2.875,
+        3.125,
+        3.375
+      ],
+      "raw_sha256": "6cb220a3f2b0dfd139c80418cba08776f05a578a70dd5185a54be6a9a6505625"
+    },
+    {
+      "file": "videos/vd8942d9d5bbe.mp4",
+      "id": "vd8942d9d5bbe",
+      "media": "video",
+      "label": "ai",
+      "variant": "original",
+      "generator": "pixverse-v6",
+      "license": "CC BY 4.0 (WasItAIGenerated)",
+      "author": "WasItAIGenerated",
+      "source_url": "",
+      "source_sha256": "d8942d9d5bbeb35e9dd8c781fab74f553c1059f499d64591079e24b52bd9cfe5",
+      "native": [
+        1200,
+        800
+      ],
+      "visual_sample": [
+        960,
+        640
+      ],
+      "duration": 5.041667,
+      "indices": [
+        39,
+        45,
+        51,
+        57,
+        63,
+        69,
+        75,
+        81
+      ],
+      "offsets": [
+        1.625,
+        1.875,
+        2.125,
+        2.375,
+        2.625,
+        2.875,
+        3.125,
+        3.375
+      ],
+      "raw_sha256": "37a15e9a8e0513a8f735dcc292a57da1be76b81042dbc0c18925c62ccb934a7a"
+    },
+    {
+      "file": "videos/vf995c35d1493.mp4",
+      "id": "vf995c35d1493",
+      "media": "video",
+      "label": "ai",
+      "variant": "original",
+      "generator": "luma-ray-3.2",
+      "license": "CC BY 4.0 (WasItAIGenerated)",
+      "author": "WasItAIGenerated",
+      "source_url": "",
+      "source_sha256": "f995c35d149370d5ff92af0cce698b1cae75000c4255158898e7acbd211c6442",
+      "native": [
+        1260,
+        540
+      ],
+      "visual_sample": [
+        960,
+        412
+      ],
+      "duration": 5.041667,
+      "indices": [
+        39,
+        45,
+        51,
+        57,
+        63,
+        69,
+        75,
+        81
+      ],
+      "offsets": [
+        1.625,
+        1.875,
+        2.125,
+        2.375,
+        2.625,
+        2.875,
+        3.125,
+        3.375
+      ],
+      "raw_sha256": "4b43f2d784518ba21adcd972bbcec7d7763d8bc6dbdaa03e1505466a445b2ed3"
+    },
+    {
+      "file": "videos/v7e828f9fee9b.mp4",
+      "id": "v7e828f9fee9b",
+      "media": "video",
+      "label": "ai",
+      "variant": "original",
+      "generator": "luma-ray-3.2",
+      "license": "CC BY 4.0 (WasItAIGenerated)",
+      "author": "WasItAIGenerated",
+      "source_url": "",
+      "source_sha256": "7e828f9fee9bac9161e92a737b530784687244bbe99a5b9a2ad1a34ad07adff1",
+      "native": [
+        960,
+        540
+      ],
+      "visual_sample": [
+        960,
+        540
+      ],
+      "duration": 5.041667,
+      "indices": [
+        39,
+        45,
+        51,
+        57,
+        63,
+        69,
+        75,
+        81
+      ],
+      "offsets": [
+        1.625,
+        1.875,
+        2.125,
+        2.375,
+        2.625,
+        2.875,
+        3.125,
+        3.375
+      ],
+      "raw_sha256": "dd94afb598623aee73e876d83d00ffd04502b581f0a933a8546cf6f5da0f98bf"
+    },
+    {
+      "file": "videos/v90a030c6276e.mp4",
+      "id": "v90a030c6276e",
+      "media": "video",
+      "label": "ai",
+      "variant": "original",
+      "generator": "hailuo-02",
+      "license": "CC BY 4.0 (WasItAIGenerated)",
+      "author": "WasItAIGenerated",
+      "source_url": "",
+      "source_sha256": "90a030c6276e318517452792da7108e3145647fc70d7428b0fcafb2eff341a66",
+      "native": [
+        1366,
+        768
+      ],
+      "visual_sample": [
+        960,
+        540
+      ],
+      "duration": 5.875,
+      "indices": [
+        49,
+        55,
+        61,
+        67,
+        73,
+        79,
+        85,
+        91
+      ],
+      "offsets": [
+        2.0416666666666665,
+        2.2916666666666665,
+        2.5416666666666665,
+        2.7916666666666665,
+        3.0416666666666665,
+        3.2916666666666665,
+        3.5416666666666665,
+        3.7916666666666665
+      ],
+      "raw_sha256": "1d49b82c9def4d85b297a80ce45900431ac033989b080ade59eb5d4821ceb7ec"
+    }
+  ],
+  "live_results": {
+    "v21f2562b9cdd.json": {
+      "id": "v21f2562b9cdd",
+      "label": "real",
+      "native": [
+        1920,
+        1080
+      ],
+      "visual_sample": [
+        960,
+        540
+      ],
+      "http": 200,
+      "contract_pass": true,
+      "response": {
+        "model": "gemini-3.5-flash-lite",
+        "analysisMode": "supplied-frame-authenticity",
+        "frameEvidence": {
+          "frameCount": 8,
+          "callerOffsetsSeconds": [
+            4.1041,
+            4.337666666666666,
+            4.6046000000000005,
+            4.838166666666667,
+            5.1051,
+            5.338666666666667,
+            5.6056,
+            5.839166666666666
+          ]
+        },
+        "authenticityReview": true,
+        "authenticityAssessment": {
+          "assessment": "no_strong_visual_cues",
+          "modelAssessment": "no_strong_visual_cues",
+          "visualSummary": "The sampled frames depict an aerial view of a wide river with a long spit of land dividing the channel, a lighthouse at the tip of the landform, and a boat navigating the left side of the river.",
+          "cues": [
+            {
+              "category": "motion_physics",
+              "observation": "The boat on the left side of the river moves slightly between frames relative to the shore and wake lines.",
+              "alternativeExplanation": "Normal motion capture over the elapsed time between frames.",
+              "disposition": "ordinary_explanation_plausible",
+              "distinguishingEvidence": ""
+            },
+            {
+              "category": "texture_lighting",
+              "observation": "Lighting, water ripple textures, and reflections on the river surface remain consistent across the sampled frames.",
+              "alternativeExplanation": "Standard daylight conditions and compression over a short video clip.",
+              "disposition": "ordinary_explanation_plausible",
+              "distinguishingEvidence": ""
+            }
+          ],
+          "limitations": "The video samples are sparse and cover a very short duration, preventing comprehensive analysis of full motion smoothness or dynamic environmental changes."
+        },
+        "provenanceStatus": "not_checked",
+        "outputText": "EXPERIMENTAL VISUAL REVIEW \u2014 not an AI-generation detector verdict.\n\nSupplied samples: 8 still images. Caller-supplied offsets: 4.1041, 4.337666666666666, 4.6046000000000005, 4.838166666666667, 5.1051, 5.338666666666667, 5.6056, 5.839166666666666 seconds. Original intervening frames and provenance were not verified.\n\nVisual screening assessment: No strong visual cues in the samples \u2014 not proof of authentic origin\n\nVisible content: The sampled frames depict an aerial view of a wide river with a long spit of land dividing the channel, a lighthouse at the tip of the landform, and a boat navigating the left side of the river.\n\nmotion physics: The boat on the left side of the river moves slightly between frames relative to the shore and wake lines.\nAlternative explanation: Normal motion capture over the elapsed time between frames.\nCue status: ordinary explanation plausible\n\ntexture lighting: Lighting, water ripple textures, and reflections on the river surface remain consistent across the sampled frames.\nAlternative explanation: Standard daylight conditions and compression over a short video clip.\nCue status: ordinary explanation plausible\n\nLimitations: The video samples are sparse and cover a very short duration, preventing comprehensive analysis of full motion smoothness or dynamic environmental changes.\n\nProvenance: not checked. No finding establishes AI-generated, manipulated, or camera-original media.\n\nAudio and dialogue were not analyzed; their presence or absence is unknown.",
+        "createdAt": "2026-12-31T19:31:43.444Z"
+      },
+      "elapsed": 8.565674586000114
+    },
+    "v6baca0df85f1.json": {
+      "id": "v6baca0df85f1",
+      "label": "real",
+      "native": [
+        1920,
+        1080
+      ],
+      "visual_sample": [
+        960,
+        540
+      ],
+      "http": 200,
+      "contract_pass": true,
+      "response": {
+        "model": "gemini-3.5-flash-lite",
+        "analysisMode": "supplied-frame-authenticity",
+        "frameEvidence": {
+          "frameCount": 8,
+          "callerOffsetsSeconds": [
+            4.12,
+            4.36,
+            4.64,
+            4.88,
+            5.12,
+            5.36,
+            5.64,
+            5.88
+          ]
+        },
+        "authenticityReview": true,
+        "authenticityAssessment": {
+          "assessment": "no_strong_visual_cues",
+          "modelAssessment": "no_strong_visual_cues",
+          "visualSummary": "An Airbus passenger aircraft in Austrian Airlines livery is being towed by a pushback tractor on an airport tarmac at dusk or dawn. A single ground crew member walks ahead of the aircraft. In the background, another large aircraft is parked further down the apron. The lighting remains consistent across the sampled frames, showing gentle shadows and reflections on the fuselage.",
+          "cues": [
+            {
+              "category": "temporal_continuity",
+              "observation": "The position of the towed aircraft, the pushback tractor, and the walking crew member progress smoothly across the sampled frames.",
+              "alternativeExplanation": "Standard video capture showing continuous real-world motion or a stepped time-lapse sequence.",
+              "disposition": "ordinary_explanation_plausible",
+              "distinguishingEvidence": ""
+            },
+            {
+              "category": "texture_lighting",
+              "observation": "Warm directional lighting illuminates the fuselage and engines, creating soft, consistent shadows on the tarmac beneath the aircraft.",
+              "alternativeExplanation": "Natural golden hour sun angle illuminating the scene.",
+              "disposition": "ordinary_explanation_plausible",
+              "distinguishingEvidence": ""
+            },
+            {
+              "category": "geometry_identity",
+              "observation": "Aircraft markings, wings, landing gear, and background structures maintain stable and consistent geometric proportions across all frames.",
+              "alternativeExplanation": "Standard optical capture of static physical objects with no warping or distortion.",
+              "disposition": "ordinary_explanation_plausible",
+              "distinguishingEvidence": ""
+            }
+          ],
+          "limitations": "The visual review is limited to a sparse set of static still images sampled at low frequency, which restricts the ability to analyze fine motion dynamics or high-frequency video compression artifacts."
+        },
+        "provenanceStatus": "not_checked",
+        "outputText": "EXPERIMENTAL VISUAL REVIEW \u2014 not an AI-generation detector verdict.\n\nSupplied samples: 8 still images. Caller-supplied offsets: 4.12, 4.36, 4.64, 4.88, 5.12, 5.36, 5.64, 5.88 seconds. Original intervening frames and provenance were not verified.\n\nVisual screening assessment: No strong visual cues in the samples \u2014 not proof of authentic origin\n\nVisible content: An Airbus passenger aircraft in Austrian Airlines livery is being towed by a pushback tractor on an airport tarmac at dusk or dawn. A single ground crew member walks ahead of the aircraft. In the background, another large aircraft is parked further down the apron. The lighting remains consistent across the sampled frames, showing gentle shadows and reflections on the fuselage.\n\ntemporal continuity: The position of the towed aircraft, the pushback tractor, and the walking crew member progress smoothly across the sampled frames.\nAlternative explanation: Standard video capture showing continuous real-world motion or a stepped time-lapse sequence.\nCue status: ordinary explanation plausible\n\ntexture lighting: Warm directional lighting illuminates the fuselage and engines, creating soft, consistent shadows on the tarmac beneath the aircraft.\nAlternative explanation: Natural golden hour sun angle illuminating the scene.\nCue status: ordinary explanation plausible\n\ngeometry identity: Aircraft markings, wings, landing gear, and background structures maintain stable and consistent geometric proportions across all frames.\nAlternative explanation: Standard optical capture of static physical objects with no warping or distortion.\nCue status: ordinary explanation plausible\n\nLimitations: The visual review is limited to a sparse set of static still images sampled at low frequency, which restricts the ability to analyze fine motion dynamics or high-frequency video compression artifacts.\n\nProvenance: not checked. No finding establishes AI-generated, manipulated, or camera-original media.\n\nAudio and dialogue were not analyzed; their presence or absence is unknown.",
+        "createdAt": "2026-12-31T19:32:12.639Z"
+      },
+      "elapsed": 9.733507603999897
+    },
+    "v7e828f9fee9b.json": {
+      "id": "v7e828f9fee9b",
+      "label": "ai",
+      "native": [
+        960,
+        540
+      ],
+      "visual_sample": [
+        960,
+        540
+      ],
+      "http": 200,
+      "contract_pass": true,
+      "response": {
+        "model": "gemini-3.5-flash-lite",
+        "analysisMode": "supplied-frame-authenticity",
+        "frameEvidence": {
+          "frameCount": 8,
+          "callerOffsetsSeconds": [
+            1.625,
+            1.875,
+            2.125,
+            2.375,
+            2.625,
+            2.875,
+            3.125,
+            3.375
+          ]
+        },
+        "authenticityReview": true,
+        "authenticityAssessment": {
+          "assessment": "no_strong_visual_cues",
+          "modelAssessment": "no_strong_visual_cues",
+          "visualSummary": "The sampled frames depict the lower bodies and tactical gear of two individuals walking down a paved sidewalk past a glass storefront reflecting a car and the surrounding street. The individuals wear camouflage trousers and tactical vests, carrying gear and weapons.",
+          "cues": [
+            {
+              "category": "temporal_continuity",
+              "observation": "The positions of the two individuals progress forward incrementally across the sampled frames.",
+              "alternativeExplanation": "Normal walking motion captured over a sequence of time, or spliced/edited frames from a video recording.",
+              "disposition": "ordinary_explanation_plausible",
+              "distinguishingEvidence": ""
+            },
+            {
+              "category": "texture_lighting",
+              "observation": "The lighting on the tactical clothing and the reflections in the storefront window remain consistent with outdoor daylight and environmental lighting.",
+              "alternativeExplanation": "Natural lighting conditions and realistic surface reflections.",
+              "disposition": "ordinary_explanation_plausible",
+              "distinguishingEvidence": ""
+            },
+            {
+              "category": "geometry_identity",
+              "observation": "The clothing, pouches, weapons, and surrounding architecture maintain stable structural forms across the frames without warping or morphing.",
+              "alternativeExplanation": "Standard physical objects captured by a camera.",
+              "disposition": "ordinary_explanation_plausible",
+              "distinguishingEvidence": ""
+            }
+          ],
+          "limitations": "The framing only shows the lower bodies and legs of the individuals, omitting upper torsos and faces. The temporal sampling is sparse (individual still frames), which limits the ability to evaluate real-time motion smoothness or micro-details between frames."
+        },
+        "provenanceStatus": "not_checked",
+        "outputText": "EXPERIMENTAL VISUAL REVIEW \u2014 not an AI-generation detector verdict.\n\nSupplied samples: 8 still images. Caller-supplied offsets: 1.625, 1.875, 2.125, 2.375, 2.625, 2.875, 3.125, 3.375 seconds. Original intervening frames and provenance were not verified.\n\nVisual screening assessment: No strong visual cues in the samples \u2014 not proof of authentic origin\n\nVisible content: The sampled frames depict the lower bodies and tactical gear of two individuals walking down a paved sidewalk past a glass storefront reflecting a car and the surrounding street. The individuals wear camouflage trousers and tactical vests, carrying gear and weapons.\n\ntemporal continuity: The positions of the two individuals progress forward incrementally across the sampled frames.\nAlternative explanation: Normal walking motion captured over a sequence of time, or spliced/edited frames from a video recording.\nCue status: ordinary explanation plausible\n\ntexture lighting: The lighting on the tactical clothing and the reflections in the storefront window remain consistent with outdoor daylight and environmental lighting.\nAlternative explanation: Natural lighting conditions and realistic surface reflections.\nCue status: ordinary explanation plausible\n\ngeometry identity: The clothing, pouches, weapons, and surrounding architecture maintain stable structural forms across the frames without warping or morphing.\nAlternative explanation: Standard physical objects captured by a camera.\nCue status: ordinary explanation plausible\n\nLimitations: The framing only shows the lower bodies and legs of the individuals, omitting upper torsos and faces. The temporal sampling is sparse (individual still frames), which limits the ability to evaluate real-time motion smoothness or micro-details between frames.\n\nProvenance: not checked. No finding establishes AI-generated, manipulated, or camera-original media.\n\nAudio and dialogue were not analyzed; their presence or absence is unknown.",
+        "createdAt": "2026-12-31T19:38:58.585Z"
+      },
+      "elapsed": 5.185781916999986
+    },
+    "v90a030c6276e.json": {
+      "id": "v90a030c6276e",
+      "label": "ai",
+      "native": [
+        1366,
+        768
+      ],
+      "visual_sample": [
+        960,
+        540
+      ],
+      "http": 200,
+      "contract_pass": true,
+      "response": {
+        "model": "gemini-3.5-flash-lite",
+        "analysisMode": "supplied-frame-authenticity",
+        "frameEvidence": {
+          "frameCount": 8,
+          "callerOffsetsSeconds": [
+            2.0416666666666665,
+            2.2916666666666665,
+            2.5416666666666665,
+            2.7916666666666665,
+            3.0416666666666665,
+            3.2916666666666665,
+            3.5416666666666665,
+            3.7916666666666665
+          ]
+        },
+        "authenticityReview": true,
+        "authenticityAssessment": {
+          "assessment": "no_strong_visual_cues",
+          "modelAssessment": "no_strong_visual_cues",
+          "visualSummary": "The sampled frames depict a medium shot of a woman with long brown hair, wearing a beige knitted sweater, speaking while seated indoors with a blurred background containing a window and potted plants.",
+          "cues": [
+            {
+              "category": "temporal_continuity",
+              "observation": "Mouth shape and facial expression change gradually across the sequence of frames.",
+              "alternativeExplanation": "Normal talking motion captured at standard frame rates.",
+              "disposition": "ordinary_explanation_plausible",
+              "distinguishingEvidence": ""
+            },
+            {
+              "category": "texture_lighting",
+              "observation": "Lighting on the face and hair remains consistent, with a soft highlight on the upper left of the hair.",
+              "alternativeExplanation": "Natural ambient lighting from a window or soft indoor source.",
+              "disposition": "ordinary_explanation_plausible",
+              "distinguishingEvidence": ""
+            }
+          ],
+          "limitations": "The provided samples are still frames spaced across a few seconds, which limits the ability to observe fine-grained motion artifacts or high-frequency temporal inconsistencies."
+        },
+        "provenanceStatus": "not_checked",
+        "outputText": "EXPERIMENTAL VISUAL REVIEW \u2014 not an AI-generation detector verdict.\n\nSupplied samples: 8 still images. Caller-supplied offsets: 2.0416666666666665, 2.2916666666666665, 2.5416666666666665, 2.7916666666666665, 3.0416666666666665, 3.2916666666666665, 3.5416666666666665, 3.7916666666666665 seconds. Original intervening frames and provenance were not verified.\n\nVisual screening assessment: No strong visual cues in the samples \u2014 not proof of authentic origin\n\nVisible content: The sampled frames depict a medium shot of a woman with long brown hair, wearing a beige knitted sweater, speaking while seated indoors with a blurred background containing a window and potted plants.\n\ntemporal continuity: Mouth shape and facial expression change gradually across the sequence of frames.\nAlternative explanation: Normal talking motion captured at standard frame rates.\nCue status: ordinary explanation plausible\n\ntexture lighting: Lighting on the face and hair remains consistent, with a soft highlight on the upper left of the hair.\nAlternative explanation: Natural ambient lighting from a window or soft indoor source.\nCue status: ordinary explanation plausible\n\nLimitations: The provided samples are still frames spaced across a few seconds, which limits the ability to observe fine-grained motion artifacts or high-frequency temporal inconsistencies.\n\nProvenance: not checked. No finding establishes AI-generated, manipulated, or camera-original media.\n\nAudio and dialogue were not analyzed; their presence or absence is unknown.",
+        "createdAt": "2026-12-31T19:42:36.310Z"
+      },
+      "elapsed": 10.609314904999792
+    },
+    "vab3de20376f5.json": {
+      "id": "vab3de20376f5",
+      "label": "real",
+      "native": [
+        1920,
+        1080
+      ],
+      "visual_sample": [
+        960,
+        540
+      ],
+      "http": 200,
+      "contract_pass": true,
+      "response": {
+        "model": "gemini-3.5-flash-lite",
+        "analysisMode": "supplied-frame-authenticity",
+        "frameEvidence": {
+          "frameCount": 8,
+          "callerOffsetsSeconds": [
+            4.133333333333334,
+            4.366666666666666,
+            4.633333333333334,
+            4.866666666666666,
+            5.133333333333334,
+            5.366666666666666,
+            5.633333333333334,
+            5.866666666666666
+          ]
+        },
+        "authenticityReview": true,
+        "authenticityAssessment": {
+          "assessment": "no_strong_visual_cues",
+          "modelAssessment": "no_strong_visual_cues",
+          "visualSummary": "The frames show a series of small boats docked along a grassy riverbank next to a bridge, with trees lining the opposite bank. The lighting and environment remain consistent across all frames with slight water ripples.",
+          "cues": [
+            {
+              "category": "texture_lighting",
+              "observation": "Reflections of trees and sky on the water surface shift slightly across frames.",
+              "alternativeExplanation": "Natural water movement and ripples caused by currents or wind.",
+              "disposition": "ordinary_explanation_plausible",
+              "distinguishingEvidence": ""
+            }
+          ],
+          "limitations": "The video sample is of moderate resolution and sparse frame rate, making fine details and rapid motion difficult to thoroughly analyze."
+        },
+        "provenanceStatus": "not_checked",
+        "outputText": "EXPERIMENTAL VISUAL REVIEW \u2014 not an AI-generation detector verdict.\n\nSupplied samples: 8 still images. Caller-supplied offsets: 4.133333333333334, 4.366666666666666, 4.633333333333334, 4.866666666666666, 5.133333333333334, 5.366666666666666, 5.633333333333334, 5.866666666666666 seconds. Original intervening frames and provenance were not verified.\n\nVisual screening assessment: No strong visual cues in the samples \u2014 not proof of authentic origin\n\nVisible content: The frames show a series of small boats docked along a grassy riverbank next to a bridge, with trees lining the opposite bank. The lighting and environment remain consistent across all frames with slight water ripples.\n\ntexture lighting: Reflections of trees and sky on the water surface shift slightly across frames.\nAlternative explanation: Natural water movement and ripples caused by currents or wind.\nCue status: ordinary explanation plausible\n\nLimitations: The video sample is of moderate resolution and sparse frame rate, making fine details and rapid motion difficult to thoroughly analyze.\n\nProvenance: not checked. No finding establishes AI-generated, manipulated, or camera-original media.\n\nAudio and dialogue were not analyzed; their presence or absence is unknown.",
+        "createdAt": "2026-12-31T19:33:54.895Z"
+      },
+      "elapsed": 5.8863484260000405
+    },
+    "vae5a05f9c755.json": {
+      "id": "vae5a05f9c755",
+      "label": "ai",
+      "native": [
+        768,
+        512
+      ],
+      "visual_sample": [
+        768,
+        512
+      ],
+      "http": 200,
+      "contract_pass": true,
+      "response": {
+        "model": "gemini-3.5-flash-lite",
+        "analysisMode": "supplied-frame-authenticity",
+        "frameEvidence": {
+          "frameCount": 8,
+          "callerOffsetsSeconds": [
+            1.625,
+            1.875,
+            2.125,
+            2.375,
+            2.625,
+            2.875,
+            3.125,
+            3.375
+          ]
+        },
+        "authenticityReview": true,
+        "authenticityAssessment": {
+          "assessment": "no_strong_visual_cues",
+          "modelAssessment": "no_strong_visual_cues",
+          "visualSummary": "The sampled frames show a close-up, static shot of snow-covered pine tree branches with bokeh lights in the blurred background. The branches and snow remain consistent in position and appearance across all frames, with slight shifts in the out-of-focus background light positions.",
+          "cues": [
+            {
+              "category": "temporal_continuity",
+              "observation": "The main pine branch structure and snow accumulation remain identical across the sampled frames.",
+              "alternativeExplanation": "This is consistent with a static camera mounted on a tripod recording a still scene.",
+              "disposition": "ordinary_explanation_plausible",
+              "distinguishingEvidence": ""
+            },
+            {
+              "category": "texture_lighting",
+              "observation": "Background bokeh circles of light shift slightly in intensity and exact placement between frames.",
+              "alternativeExplanation": "This can be caused by camera sensor noise, subtle compression differences, or minor shifting of light sources or foreground branch vibration in the wind.",
+              "disposition": "ordinary_explanation_plausible",
+              "distinguishingEvidence": ""
+            }
+          ],
+          "limitations": "The visual samples are sparse and represent still frames with very little motion, preventing assessment of complex motion physics or temporal continuity outside of static framing."
+        },
+        "provenanceStatus": "not_checked",
+        "outputText": "EXPERIMENTAL VISUAL REVIEW \u2014 not an AI-generation detector verdict.\n\nSupplied samples: 8 still images. Caller-supplied offsets: 1.625, 1.875, 2.125, 2.375, 2.625, 2.875, 3.125, 3.375 seconds. Original intervening frames and provenance were not verified.\n\nVisual screening assessment: No strong visual cues in the samples \u2014 not proof of authentic origin\n\nVisible content: The sampled frames show a close-up, static shot of snow-covered pine tree branches with bokeh lights in the blurred background. The branches and snow remain consistent in position and appearance across all frames, with slight shifts in the out-of-focus background light positions.\n\ntemporal continuity: The main pine branch structure and snow accumulation remain identical across the sampled frames.\nAlternative explanation: This is consistent with a static camera mounted on a tripod recording a still scene.\nCue status: ordinary explanation plausible\n\ntexture lighting: Background bokeh circles of light shift slightly in intensity and exact placement between frames.\nAlternative explanation: This can be caused by camera sensor noise, subtle compression differences, or minor shifting of light sources or foreground branch vibration in the wind.\nCue status: ordinary explanation plausible\n\nLimitations: The visual samples are sparse and represent still frames with very little motion, preventing assessment of complex motion physics or temporal continuity outside of static framing.\n\nProvenance: not checked. No finding establishes AI-generated, manipulated, or camera-original media.\n\nAudio and dialogue were not analyzed; their presence or absence is unknown.",
+        "createdAt": "2026-12-31T19:36:22.469Z"
+      },
+      "elapsed": 7.3212656380001135
+    },
+    "vd8942d9d5bbe.json": {
+      "id": "vd8942d9d5bbe",
+      "label": "ai",
+      "native": [
+        1200,
+        800
+      ],
+      "visual_sample": [
+        960,
+        640
+      ],
+      "http": 200,
+      "contract_pass": true,
+      "response": {
+        "model": "gemini-3.5-flash-lite",
+        "analysisMode": "supplied-frame-authenticity",
+        "frameEvidence": {
+          "frameCount": 8,
+          "callerOffsetsSeconds": [
+            1.625,
+            1.875,
+            2.125,
+            2.375,
+            2.625,
+            2.875,
+            3.125,
+            3.375
+          ]
+        },
+        "authenticityReview": true,
+        "authenticityAssessment": {
+          "assessment": "no_strong_visual_cues",
+          "modelAssessment": "no_strong_visual_cues",
+          "visualSummary": "Several deer are shown walking through a snowy landscape with a forest background across the sampled frames.",
+          "cues": [
+            {
+              "category": "temporal_continuity",
+              "observation": "The primary deer moves smoothly across the frames in a progressive sequence from left to right.",
+              "alternativeExplanation": "Frame sequence from standard video capture or sequential photographs.",
+              "disposition": "ordinary_explanation_plausible",
+              "distinguishingEvidence": ""
+            }
+          ],
+          "limitations": "The frames are sparsely sampled and show a limited field of view with no close-up inspection of fine anatomical details or lighting interactions."
+        },
+        "provenanceStatus": "not_checked",
+        "outputText": "EXPERIMENTAL VISUAL REVIEW \u2014 not an AI-generation detector verdict.\n\nSupplied samples: 8 still images. Caller-supplied offsets: 1.625, 1.875, 2.125, 2.375, 2.625, 2.875, 3.125, 3.375 seconds. Original intervening frames and provenance were not verified.\n\nVisual screening assessment: No strong visual cues in the samples \u2014 not proof of authentic origin\n\nVisible content: Several deer are shown walking through a snowy landscape with a forest background across the sampled frames.\n\ntemporal continuity: The primary deer moves smoothly across the frames in a progressive sequence from left to right.\nAlternative explanation: Frame sequence from standard video capture or sequential photographs.\nCue status: ordinary explanation plausible\n\nLimitations: The frames are sparsely sampled and show a limited field of view with no close-up inspection of fine anatomical details or lighting interactions.\n\nProvenance: not checked. No finding establishes AI-generated, manipulated, or camera-original media.\n\nAudio and dialogue were not analyzed; their presence or absence is unknown.",
+        "createdAt": "2026-12-31T19:37:31.133Z"
+      },
+      "elapsed": 5.859412987999804
+    },
+    "veb0d5590287d.json": {
+      "id": "veb0d5590287d",
+      "label": "real",
+      "native": [
+        1920,
+        1080
+      ],
+      "visual_sample": [
+        960,
+        540
+      ],
+      "http": 200,
+      "contract_pass": true,
+      "response": {
+        "model": "gemini-3.5-flash-lite",
+        "analysisMode": "supplied-frame-authenticity",
+        "frameEvidence": {
+          "frameCount": 8,
+          "callerOffsetsSeconds": [
+            4.133333333333334,
+            4.366666666666666,
+            4.633333333333334,
+            4.866666666666666,
+            5.133333333333334,
+            5.366666666666666,
+            5.633333333333334,
+            5.866666666666666
+          ]
+        },
+        "authenticityReview": true,
+        "authenticityAssessment": {
+          "assessment": "no_strong_visual_cues",
+          "modelAssessment": "no_strong_visual_cues",
+          "visualSummary": "The frames show two black birds perched on electrical wires against a bright blue sky, with one bird shifting its position and turning its head across the sequence.",
+          "cues": [
+            {
+              "category": "motion_physics",
+              "observation": "The bird on the left changes posture from facing downward and tucked in to standing upright facing left across the sequence.",
+              "alternativeExplanation": "Natural movement of a live bird shifting its posture and turning its head.",
+              "disposition": "ordinary_explanation_plausible",
+              "distinguishingEvidence": ""
+            },
+            {
+              "category": "texture_lighting",
+              "observation": "Feather details, wire geometry, and sharp shadows remain consistent and clean without unusual warping or artifacts.",
+              "alternativeExplanation": "Standard high-definition video capture with good lighting conditions.",
+              "disposition": "ordinary_explanation_plausible",
+              "distinguishingEvidence": ""
+            }
+          ],
+          "limitations": "The images are sparse temporal samples and lack original audio, file metadata, and uncompressed source frames, limiting full verification of continuous capture."
+        },
+        "provenanceStatus": "not_checked",
+        "outputText": "EXPERIMENTAL VISUAL REVIEW \u2014 not an AI-generation detector verdict.\n\nSupplied samples: 8 still images. Caller-supplied offsets: 4.133333333333334, 4.366666666666666, 4.633333333333334, 4.866666666666666, 5.133333333333334, 5.366666666666666, 5.633333333333334, 5.866666666666666 seconds. Original intervening frames and provenance were not verified.\n\nVisual screening assessment: No strong visual cues in the samples \u2014 not proof of authentic origin\n\nVisible content: The frames show two black birds perched on electrical wires against a bright blue sky, with one bird shifting its position and turning its head across the sequence.\n\nmotion physics: The bird on the left changes posture from facing downward and tucked in to standing upright facing left across the sequence.\nAlternative explanation: Natural movement of a live bird shifting its posture and turning its head.\nCue status: ordinary explanation plausible\n\ntexture lighting: Feather details, wire geometry, and sharp shadows remain consistent and clean without unusual warping or artifacts.\nAlternative explanation: Standard high-definition video capture with good lighting conditions.\nCue status: ordinary explanation plausible\n\nLimitations: The images are sparse temporal samples and lack original audio, file metadata, and uncompressed source frames, limiting full verification of continuous capture.\n\nProvenance: not checked. No finding establishes AI-generated, manipulated, or camera-original media.\n\nAudio and dialogue were not analyzed; their presence or absence is unknown.",
+        "createdAt": "2026-12-31T19:33:13.198Z"
+      },
+      "elapsed": 6.2380699020000066
+    },
+    "vf995c35d1493.json": {
+      "id": "vf995c35d1493",
+      "label": "ai",
+      "native": [
+        1260,
+        540
+      ],
+      "visual_sample": [
+        960,
+        412
+      ],
+      "http": 200,
+      "contract_pass": true,
+      "response": {
+        "model": "gemini-3.5-flash-lite",
+        "analysisMode": "supplied-frame-authenticity",
+        "frameEvidence": {
+          "frameCount": 8,
+          "callerOffsetsSeconds": [
+            1.625,
+            1.875,
+            2.125,
+            2.375,
+            2.625,
+            2.875,
+            3.125,
+            3.375
+          ]
+        },
+        "authenticityReview": true,
+        "authenticityAssessment": {
+          "assessment": "no_strong_visual_cues",
+          "modelAssessment": "no_strong_visual_cues",
+          "visualSummary": "Several white swans are gathered near stone steps along the water's edge, feeding on scattered grain while a person swims in the water nearby.",
+          "cues": [
+            {
+              "category": "texture_lighting",
+              "observation": "Natural lighting and rippling water reflections across the lake surface remain consistent in the frame sequence.",
+              "alternativeExplanation": "Standard outdoor lighting conditions and natural water movement.",
+              "disposition": "ordinary_explanation_plausible",
+              "distinguishingEvidence": ""
+            },
+            {
+              "category": "motion_physics",
+              "observation": "The swans maintain relatively stable positions with slight natural movements while eating from the stone step ledge.",
+              "alternativeExplanation": "Normal animal behavior when feeding in a static group.",
+              "disposition": "ordinary_explanation_plausible",
+              "distinguishingEvidence": ""
+            }
+          ],
+          "limitations": "The sampled frames represent a short duration with minimal overall scene change, limiting the ability to assess complex motion dynamics across a wider timeframe."
+        },
+        "provenanceStatus": "not_checked",
+        "outputText": "EXPERIMENTAL VISUAL REVIEW \u2014 not an AI-generation detector verdict.\n\nSupplied samples: 8 still images. Caller-supplied offsets: 1.625, 1.875, 2.125, 2.375, 2.625, 2.875, 3.125, 3.375 seconds. Original intervening frames and provenance were not verified.\n\nVisual screening assessment: No strong visual cues in the samples \u2014 not proof of authentic origin\n\nVisible content: Several white swans are gathered near stone steps along the water's edge, feeding on scattered grain while a person swims in the water nearby.\n\ntexture lighting: Natural lighting and rippling water reflections across the lake surface remain consistent in the frame sequence.\nAlternative explanation: Standard outdoor lighting conditions and natural water movement.\nCue status: ordinary explanation plausible\n\nmotion physics: The swans maintain relatively stable positions with slight natural movements while eating from the stone step ledge.\nAlternative explanation: Normal animal behavior when feeding in a static group.\nCue status: ordinary explanation plausible\n\nLimitations: The sampled frames represent a short duration with minimal overall scene change, limiting the ability to assess complex motion dynamics across a wider timeframe.\n\nProvenance: not checked. No finding establishes AI-generated, manipulated, or camera-original media.\n\nAudio and dialogue were not analyzed; their presence or absence is unknown.",
+        "createdAt": "2026-12-31T19:38:25.556Z"
+      },
+      "elapsed": 6.20623905399998
+    },
+    "vfe9a952941b2.json": {
+      "id": "vfe9a952941b2",
+      "label": "real",
+      "native": [
+        1280,
+        720
+      ],
+      "visual_sample": [
+        960,
+        540
+      ],
+      "http": 200,
+      "contract_pass": true,
+      "response": {
+        "model": "gemini-3.5-flash-lite",
+        "analysisMode": "supplied-frame-authenticity",
+        "frameEvidence": {
+          "frameCount": 8,
+          "callerOffsetsSeconds": [
+            4.137466666666667,
+            4.371033333333333,
+            4.637966666666666,
+            4.871533333333334,
+            5.138466666666667,
+            5.372033333333333,
+            5.638966666666667,
+            5.872533333333333
+          ]
+        },
+        "authenticityReview": true,
+        "authenticityAssessment": {
+          "assessment": "no_strong_visual_cues",
+          "modelAssessment": "no_strong_visual_cues",
+          "visualSummary": "The sampled frames depict an outdoor public speaking event with several individuals standing behind a lectern and banner. The lighting, shadows, and reflections remain consistent across the sequence, and natural motion is visible in the gestures of the speaker.",
+          "cues": [
+            {
+              "category": "temporal_continuity",
+              "observation": "The speaker on the right gestures with hands moving smoothly across the frames.",
+              "alternativeExplanation": "Normal video recording capturing hand gestures.",
+              "disposition": "ordinary_explanation_plausible",
+              "distinguishingEvidence": ""
+            },
+            {
+              "category": "texture_lighting",
+              "observation": "Shadows cast by individuals and objects remain consistent in direction and intensity relative to the bright daylight.",
+              "alternativeExplanation": "Natural outdoor lighting conditions during daytime capture.",
+              "disposition": "ordinary_explanation_plausible",
+              "distinguishingEvidence": ""
+            }
+          ],
+          "limitations": "The sampled frames are relatively sparse and low-resolution, which limits fine-grained analysis of facial textures or minor artifacts."
+        },
+        "provenanceStatus": "not_checked",
+        "outputText": "EXPERIMENTAL VISUAL REVIEW \u2014 not an AI-generation detector verdict.\n\nSupplied samples: 8 still images. Caller-supplied offsets: 4.137466666666667, 4.371033333333333, 4.637966666666666, 4.871533333333334, 5.138466666666667, 5.372033333333333, 5.638966666666667, 5.872533333333333 seconds. Original intervening frames and provenance were not verified.\n\nVisual screening assessment: No strong visual cues in the samples \u2014 not proof of authentic origin\n\nVisible content: The sampled frames depict an outdoor public speaking event with several individuals standing behind a lectern and banner. The lighting, shadows, and reflections remain consistent across the sequence, and natural motion is visible in the gestures of the speaker.\n\ntemporal continuity: The speaker on the right gestures with hands moving smoothly across the frames.\nAlternative explanation: Normal video recording capturing hand gestures.\nCue status: ordinary explanation plausible\n\ntexture lighting: Shadows cast by individuals and objects remain consistent in direction and intensity relative to the bright daylight.\nAlternative explanation: Natural outdoor lighting conditions during daytime capture.\nCue status: ordinary explanation plausible\n\nLimitations: The sampled frames are relatively sparse and low-resolution, which limits fine-grained analysis of facial textures or minor artifacts.\n\nProvenance: not checked. No finding establishes AI-generated, manipulated, or camera-original media.\n\nAudio and dialogue were not analyzed; their presence or absence is unknown.",
+        "createdAt": "2026-12-31T19:32:36.724Z"
+      },
+      "elapsed": 5.791695369000081
+    }
+  },
+  "specialist_results": {
+    "v21f2562b9cdd.json": {
+      "file": "videos/v21f2562b9cdd.mp4",
+      "id": "v21f2562b9cdd",
+      "media": "video",
+      "label": "real",
+      "variant": "original",
+      "generator": "",
+      "license": "CC BY-SA 4.0",
+      "author": "Quahadi",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Landing_on_Pannerdense_kop_0593_D.webm",
+      "source_sha256": "21f2562b9cdd7c57fdfbfede525d50e318d0a4069d39e2e3e00325533839be99",
+      "native": [
+        1920,
+        1080
+      ],
+      "visual_sample": [
+        960,
+        540
+      ],
+      "duration": 9.976633,
+      "indices": [
+        123,
+        130,
+        138,
+        145,
+        153,
+        160,
+        168,
+        175
+      ],
+      "offsets": [
+        4.1041,
+        4.337666666666666,
+        4.6046000000000005,
+        4.838166666666667,
+        5.1051,
+        5.338666666666667,
+        5.6056,
+        5.839166666666666
+      ],
+      "raw_sha256": "63c367411cc62533e2e5142d1f250de729bbe5c8df351f8ddc3e82443c2809f9",
+      "median_logit": -3.87102735042572,
+      "flagged": false,
+      "threshold": 2.0797,
+      "frame_logits": [
+        -3.860900402069092,
+        -3.8763206005096436,
+        -3.857924222946167,
+        -3.869898557662964,
+        -3.858999252319336,
+        -3.873845100402832,
+        -3.874159574508667,
+        -3.8721561431884766
+      ],
+      "elapsed": 47.36930704799988,
+      "peak_rss_kib": 1937540
+    },
+    "v6baca0df85f1.json": {
+      "file": "videos/v6baca0df85f1.mp4",
+      "id": "v6baca0df85f1",
+      "media": "video",
+      "label": "real",
+      "variant": "original",
+      "generator": "",
+      "license": "CC0",
+      "author": "NutzerAusBerlin",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Flughafen_BER_20260623_Pushback_Airbus_A320-200_Austrian_Airlines_02.webm",
+      "source_sha256": "6baca0df85f108e7ed9689504fbb1a223d7a83558f3b2799e6b6f68aad4d603c",
+      "native": [
+        1920,
+        1080
+      ],
+      "visual_sample": [
+        960,
+        540
+      ],
+      "duration": 10.0,
+      "indices": [
+        103,
+        109,
+        116,
+        122,
+        128,
+        134,
+        141,
+        147
+      ],
+      "offsets": [
+        4.12,
+        4.36,
+        4.64,
+        4.88,
+        5.12,
+        5.36,
+        5.64,
+        5.88
+      ],
+      "raw_sha256": "f1aac6f7290e3944514cfe86c3e0f213d635851bcd3fc5374ec6e261df308e0e",
+      "median_logit": -3.8945950269699097,
+      "flagged": false,
+      "threshold": 2.0797,
+      "frame_logits": [
+        -3.8521008491516113,
+        -3.8699071407318115,
+        -3.8993921279907227,
+        -3.8843071460723877,
+        -3.916017532348633,
+        -3.9082586765289307,
+        -3.8897979259490967,
+        -3.9163084030151367
+      ],
+      "elapsed": 51.16947810700003,
+      "peak_rss_kib": 1937540
+    },
+    "v7e828f9fee9b.json": {
+      "file": "videos/v7e828f9fee9b.mp4",
+      "id": "v7e828f9fee9b",
+      "media": "video",
+      "label": "ai",
+      "variant": "original",
+      "generator": "luma-ray-3.2",
+      "license": "CC BY 4.0 (WasItAIGenerated)",
+      "author": "WasItAIGenerated",
+      "source_url": "",
+      "source_sha256": "7e828f9fee9bac9161e92a737b530784687244bbe99a5b9a2ad1a34ad07adff1",
+      "native": [
+        960,
+        540
+      ],
+      "visual_sample": [
+        960,
+        540
+      ],
+      "duration": 5.041667,
+      "indices": [
+        39,
+        45,
+        51,
+        57,
+        63,
+        69,
+        75,
+        81
+      ],
+      "offsets": [
+        1.625,
+        1.875,
+        2.125,
+        2.375,
+        2.625,
+        2.875,
+        3.125,
+        3.375
+      ],
+      "raw_sha256": "dd94afb598623aee73e876d83d00ffd04502b581f0a933a8546cf6f5da0f98bf",
+      "median_logit": 6.316156625747681,
+      "flagged": true,
+      "threshold": 2.0797,
+      "frame_logits": [
+        6.316311359405518,
+        6.316001892089844,
+        6.4345808029174805,
+        6.599376201629639,
+        6.24664306640625,
+        6.598705291748047,
+        5.16127347946167,
+        6.268524646759033
+      ],
+      "elapsed": 51.73897443700025,
+      "peak_rss_kib": 1937540
+    },
+    "v90a030c6276e.json": {
+      "file": "videos/v90a030c6276e.mp4",
+      "id": "v90a030c6276e",
+      "media": "video",
+      "label": "ai",
+      "variant": "original",
+      "generator": "hailuo-02",
+      "license": "CC BY 4.0 (WasItAIGenerated)",
+      "author": "WasItAIGenerated",
+      "source_url": "",
+      "source_sha256": "90a030c6276e318517452792da7108e3145647fc70d7428b0fcafb2eff341a66",
+      "native": [
+        1366,
+        768
+      ],
+      "visual_sample": [
+        960,
+        540
+      ],
+      "duration": 5.875,
+      "indices": [
+        49,
+        55,
+        61,
+        67,
+        73,
+        79,
+        85,
+        91
+      ],
+      "offsets": [
+        2.0416666666666665,
+        2.2916666666666665,
+        2.5416666666666665,
+        2.7916666666666665,
+        3.0416666666666665,
+        3.2916666666666665,
+        3.5416666666666665,
+        3.7916666666666665
+      ],
+      "raw_sha256": "1d49b82c9def4d85b297a80ce45900431ac033989b080ade59eb5d4821ceb7ec",
+      "median_logit": 4.553326606750488,
+      "flagged": true,
+      "threshold": 2.0797,
+      "frame_logits": [
+        4.473137378692627,
+        4.851868629455566,
+        4.813217639923096,
+        4.513312339782715,
+        4.541675090789795,
+        4.564978122711182,
+        3.994049072265625,
+        4.654827117919922
+      ],
+      "elapsed": 50.25219611400007,
+      "peak_rss_kib": 1937540
+    },
+    "vab3de20376f5.json": {
+      "file": "videos/vab3de20376f5.mp4",
+      "id": "vab3de20376f5",
+      "media": "video",
+      "label": "real",
+      "variant": "original",
+      "generator": "",
+      "license": "CC BY-SA 4.0",
+      "author": "Quahadi",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Ozalj_174909.webm",
+      "source_sha256": "ab3de20376f5574c4977f695fdeefa487bdd85768429ef51cb12ab67fecadb7d",
+      "native": [
+        1920,
+        1080
+      ],
+      "visual_sample": [
+        960,
+        540
+      ],
+      "duration": 10.0,
+      "indices": [
+        124,
+        131,
+        139,
+        146,
+        154,
+        161,
+        169,
+        176
+      ],
+      "offsets": [
+        4.133333333333334,
+        4.366666666666666,
+        4.633333333333334,
+        4.866666666666666,
+        5.133333333333334,
+        5.366666666666666,
+        5.633333333333334,
+        5.866666666666666
+      ],
+      "raw_sha256": "a63db7924bdd38a88467cd89335040955937cdd2d598baac98eac85f9475c975",
+      "median_logit": -3.8755524158477783,
+      "flagged": false,
+      "threshold": 2.0797,
+      "frame_logits": [
+        -3.874321937561035,
+        -3.8767828941345215,
+        -3.8798887729644775,
+        -3.907360076904297,
+        -3.8848981857299805,
+        -3.835779905319214,
+        -3.851165294647217,
+        -3.8719565868377686
+      ],
+      "elapsed": 47.177871186000175,
+      "peak_rss_kib": 1937540
+    },
+    "vae5a05f9c755.json": {
+      "file": "videos/vae5a05f9c755.mp4",
+      "id": "vae5a05f9c755",
+      "media": "video",
+      "label": "ai",
+      "variant": "original",
+      "generator": "hunyuan-1.5",
+      "license": "CC BY 4.0 (WasItAIGenerated)",
+      "author": "WasItAIGenerated",
+      "source_url": "",
+      "source_sha256": "ae5a05f9c75597f11e764000c2227d715e5558d42527026b67a3fb7023a008e4",
+      "native": [
+        768,
+        512
+      ],
+      "visual_sample": [
+        768,
+        512
+      ],
+      "duration": 5.041667,
+      "indices": [
+        39,
+        45,
+        51,
+        57,
+        63,
+        69,
+        75,
+        81
+      ],
+      "offsets": [
+        1.625,
+        1.875,
+        2.125,
+        2.375,
+        2.625,
+        2.875,
+        3.125,
+        3.375
+      ],
+      "raw_sha256": "6cb220a3f2b0dfd139c80418cba08776f05a578a70dd5185a54be6a9a6505625",
+      "median_logit": 6.312759637832642,
+      "flagged": true,
+      "threshold": 2.0797,
+      "frame_logits": [
+        6.080025672912598,
+        6.266063690185547,
+        6.2679290771484375,
+        6.324740409851074,
+        6.367519855499268,
+        6.428093910217285,
+        6.381963729858398,
+        6.300778865814209
+      ],
+      "elapsed": 48.19411054400007,
+      "peak_rss_kib": 1937540
+    },
+    "vd8942d9d5bbe.json": {
+      "file": "videos/vd8942d9d5bbe.mp4",
+      "id": "vd8942d9d5bbe",
+      "media": "video",
+      "label": "ai",
+      "variant": "original",
+      "generator": "pixverse-v6",
+      "license": "CC BY 4.0 (WasItAIGenerated)",
+      "author": "WasItAIGenerated",
+      "source_url": "",
+      "source_sha256": "d8942d9d5bbeb35e9dd8c781fab74f553c1059f499d64591079e24b52bd9cfe5",
+      "native": [
+        1200,
+        800
+      ],
+      "visual_sample": [
+        960,
+        640
+      ],
+      "duration": 5.041667,
+      "indices": [
+        39,
+        45,
+        51,
+        57,
+        63,
+        69,
+        75,
+        81
+      ],
+      "offsets": [
+        1.625,
+        1.875,
+        2.125,
+        2.375,
+        2.625,
+        2.875,
+        3.125,
+        3.375
+      ],
+      "raw_sha256": "37a15e9a8e0513a8f735dcc292a57da1be76b81042dbc0c18925c62ccb934a7a",
+      "median_logit": 6.217692852020264,
+      "flagged": true,
+      "threshold": 2.0797,
+      "frame_logits": [
+        5.465970039367676,
+        5.959014892578125,
+        6.213518142700195,
+        5.962838172912598,
+        6.395165920257568,
+        6.233738422393799,
+        6.247467994689941,
+        6.221867561340332
+      ],
+      "elapsed": 45.35570000000007,
+      "peak_rss_kib": 1937540
+    },
+    "veb0d5590287d.json": {
+      "file": "videos/veb0d5590287d.mp4",
+      "id": "veb0d5590287d",
+      "media": "video",
+      "label": "real",
+      "variant": "original",
+      "generator": "",
+      "license": "CC BY-SA 4.0",
+      "author": "Olksolo",
+      "source_url": "https://commons.wikimedia.org/wiki/File:%D0%9B%D0%BE%D0%B4%D0%B5%D0%B9%D0%BD%D0%BE%D0%BF%D0%BE%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%B9_%D1%80-%D0%BD,_%D0%94%D0%BE%D0%BC%D0%BE%D0%B6%D0%B8%D1%80%D0%BE%D0%B2%D0%BE,_%D0%B3%D0%B0%D0%BB%D0%BA%D0%B0_(1).webm",
+      "source_sha256": "eb0d5590287d9448dc6d2e9291a1d4b15c88505f325d59c74ec118901153db1d",
+      "native": [
+        1920,
+        1080
+      ],
+      "visual_sample": [
+        960,
+        540
+      ],
+      "duration": 10.0,
+      "indices": [
+        124,
+        131,
+        139,
+        146,
+        154,
+        161,
+        169,
+        176
+      ],
+      "offsets": [
+        4.133333333333334,
+        4.366666666666666,
+        4.633333333333334,
+        4.866666666666666,
+        5.133333333333334,
+        5.366666666666666,
+        5.633333333333334,
+        5.866666666666666
+      ],
+      "raw_sha256": "cade3860f809a01b5d83fa8ee9c121a1efa115dc2a12f81beb16682e0f1f2e6e",
+      "median_logit": -3.835986614227295,
+      "flagged": false,
+      "threshold": 2.0797,
+      "frame_logits": [
+        -3.8254776000976562,
+        -3.832909107208252,
+        -3.81705904006958,
+        -3.8412458896636963,
+        -3.844046115875244,
+        -3.8402836322784424,
+        -3.82759428024292,
+        -3.839064121246338
+      ],
+      "elapsed": 52.24571556199999,
+      "peak_rss_kib": 1937540
+    },
+    "vf995c35d1493.json": {
+      "file": "videos/vf995c35d1493.mp4",
+      "id": "vf995c35d1493",
+      "media": "video",
+      "label": "ai",
+      "variant": "original",
+      "generator": "luma-ray-3.2",
+      "license": "CC BY 4.0 (WasItAIGenerated)",
+      "author": "WasItAIGenerated",
+      "source_url": "",
+      "source_sha256": "f995c35d149370d5ff92af0cce698b1cae75000c4255158898e7acbd211c6442",
+      "native": [
+        1260,
+        540
+      ],
+      "visual_sample": [
+        960,
+        412
+      ],
+      "duration": 5.041667,
+      "indices": [
+        39,
+        45,
+        51,
+        57,
+        63,
+        69,
+        75,
+        81
+      ],
+      "offsets": [
+        1.625,
+        1.875,
+        2.125,
+        2.375,
+        2.625,
+        2.875,
+        3.125,
+        3.375
+      ],
+      "raw_sha256": "4b43f2d784518ba21adcd972bbcec7d7763d8bc6dbdaa03e1505466a445b2ed3",
+      "median_logit": 4.808314085006714,
+      "flagged": true,
+      "threshold": 2.0797,
+      "frame_logits": [
+        4.679116249084473,
+        4.734217166900635,
+        4.8696489334106445,
+        5.549383640289307,
+        5.423019886016846,
+        4.746979236602783,
+        4.321833610534668,
+        5.547147750854492
+      ],
+      "elapsed": 54.506118158999925,
+      "peak_rss_kib": 1937540
+    },
+    "vfe9a952941b2.json": {
+      "file": "videos/vfe9a952941b2.mp4",
+      "id": "vfe9a952941b2",
+      "media": "video",
+      "label": "real",
+      "variant": "original",
+      "generator": "",
+      "license": "CC BY 4.0",
+      "author": "Thomas Bresson",
+      "source_url": "https://commons.wikimedia.org/wiki/File:2020-07-18_tdf-Lure.webm",
+      "source_sha256": "fe9a952941b241dc0745a60f5e874550f5dc66dcc951a032821c7fdde2caca96",
+      "native": [
+        1280,
+        720
+      ],
+      "visual_sample": [
+        960,
+        540
+      ],
+      "duration": 10.01,
+      "indices": [
+        124,
+        131,
+        139,
+        146,
+        154,
+        161,
+        169,
+        176
+      ],
+      "offsets": [
+        4.137466666666667,
+        4.371033333333333,
+        4.637966666666666,
+        4.871533333333334,
+        5.138466666666667,
+        5.372033333333333,
+        5.638966666666667,
+        5.872533333333333
+      ],
+      "raw_sha256": "0b5224b0a5f05ffe3fd7adbc56686377a04951a977ddcf0f7f77e8f88ca2b589",
+      "median_logit": -3.9115941524505615,
+      "flagged": false,
+      "threshold": 2.0797,
+      "frame_logits": [
+        -3.905733108520508,
+        -3.898738384246826,
+        -3.91253662109375,
+        -3.9115829467773438,
+        -3.9129555225372314,
+        -3.9037275314331055,
+        -3.9116053581237793,
+        -3.916497230529785
+      ],
+      "elapsed": 56.33054021399994,
+      "peak_rss_kib": 1937540
+    }
+  },
+  "notes": "Ten new distinct videos against the previous twenty, first five each class by seeded hash order, native >=480 short side, authorized silent originals; no audio or content downloaded for candidates with audio track. Original model raw eight middle 4fps samples and Gemini full-aspect JPEG same source indices not identical pixels. Real source native 720\u20131080 short side vs generated 512\u2013800; resolution confound, no general accuracy claim. Neither analysis changes the original video. Google completed 10/10 but 0/5 generated raised warnings; original GPTTrace fixed threshold flagged 5/5 generated, 0/5 real. 240p is no longer mandatory for detection; user wants faithful whole-video replication, no enhancement. No payment."
+}
