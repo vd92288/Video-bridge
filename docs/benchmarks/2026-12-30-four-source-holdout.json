@@ -1,0 +1,227 @@
+{
+  "profile": "eight uniformly selected native frames within 14.5s, JPEG PIL 85 width640, centre448 RGB; indices match browser selection for known fixtures but not identical browser JPEG bytes; GPTTrace nonstandard eight-frame median at published threshold, not probability",
+  "modelRevision": "871aa986c6df888d35b6e7747d3d6b5eeac65226",
+  "modelSha256": "ef347d40d026370900653ab707e1dd66087af5686593eecb0b19a6b1c5d90819",
+  "records": [
+    {
+      "id": "vae5a05f9c755",
+      "source": "https://huggingface.co/datasets/wasitaigeneratedcom/frontier-image-video-bench-2026-10",
+      "labelAI": true,
+      "basis": "Hunyuan 1.5 CC BY 4.0 WasItAIGenerated",
+      "inputSha256": "ae5a05f9c75597f11e764000c2227d715e5558d42527026b67a3fb7023a008e4",
+      "sourceFrames": 121,
+      "indices": [
+        0,
+        17,
+        34,
+        51,
+        69,
+        86,
+        103,
+        120
+      ],
+      "frameSha256": [
+        "5cbfd8ccad6048f671de08c8fc8388cb9b45c48f0f7c51bc5eac309a51d98b13",
+        "dbdc0277a75e7883a3e7f28f2ca4279d07c02096ea5cc611bb88ec346bfdac9f",
+        "535c4c0aacc02e519ed793a2cb0e53f79ad52e9b8cc6931e6daed947951ce4a5",
+        "42ef89dc9b06b7903f19348613c86705635c87faa8b3ca50cdf3e5279b23a24a",
+        "aa4aa585e4f6b201b31e39a0b3558cd332a13bdadfd98f5f8e9c961a739a9630",
+        "a910992331786b2efd7afda5badc42cc8e1792d03a650f3c72379aba8f9409f9",
+        "c59a182de4e11d55abc3f1453031e1e3e61d6d7c6530a17ead9c7f7db6204aae",
+        "5bdf86e163c10d2b38698da0a800b26eee31c6ea033104393a6806e31e02dc3d"
+      ],
+      "medianLogit": 5.985001564025879,
+      "logits": [
+        6.234403610229492,
+        5.734902858734131,
+        6.117447853088379,
+        5.9805908203125,
+        5.989412307739258,
+        6.083930492401123,
+        5.810324192047119,
+        5.2167277336120605
+      ],
+      "threshold": 2.0797,
+      "flagged": true,
+      "match": true,
+      "seconds": 87.54
+    },
+    {
+      "id": "nasa",
+      "source": "https://science.nasa.gov/asset/hubble/time-lapse-of-fading-supernova-in-ngc-2525/",
+      "labelAI": false,
+      "basis": "NASA Hubble time-lapse",
+      "inputSha256": "8a547a7a6f81f30070a5b86f7d1cb20259ac7ef3d890a881916d0b4af0c6e19c",
+      "sourceFrames": 365,
+      "indices": [
+        0,
+        52,
+        104,
+        156,
+        208,
+        260,
+        312,
+        364
+      ],
+      "frameSha256": [
+        "66bf758f74e6176c6a1e3077f64a77ccd7d14134463b06537a109c1ed5ffd472",
+        "d3c6db8a8298e198567cbf1c460f1ea7bb9b77624b8223236ed34d04277cdd94",
+        "0becbe7d547562c0855944b8c130de59ca252a42a0a5c480917d4a85b9569965",
+        "0fbcde3f644bd24389f31170f4d5ab769928aa84b583266cd714114b155018a7",
+        "e840dbd2365dd5b35f676949412200dd792f88418b2873dbb46ee4400f764a2d",
+        "6f15e5b012cd8e03d4ef0dc02eeb2019f0ca72a038b75d2cae565674c1d113f5",
+        "208cbd1a89953714bfd395e93c22bda3e49cff92bdbe3875bb86ca4bc401547d",
+        "f7382056cf99a52487b0ac6fef56e9db25d432358d30f4514e980cbcdafce31e"
+      ],
+      "medianLogit": -2.8478838205337524,
+      "logits": [
+        -3.0183067321777344,
+        -3.169492244720459,
+        0.35936516523361206,
+        -2.7607522010803223,
+        -2.192256212234497,
+        -3.2944324016571045,
+        -2.328662872314453,
+        -2.9350154399871826
+      ],
+      "threshold": 2.0797,
+      "flagged": false,
+      "match": true,
+      "seconds": 74.607
+    },
+    {
+      "id": "boat",
+      "source": "https://www.usgs.gov/media/videos/boat-near-sacramento",
+      "labelAI": false,
+      "basis": "USGS public-domain camera footage",
+      "inputSha256": "32aed6052fda93ccabc8bfefab85cbe139860cf599f2d7816bdd216a5ae24c76",
+      "sourceFrames": 552,
+      "indices": [
+        0,
+        62,
+        124,
+        186,
+        249,
+        311,
+        373,
+        435
+      ],
+      "frameSha256": [
+        "86c7b2589a2ef0eb9fdc1bdf98a1da97b984780694924f9d321a575b7d366b04",
+        "8bc8ce32077ab5029357a98078099317dd97870d4b6d57d9df5bdc1a60415300",
+        "ed27e95d59a8d0a354522cdf788302419b05d89705fba5aa2ab5ed82d7c60732",
+        "cf207f9993994a36b84b68d2cfc5e9bd2b29dacab8114f1deddb57476412a2e5",
+        "8d053a284b1c9a73ebfea8e467f30b473f27202960d0ee861da146b0ce30b2b8",
+        "9d801e43f9ac9dbb95ddde35b8e5d4c19bd94ee61a861d7a1abf136addcd3de7",
+        "db4dbdfc4fa57b5e66754ded51113963fb485d5bd96a42e4ef31d2cc037f1df8",
+        "aa641814f9e63b064f439e3f3657c6b9b634b396b17f2c5238232eeb3375669b"
+      ],
+      "medianLogit": 2.87474262714386,
+      "logits": [
+        3.4732718467712402,
+        3.293145179748535,
+        0.9572871327400208,
+        2.9232804775238037,
+        3.020718574523926,
+        1.7892184257507324,
+        2.826204776763916,
+        1.2446365356445312
+      ],
+      "threshold": 2.0797,
+      "flagged": true,
+      "match": false,
+      "seconds": 101.121
+    },
+    {
+      "id": "v518fd50b69d0",
+      "source": "https://huggingface.co/datasets/wasitaigeneratedcom/frontier-image-video-bench-2026-10",
+      "labelAI": true,
+      "basis": "Hailuo 02 CC BY 4.0 WasItAIGenerated",
+      "inputSha256": "518fd50b69d00195540cb4e871b7f0d0bce4b8cee2b5d66c9094cdbf9dddfd59",
+      "sourceFrames": 141,
+      "indices": [
+        0,
+        20,
+        40,
+        60,
+        80,
+        100,
+        120,
+        140
+      ],
+      "frameSha256": [
+        "89f4d4d6e03416ae52277d427e67fd9e000913104f0584db1eb07ebb0ab498ca",
+        "c70f4edbd7c653e92ce8be9e3f4c13115721bc647806fa5fe2e3dfceb02bdf86",
+        "4cdc86fb74bb5693498164b4a5cbe7a563d19b5c4eb498fc34d220bd9bfdc582",
+        "9f8b3f3147ad976e4cc7a13e69d829afa7ce40b62f816c6e572ab827ed1471c1",
+        "f95bbb2ea18cd0dea6fb6214008f95617ef1e99e630d07f820ad1229d3cc1825",
+        "f52de8426704f41868fd35c03ab49ef845bae9f320aa7699b75421372963b009",
+        "7129bf92bba5c454f65f33cbf18bbbbbc89c3d326285f7f20c281dac8ac166d5",
+        "1e78daadfbe660ecb229bcb7f6dd2e23ea97629e399c43b18b84eba252d5dc5e"
+      ],
+      "medianLogit": 6.25578761100769,
+      "logits": [
+        5.788961887359619,
+        6.267287254333496,
+        6.61077880859375,
+        6.521133899688721,
+        6.244287967681885,
+        6.293011665344238,
+        6.129345417022705,
+        5.441721439361572
+      ],
+      "threshold": 2.0797,
+      "flagged": true,
+      "match": true,
+      "seconds": 99.474
+    }
+  ],
+  "summary": {
+    "TP": 2,
+    "TN": 1,
+    "FP": 1,
+    "FN": 0,
+    "correct": 3,
+    "total": 4,
+    "unavailable": 0
+  },
+  "scope": "Four distinct clips not in the 20-source head-to-head; two known generated and two real/conventional publisher controls. Training overlap not independently established. Source labels independent of model and selected before inference. The original 20 used scene-aware JPEGs; this four-source profile uses uniform first <=14.5s native indices, not identical in preprocessing. No broad detector reliability claim or threshold tuning.",
+  "modelVersion": "GPTTrace video-v8 per-frame graph, ONNXRuntime 1.32.0, CPU four threads",
+  "probeLogit": -3.5531437397003174,
+  "sameSourceProtocolCheck": {
+    "source": "USGS boat",
+    "independentSource": false,
+    "profile": "publisher documented 16-frame profile (8 contiguous native middle frames, 8 at 4FPS centered), directly decoded RGB, no intermediate JPEG; differs in both temporal sampling and preprocessing from uniform 8 JPEG profile; not an independent accuracy measurement",
+    "result": {
+      "fixtureId": "boat",
+      "model": "gpttrace-video-v8 frames_fp16w",
+      "modelRevision": "871aa986c6df888d35b6e7747d3d6b5eeac65226",
+      "modelSha256": "ef347d40d026370900653ab707e1dd66087af5686593eecb0b19a6b1c5d90819",
+      "ort": "1.32.0",
+      "scoreLogitMedian": -3.0510802268981934,
+      "perFrameLogits": [
+        -3.1206881999969482,
+        -3.1525802612304688,
+        -3.170900583267212,
+        -3.179516553878784,
+        -2.55926251411438,
+        -2.8749749660491943,
+        -3.1498589515686035,
+        -3.0922799110412598,
+        -0.014479070901870728,
+        0.5032535791397095,
+        -1.4734381437301636,
+        -3.1525802612304688,
+        -3.22525954246521,
+        -3.009880542755127,
+        -1.9073420763015747,
+        -1.0416572093963623
+      ],
+      "servedThreshold": 2.0797,
+      "flaggedAtServed": false,
+      "balancedThreshold": -0.0452,
+      "flaggedAtBalanced": false,
+      "elapsedSeconds": 168.31
+    }
+  }
+}
