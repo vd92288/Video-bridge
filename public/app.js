@@ -1,6 +1,6 @@
-import {validateGeneralYouTubeResult} from './youtube-source.js?v=1.5.57';
-import {createReviewState,sampleDimensions,sourceDimensions,sampleTimes,fitRect} from './review-state.js?v=1.5.57';
-import { youtubeEvidenceLinks, buildEvidenceWindowRequest, requestedWindowLink, buildPlannedSegmentRequest, segmentReviewViewModel, recordedSegmentExample } from './youtube-evidence.js?v=1.5.57';
+import {validateGeneralYouTubeResult} from './youtube-source.js?v=1.5.58';
+import {createReviewState,sampleDimensions,sourceDimensions,sampleTimes,fitRect} from './review-state.js?v=1.5.58';
+import { youtubeEvidenceLinks, buildEvidenceWindowRequest, requestedWindowLink, buildPlannedSegmentRequest, segmentReviewViewModel, recordedSegmentExample } from './youtube-evidence.js?v=1.5.58';
 const $ = id => document.getElementById(id);
 const urlInput=$('videoUrl'), loadBtn=$('loadBtn'), player=$('player'), status=$('status');
 let currentSource='', frames=[], analysisMeta=null, selectedFrames=[], youtubeAnalysis=null, sourceContext='';
@@ -54,6 +54,7 @@ async function loadVideo(){
   await response.body?.cancel();
   player.src=proxyUrl(playbackSource);$('playerWrap').hidden=false;
   await new Promise((resolve,reject)=>{const finish=error=>{clearTimeout(timer);player.onloadedmetadata=null;player.onerror=null;error?reject(error):resolve();};const timer=setTimeout(()=>finish(Error('The video metadata took too long to load.')),15000);player.onloadedmetadata=()=>finish();player.onerror=()=>finish(Error('The browser could not decode this video.'));});
+  if(!player.videoWidth||!player.videoHeight)throw Error('This file did not expose a decodable video track.');
   $('durationLabel').textContent=Number.isFinite(player.duration)?`Duration: ${formatTime(player.duration)}`:'Duration unavailable';$('sourceLabel').textContent=`Type: ${type}${sourceNote}`;const quality=sourceDimensions(player.videoWidth,player.videoHeight);$('resolutionLabel').textContent=quality.text;$('resolutionNotice').textContent=quality.warning;$('resolutionNotice').hidden=!quality.warning;$('analysisControls').hidden=false;
   setStatus('Video loaded. Playback and frame analysis are ready.','good');
  }catch(e){resetMedia();setStatus(e.message||'Unable to load this link.','error');currentSource='';}

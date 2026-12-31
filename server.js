@@ -398,6 +398,15 @@ function pinnedRequest(url, records, range, signal) {
   });
 }
 
+export function recognizedVideoContentType(header,pathname){
+ let type=String(header||'').split(';')[0].trim().toLowerCase();
+ const ext=path.extname(pathname).toLowerCase();
+ const inferred=({'.mp4':'video/mp4','.m4v':'video/mp4','.webm':'video/webm','.mov':'video/quicktime','.ogv':'video/ogg'})[ext];
+ // Legacy publishers commonly send video-only .ogv files as application/ogg.
+ // Do not infer video from audio/ogg, .ogg, .oga, or arbitrary generic paths.
+ if((type==='application/octet-stream'&&inferred)||(type==='application/ogg'&&ext==='.ogv'))type=inferred;
+ return type.startsWith('video/')?type:null;
+}
 async function fetchVideo(raw, range, redirects = 0, signal) {
   if (redirects > MAX_REDIRECTS) throw new Error('Too many redirects.');
   const { url, records } = await validatePublicUrl(raw);
@@ -412,11 +421,8 @@ async function fetchVideo(raw, range, redirects = 0, signal) {
     upstream.resume();
     throw new Error(`The source refused the request (HTTP ${upstream.statusCode}).`);
   }
-  let type = (upstream.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
-  const ext = path.extname(url.pathname).toLowerCase();
-  const inferred = ({ '.mp4':'video/mp4', '.m4v':'video/mp4', '.webm':'video/webm', '.mov':'video/quicktime', '.ogv':'video/ogg', '.ogg':'video/ogg' })[ext];
-  if (type === 'application/octet-stream' && inferred) type = inferred;
-  if (!type.startsWith('video/')) { upstream.resume(); throw new Error('This link did not return a recognizable video file. Use a direct MP4, WebM, MOV, or Ogg video URL.'); }
+  const type=recognizedVideoContentType(upstream.headers['content-type'],url.pathname);
+  if (!type) { upstream.resume(); throw new Error('This link did not return a recognizable video file. Use a direct MP4, WebM, MOV, or Ogg video URL.'); }
   const len = Number(upstream.headers['content-length'] || 0);
   const total = Number((upstream.headers['content-range'] || '').match(/\/(\d+)$/)?.[1] || 0);
   if ((len && len > MAX_BYTES) || (total && total > MAX_BYTES)) { upstream.resume(); throw new Error('Video is larger than the 500 MB limit for this starter build.'); }
@@ -486,7 +492,7 @@ const server = http.createServer(async (req, res) => {
       const html='<blockquote class="instagram-media" data-instgrm-permalink="'+link+'" data-instgrm-version="14">'+anchor+'</blockquote>';
       const script='https://www.instagram.com/embed.js';
       res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-robots-tag':'noindex, nofollow, noarchive'});
-      return res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Platform viewer</title><link rel="stylesheet" href="/style.css?v=1.5.57"></head><body class="embed-widget-body '+embed.provider+'-widget"><div id="providerWidget">'+html+'</div><p class="hint">The provider controls embedding and playback eligibility.</p><script async defer src="'+script+'"></script></body></html>');
+      return res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Platform viewer</title><link rel="stylesheet" href="/style.css?v=1.5.58"></head><body class="embed-widget-body '+embed.provider+'-widget"><div id="providerWidget">'+html+'</div><p class="hint">The provider controls embedding and playback eligibility.</p><script async defer src="'+script+'"></script></body></html>');
     }catch(error){res.writeHead(400,{'content-type':'text/plain; charset=utf-8','cache-control':'no-store'});return res.end(error.message||'Invalid public widget.');}
   }
   if (req.method === 'POST' && url.pathname === '/api/public-embed') {
@@ -508,7 +514,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === 'GET' && url.pathname === '/api/health') {
     res.writeHead(200, { 'content-type':'application/json', 'cache-control':'no-store' });
-    return res.end(JSON.stringify({ ok:true, version:'1.5.57', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','local-frame-analysis','supplied-frame-authenticity','public-embed-player','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
+    return res.end(JSON.stringify({ ok:true, version:'1.5.58', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','local-frame-analysis','supplied-frame-authenticity','public-embed-player','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
   }
   if (req.method === 'POST' && url.pathname === '/api/platform') {
     try {
