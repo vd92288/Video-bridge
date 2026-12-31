@@ -31,12 +31,13 @@ test('provider failure is surfaced; no credential retry or raw media fetch',asyn
 test('public player and widget isolate provider sources and do not loosen analysis CSP',async t=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>server.close(r)));
  const base='http://127.0.0.1:'+server.address().port;
- const main=await fetch(base+'/');assert.match(main.headers.get('content-security-policy'),/frame-ancestors 'none'/);assert.doesNotMatch(main.headers.get('content-security-policy'),/facebook\.com|youtube\.com/);
- const player=await fetch(base+'/public-player.html');assert.equal(player.status,200);assert.equal(player.headers.get('referrer-policy'),'strict-origin-when-cross-origin');assert.match(player.headers.get('content-security-policy'),/frame-src 'self' https:\/\/www.youtube.com https:\/\/www.tiktok.com https:\/\/www.facebook.com/);assert.match(await player.text(),/Load public player/);
+ const main=await fetch(base+'/');assert.match(main.headers.get('content-security-policy'),/frame-ancestors 'none'/);assert.doesNotMatch(main.headers.get('content-security-policy'),/facebook\.com|youtube\.com|platform\.twitter\.com/);
+ const player=await fetch(base+'/public-player.html');assert.equal(player.status,200);assert.equal(player.headers.get('referrer-policy'),'strict-origin-when-cross-origin');assert.match(player.headers.get('content-security-policy'),/frame-src 'self' https:\/\/www.youtube.com https:\/\/www.tiktok.com https:\/\/www.facebook.com/);assert.match(player.headers.get('content-security-policy'),/frame-src[^;]*platform\.twitter\.com/);assert.match(await player.text(),/Load public player/);
  const widget=await fetch(base+'/public-widget.html?'+new URLSearchParams({url:'https://www.instagram.com/p/fA9uwTtkSN/'}));assert.equal(widget.status,200);assert.match(widget.headers.get('content-security-policy'),/sandbox allow-scripts/);assert.doesNotMatch(widget.headers.get('content-security-policy'),/allow-same-origin/);const widgetMarkup=await widget.text();assert.match(widgetMarkup,/instagram-media/);assert.match(widgetMarkup,/embed-widget-body instagram-widget/);
  const css=await (await fetch(base+'/style.css')).text();assert.match(css,/\.instagram-widget #providerWidget iframe\{[^}]*min-height:/);
  assert.equal((await fetch(base+'/public-widget.html?'+new URLSearchParams({url:'https://www.facebook.com/FacebookDevelopers/videos/10152454700553553/'}))).status,400);
  assert.equal((await fetch(base+'/public-widget.html?'+new URLSearchParams({url:'https://evil.test/'}))).status,400);
+ assert.equal((await fetch(base+'/public-widget.html?'+new URLSearchParams({url:'https://x.com/NASARain/status/1042104969804111873'}))).status,400);
  const route=await fetch(base+'/api/public-embed',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:'https://youtu.be/SHreSTkLR7E'})});assert.equal(route.status,200);assert.equal((await route.json()).provider,'youtube');
 });
 
@@ -80,4 +81,11 @@ test('player orientation follows presentation default, not Facebook reel URL sha
  assert.equal(defaultPlayerLayout(parsePublicEmbed('https://www.youtube.com/shorts/SHreSTkLR7E')),'portrait');
  assert.equal(defaultPlayerLayout(parsePublicEmbed('https://www.tiktok.com/@scout2015/video/6718335390845095173')),'portrait');
  assert.equal(defaultPlayerLayout(parsePublicEmbed('https://www.instagram.com/reel/AbCdEf12345/')),'widget');
+});
+
+
+test('X presentation uses only fixed official iframe and validated numeric ID, never provider session parameters',async()=>{
+ const x=await verifyPublicEmbed('https://x.com/NASARain/status/1042104969804111873/video/1?sessionId=secret&autoplay=1',async()=>assert.fail('No server-side X network request'));
+ const u=new URL(x.embedUrl);assert.equal(u.origin,'https://platform.twitter.com');assert.equal(u.pathname,'/embed/Tweet.html');assert.deepEqual(Object.fromEntries(u.searchParams),{id:'1042104969804111873',dnt:'true',lang:'en',theme:'light'});
+ assert.equal(x.sourceUrl,'https://x.com/NASARain/status/1042104969804111873');assert.equal(x.eligibility,'provider_player_only');assert.equal(defaultPlayerLayout(x),'post');
 });

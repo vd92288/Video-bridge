@@ -35,7 +35,9 @@ export function parsePublicEmbed(raw){
  }
  if(['x.com','www.x.com','twitter.com','www.twitter.com','mobile.twitter.com'].includes(host)){
   if(!((p.length===3||p.length===5&&p[3]==='video'&&p[4]==='1')&&USER.test(p[0])&&p[1]==='status'&&NUMERIC.test(p[2])))throw Error('Use a full public X post link.');
-  return result('x','https://x.com/'+p.slice(0,3).join('/'),p[2]);
+  // Fixed public presentation iframe observed in X's official Publish preview.
+  // No copied session/feature parameters, provider HTML or media URLs.
+  return result('x','https://x.com/'+p.slice(0,3).join('/'),p[2],'https://platform.twitter.com/embed/Tweet.html?'+new URLSearchParams({id:p[2],dnt:'true',lang:'en',theme:'light'}));
  }
  throw Error('This player accepts full public YouTube, Facebook, Instagram, TikTok or X post links only.');
 }
@@ -104,5 +106,6 @@ export function publicPlayerPrefill(search){
 // official player defaults to a 560x315 presentation even for some Reels.
 export function defaultPlayerLayout(parsed){
  if(!parsed?.embedUrl)return 'widget';
+ if(parsed.provider==='x')return 'post';
  return parsed.provider==='tiktok'||parsed.shorts===true?'portrait':'landscape';
 }

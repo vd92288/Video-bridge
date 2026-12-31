@@ -53,3 +53,5 @@
 .instagram-widget #providerWidget iframe{position:relative!important;display:block;width:min(100%,550px)!important;min-width:0!important;min-height:clamp(580px,calc(min(100vw,550px)*1.7778 + 150px),1130px);margin-inline:auto!important}
 
 .rebuild-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.rebuild-comparison h4{margin:10px 0 6px}.rebuild-comparison video{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}@media(max-width:700px){.rebuild-comparison{grid-template-columns:1fr}}
+
+.public-embed-frame.post{width:min(100%,560px);height:850px;max-height:85vh;margin-inline:auto;background:white}
