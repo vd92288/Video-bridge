@@ -2,8 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Readable} from 'node:stream';
 import {createHash} from 'node:crypto';
-import {canonicalUsgsPage} from '../public/usgs-link.js';
-import {parseUsgsDownload,assertSilentMoov,fetchUsgsOriginal,inspectUsgsOriginal,openUsgsOriginal,exactBodyChunks,MAX_STREAM_BYTES,MAX_PUBLISHER_BYTES,normalizePlaybackRange,openUsgsRange,PlaybackSessions} from '../usgs-original.js';
+import {canonicalUsgsPage,canonicalNasaPage,canonicalPublisherPage} from '../public/usgs-link.js';
+import {parseUsgsDownload,parseNasaDownload,inspectPublisherOriginal,assertSilentMoov,fetchUsgsOriginal,inspectUsgsOriginal,openUsgsOriginal,exactBodyChunks,MAX_STREAM_BYTES,MAX_PUBLISHER_BYTES,normalizePlaybackRange,openUsgsRange,PlaybackSessions} from '../usgs-original.js';
 import {exactCopyDestination,watchDestination,rebuildDestination} from '../public/watch-entry.js';
 import {validateCopyHeaders,readVerifiedCopy,verifiedDownloadLink,verifiedPlaybackLink} from '../public/publisher-original.js';
 const page='https://www.usgs.gov/media/videos/sf-bay-delta-shoreline';
@@ -142,4 +142,38 @@ test('native streaming terminates at byte budget without serving altered excess 
 test('playback URL admits only an opaque server token, not raw publisher URLs',()=>{
  const t='b'.repeat(32);assert.equal(verifiedPlaybackLink({playToken:t}),'/api/usgs-play?token='+t);
  for(const v of [null,{playToken:'https://example.test'},{playToken:t+'&url=x'},{playToken:'short'}])assert.equal(verifiedPlaybackLink(v),null);
+});
+
+const nasaPage='https://science.nasa.gov/asset/webb/james-webb-space-telescope-orbit/';
+const nasaSource='https://assets.science.nasa.gov/content/dam/science/missions/webb/outreach/migrated/2021/STScI-01F51C830AK9E5BJE0C3K99X1S.mp4';
+const nasaAsset=(credit='Video: NASA-GSFC',src=nasaSource,silence='Captions: No Audio',extra='')=>`<article class="post-5 stma type-stma status-publish"><span class="text-uppercase text-bold stma-label color-carbon-40-important">Credit</span></div><div class="stma-title margin-y-0 padding-top-0 padding-bottom-1 color-spacesuit-white-important">${credit}</div><div class="stma-downloads-wrapper padding-top-2"><h3>Downloads</h3><ul><li><div class="padding-top-2 stma-download-name">Video: 1920 × 1080, 60 FPS</div><a href="${src}" target="_blank">Download</a></li><li><div class="padding-top-2 stma-download-name">Audio Description</div><a href="${src}/jcr:content/renditions/Audio%20Description.mp4">Download</a></li><li><div class="padding-top-2 stma-download-name">${silence}</div></li>${extra}</ul></div></article>`;
+test('canonical NASA media pages route to verified publisher workspace; arbitrary NASA URLs and redirects rejected',()=>{
+ assert.equal(canonicalNasaPage(nasaPage.slice(0,-1)),nasaPage);
+ assert.equal(canonicalPublisherPage(nasaPage),nasaPage);assert.equal(exactCopyDestination(nasaPage),'/publisher-original.html?'+new URLSearchParams({source:nasaPage}));assert.equal(watchDestination(nasaPage),exactCopyDestination(nasaPage));assert.throws(()=>rebuildDestination(nasaPage),/Save exact original/);
+ for(const u of ['https://www.nasa.gov/asset/webb/test/','https://science.nasa.gov.evil.test/asset/webb/test/','https://science.nasa.gov/asset/webb/test/?x=1','https://science.nasa.gov/asset/webb/../test/','https://science.nasa.gov/asset/webb/%74est/','https://science.nasa.gov:443/asset/webb/test/','https://science.nasa.gov/asset/other/test/','https://science.nasa.gov/resource/test/#x',nasaSource])assert.equal(canonicalNasaPage(u),null);
+});
+test('NASA-only asset credit and one explicitly silent MP4 selected; audio-description link ignored',()=>{
+ assert.deepEqual(parseNasaDownload(nasaAsset(),nasaPage),{source:nasaSource,credit:'NASA-GSFC',provider:'NASA'});
+ for(const bad of [nasaAsset('Video: NASA, ESA'),nasaAsset('Animation: Dana Berry (SkyWorks Digital, Inc.)'),nasaAsset('Video: NASA-GSFC',nasaSource,'Captions: English'),nasaAsset('Video: NASA-GSFC','https://example.test/video.mp4'),nasaAsset('Video: NASA-GSFC',nasaSource+'?q=1'),nasaAsset('Video: NASA-GSFC',nasaSource,'Captions: No Audio','<li><div class="padding-top-2 stma-download-name">Video: 640 × 360, 30 FPS</div><a href="'+nasaSource+'">Download</a></li>'),nasaAsset().replace('</article>','<p>Used with permission.</p></article>')])assert.throws(()=>parseNasaDownload(bad,nasaPage));
+});
+test('NASA resource requires NASA-only credit, explicit silence and exactly one direct MP4 download',()=>{
+ const page='https://science.nasa.gov/resource/test/',resource=(credit,name='NASA Video (no audio)',src=nasaSource)=>`<article class="resource type-resource"><table><tr><th><span>Credit</span></th><td><span>${credit}</span></td></tr></table><a aria-label="Download ${name}" href="${src}" target="_blank" download>Download</a></article>`;
+ assert.deepEqual(parseNasaDownload(resource('NASA/JSC'),page),{source:nasaSource,credit:'NASA/JSC',provider:'NASA'});
+ for(const bad of [resource('NASA/JPL-Caltech'),resource('NASA','NASA video'),resource('NASA','silent (no audio)','https://science.nasa.gov/evil.mp4'),resource('NASA').replace('</article>','<a aria-label="Download Other" href="'+nasaSource+'" download>Download</a></article>')])assert.throws(()=>parseNasaDownload(bad,page));
+});
+test('NASA page content restriction cannot reach the file; valid NASA source preflight pins version and requires video-only track',async()=>{
+ const reqs=[];const request=async(url,range,tag)=>{
+  reqs.push({url,range,tag});
+  if(url===nasaPage){const r=Readable.from([Buffer.from(nasaAsset())]);r.statusCode=200;r.headers={'content-type':'text/html'};return r;}
+  assert.equal(url,nasaSource);assert.ok(range);const m=/bytes=(\d+)-(\d+)/.exec(range),a=+m[1],z=+m[2],r=Readable.from([bytes.subarray(a,z+1)]);r.statusCode=206;r.headers={'content-type':'video/mp4',etag:'"stable"','content-range':`bytes ${a}-${z}/${bytes.length}`};return r;
+ };
+ const info=await inspectPublisherOriginal(nasaPage,request,null,err,MAX_STREAM_BYTES);
+ assert.equal(info.provider,'NASA');assert.equal(info.credit,'NASA-GSFC');assert.equal(info.source,nasaSource);assert.ok(reqs.slice(1).every(r=>r.range));
+ const blocked=async(url)=>{assert.equal(url,nasaPage);const r=Readable.from([Buffer.from(nasaAsset('Video: NASA, ESA'))]);r.statusCode=200;r.headers={'content-type':'text/html'};return r;};
+ await assert.rejects(inspectPublisherOriginal(nasaPage,blocked,null,err),/NASA-only/);
+});
+test('new publisher native link carries only verified version and playback token',()=>{
+ const version='a'.repeat(64),playToken='b'.repeat(32);
+ assert.equal(verifiedDownloadLink(nasaPage,{size:36000000,version}),'/api/publisher-download?'+new URLSearchParams({source:nasaPage,version}));
+ assert.equal(verifiedPlaybackLink({provider:'NASA',playToken}),'/api/publisher-play?token='+playToken);
 });

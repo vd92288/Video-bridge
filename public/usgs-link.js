@@ -9,3 +9,12 @@ export function canonicalUsgsPage(raw){
   return 'https://www.usgs.gov'+u.pathname.replace(/\/$/,'');
  }catch{return null;}
 }
+
+// NASA Science publisher pages only, not arbitrary nasa.gov URLs or file hosts.
+export function canonicalNasaPage(raw){
+ if(typeof raw!=='string'||raw.length>240)return null;
+ const s=raw.trim();
+ if(!/^https:\/\/science\.nasa\.gov\/(?:resource|asset\/(?:webb|hubble))\/[a-z0-9-]{1,180}\/?$/.test(s))return null;
+ try{const u=new URL(s);if(u.protocol!=='https:'||u.hostname!=='science.nasa.gov'||u.username||u.password||u.port||u.search||u.hash)return null;return u.href.replace(/\/?$/,'/');}catch{return null;}
+}
+export function canonicalPublisherPage(raw){return canonicalUsgsPage(raw)||canonicalNasaPage(raw);}

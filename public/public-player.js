@@ -1,7 +1,7 @@
-import {canonicalUsgsPage} from './usgs-link.js?v=1.5.64';
-import {approvedOriginalDestination} from './frame-core.js?v=1.5.64';
-import {parsePublicEmbed,parsePlayerInput,inspectPublicPlayerPrefill,defaultPlayerLayout,playerSharePath} from './public-embed.js?v=1.5.64';
-import {initialTikTokPlayback,acceptTikTokMessage,updateTikTokPlayback,describeTikTokPlayback} from './tiktok-playback.js?v=1.5.64';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.65';
+import {approvedOriginalDestination} from './frame-core.js?v=1.5.65';
+import {parsePublicEmbed,parsePlayerInput,inspectPublicPlayerPrefill,defaultPlayerLayout,playerSharePath} from './public-embed.js?v=1.5.65';
+import {initialTikTokPlayback,acceptTikTokMessage,updateTikTokPlayback,describeTikTokPlayback} from './tiktok-playback.js?v=1.5.65';
 const $=id=>document.getElementById(id);
 const host=$('publicFrameHost'),form=$('publicPlayerForm'),input=$('publicVideoUrl'),load=$('publicLoadBtn'),status=$('publicPlayerStatus'),aspect=$('publicAspectBtn');
 let generation=0,controller=null,tiktokFrame=null,tiktokState=initialTikTokPlayback(),currentShare='';
@@ -54,7 +54,7 @@ $('publicCloseBtn').addEventListener('click',()=>{reset();show('Player closed. P
 cancel.addEventListener('click',()=>{if(!controller)return;reset();show('Loading cancelled. No player was opened. Press Load public player to try again.');status.className='status';});
 form.addEventListener('submit',async e=>{
  e.preventDefault();reset();const token=generation;
- const approved=approvedOriginalDestination(input.value),usgs=canonicalUsgsPage(input.value);if(approved||usgs){location.assign(approved||('/publisher-original.html?'+new URLSearchParams({source:usgs})));return;}
+ const approved=approvedOriginalDestination(input.value),usgs=canonicalPublisherPage(input.value);if(approved||usgs){location.assign(approved||('/publisher-original.html?'+new URLSearchParams({source:usgs})));return;}
  let requested;try{requested=parsePlayerInput(input.value);}catch(err){failed(err.message);return;}
  load.disabled=true;status.className='status';show(requested.shareLink?'Finding the video in your '+requested.provider+' share link…':'Checking your '+requested.provider+' link…');
  controller=new AbortController();cancel.hidden=false;
