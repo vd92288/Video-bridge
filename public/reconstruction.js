@@ -1,6 +1,9 @@
 // Two independently verified video-only publisher sources. No social embed extraction.
 export const SOURCE='https://assets.science.nasa.gov/content/dam/science/missions/hubble/releases/2020/10/STScI-01EVS1ECHP2BTC1EMVJQ12QXHE.mp4';
-export const MAX_BYTES=5_000_000;
+// The website saves a local file, not a ChatGPT mobile upload. Keep a
+// separate bounded download cap while targeting a compact encode.
+export const CHAT_TARGET_BYTES=5_000_000;
+export const MAX_BYTES=25_000_000;
 export const FIXTURES=Object.freeze({
  nasa:Object.freeze({id:'nasa',url:SOURCE,reference:'https://science.nasa.gov/asset/hubble/time-lapse-of-fading-supernova-in-ngc-2525/',title:'NASA Hubble time-lapse',duration:12.178833,frames:365,bitrate:1_650_000}),
  boat:Object.freeze({id:'boat',url:'https://usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/video/boat_near_sacramento.mp4',reference:'https://www.usgs.gov/media/videos/boat-near-sacramento',title:'USGS boat near Sacramento',duration:18.4,frames:552,bitrate:1_400_000})
@@ -17,7 +20,8 @@ export function validateSource(video,fixture=FIXTURES.nasa){
  if(!Number.isFinite(video.duration)||Math.abs(video.duration-fixture.duration)>.5||video.videoWidth!==1280||video.videoHeight!==720)throw Error('Unexpected test-source metadata. No export created.');
 }
 export function validateOutput(bytes,frames,fixture=null){
- if(!Number.isInteger(bytes)||bytes<=0||bytes>MAX_BYTES)throw Error('The rebuilt video was empty or exceeded 5 MB. No export created.');
+ if(!Number.isInteger(bytes)||bytes<=0)throw Error('The encoder produced an empty video. No export created.');
+ if(bytes>MAX_BYTES)throw Error('The rebuilt video is '+(bytes/1e6).toFixed(2)+' MB, above the 25 MB prototype download cap. No export created.');
  if(!Number.isInteger(frames)||frames<(fixture?Math.ceil(fixture.frames*.75):60))throw Error('Too few presented video frames were captured. No export created.');
 }
 
@@ -126,7 +130,7 @@ if(typeof document!=='undefined'){
    check();
    if(decoded!==fixture.frames||Math.abs(lastEnd-fixture.duration)>.06)throw Error('Source frame coverage did not match its verified reference.');
    show('Finalizing the new video…');await output.finalize();check();
-   const buf=target.buffer;if(!buf)throw Error('No new output created.');
+   const buf=target.buffer;if(!buf)throw Error('The encoder did not produce a file ('+encoded+' packets). No export created.');
    validateOutput(buf.byteLength,decoded,fixture);
    show('Verifying the encoded video frame by frame…');
    verifiedInput=new Input({source:new BufferSource(buf),formats:[MP4,WEBM]});
@@ -136,7 +140,7 @@ if(typeof document!=='undefined'){
    verifyExactCounts(fixture,decoded,encoded,verified,duration);check();
    const result=new Blob([buf],{type:mime});
    outputUrl=URL.createObjectURL(result);preview.src=outputUrl;download.href=outputUrl;download.download=outputName(mime,fixture.id);
-   stats.textContent=decoded+' source frames analyzed · '+verified+' output frames independently decoded · 1280×720 · '+duration.toFixed(2)+'s · '+(result.size/1e6).toFixed(2)+' MB · '+codec.toUpperCase()+' · silent. Mean luma '+(meanSum/decoded).toFixed(1)+'/255; maximum frame-to-frame luma change '+maxChange.toFixed(1)+'/255 (basic visual metric, not AI detection).';
+   stats.textContent=decoded+' source frames analyzed · '+verified+' output frames independently decoded · 1280×720 · '+duration.toFixed(2)+'s · '+(result.size/1e6).toFixed(2)+' MB · '+codec.toUpperCase()+' · silent. Mean luma '+(meanSum/decoded).toFixed(1)+'/255; maximum frame-to-frame luma change '+maxChange.toFixed(1)+'/255 (basic visual metric, not AI detection).'+(result.size>CHAT_TARGET_BYTES?' The file can be downloaded normally; it exceeds the 5 MB mobile-chat upload target.':'');
    $('rebuiltWrap').hidden=false;show('Rebuilt video verified. Preview or download below.','good');
   }catch(e){show(controller.signal.aborted?'Rebuild cancelled or timed out.':(e.message||'Reconstruction failed.'),'error');clearOutput();}
   finally{

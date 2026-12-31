@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {SOURCE,FIXTURES,pickFixture,MAX_BYTES,chooseMime,outputName,validateSource,validateOutput,measureFrame,verifyExactCounts} from '../public/reconstruction.js';
+import {SOURCE,FIXTURES,pickFixture,MAX_BYTES,CHAT_TARGET_BYTES,chooseMime,outputName,validateSource,validateOutput,measureFrame,verifyExactCounts} from '../public/reconstruction.js';
 test('reconstruction prototype selects the fixed publisher-direct silent source and supported video format',()=>{
  assert.equal(new URL(SOURCE).hostname,'assets.science.nasa.gov');
  assert.equal(chooseMime(x=>x==='video/mp4'),'video/mp4');
@@ -50,4 +50,13 @@ test('pinned codec bundle is served safely; arbitrary dependency paths remain in
  assert.match((await bundle.text()).slice(0,250),/Mozilla Public/);
  assert.equal((await fetch(origin+'/mediabunny-unknown.js')).status,404);
  assert.equal((await fetch(origin+'/node_modules/mediabunny/package.json')).status,404);
+});
+
+
+test('website downloads are independent of chat upload limits and identify empty or oversized output',()=>{
+ assert.equal(CHAT_TARGET_BYTES,5_000_000);assert.equal(MAX_BYTES,25_000_000);
+ assert.doesNotThrow(()=>validateOutput(11_219_441,552,FIXTURES.boat));
+ assert.throws(()=>validateOutput(0,552,FIXTURES.boat),/empty video/);
+ assert.throws(()=>validateOutput(MAX_BYTES+1,552,FIXTURES.boat),/above the 25 MB/);
+ assert.throws(()=>verifyExactCounts(FIXTURES.boat,552,551,551,18.4));
 });

@@ -1,4 +1,4 @@
-import {parsePublicEmbed,publicPlayerPrefill} from './public-embed.js?v=1.5.31';
+import {parsePublicEmbed,publicPlayerPrefill} from './public-embed.js?v=1.5.32';
 const $=id=>document.getElementById(id);
 const host=$('publicFrameHost'),form=$('publicPlayerForm'),input=$('publicVideoUrl'),load=$('publicLoadBtn'),status=$('publicPlayerStatus');
 let generation=0,controller=null;
