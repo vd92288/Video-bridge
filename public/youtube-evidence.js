@@ -37,7 +37,7 @@ export function parseViewerTime(value) {
   const seconds=parts.reduce((n,v)=>n*60+v,0);
   return Number.isSafeInteger(seconds)&&seconds>=0&&seconds<=43200?seconds:null;
 }
-export function buildEvidenceWindowRequest(url,start,end,duration,claim='') {
+export function canonicalOrdinaryYouTubeUrl(url) {
   let source;
   try{source=new URL(String(url).trim());}catch{throw Error('Paste a public YouTube video link first.');}
   const host=source.hostname.toLowerCase().replace(/^www\./,'');
@@ -45,12 +45,16 @@ export function buildEvidenceWindowRequest(url,start,end,duration,claim='') {
   const id=host==='youtu.be'?source.pathname.slice(1):source.pathname==='/watch'?source.searchParams.get('v'):null;
   if(!/^[A-Za-z0-9_-]{11}$/.test(id||''))throw Error('Use an ordinary public YouTube video link, not a Shorts or playlist page.');
   const canonical=new URL('https://www.youtube.com/watch');canonical.searchParams.set('v',id);
+  return canonical.href;
+}
+export function buildEvidenceWindowRequest(url,start,end,duration,claim='') {
+  const canonical=canonicalOrdinaryYouTubeUrl(url);
   const startSeconds=parseViewerTime(start),endSeconds=parseViewerTime(end),referenceDurationSeconds=parseViewerTime(duration);
   if(startSeconds===null||endSeconds===null||referenceDurationSeconds===null)throw Error('Enter start, end and video length in seconds or minutes:seconds.');
   if(referenceDurationSeconds<=0||endSeconds>referenceDurationSeconds||endSeconds-startSeconds<2||endSeconds-startSeconds>15)throw Error('Choose a 2–15 second section within the video length.');
   const evidenceClaim=String(claim??'').trim();
   if(evidenceClaim.length>500)throw Error('Keep the optional claim under 500 characters.');
-  return {url:canonical.href,evidenceWindow:{startSeconds,endSeconds},referenceDurationSeconds,evidenceClaim:evidenceClaim||null,detail:'standard',samplingFps:1,thinkingLevel:'minimal'};
+  return {url:canonical,evidenceWindow:{startSeconds,endSeconds},referenceDurationSeconds,evidenceClaim:evidenceClaim||null,detail:'standard',samplingFps:1,thinkingLevel:'minimal'};
 }
 export function requestedWindowLink(sourceUrl,startSeconds) {
   if(!Number.isSafeInteger(startSeconds)||startSeconds<0||startSeconds>43200)return null;
@@ -105,4 +109,37 @@ export function segmentRequestCoverage(windows,referenceDurationSeconds){
  }
  if(previous<referenceDurationSeconds)gaps.push({startSeconds:previous,endSeconds:referenceDurationSeconds});
  return {referenceDurationSeconds,requestedSeconds,requestedPercent:Math.floor(requestedSeconds/referenceDurationSeconds*1000)/10,gaps};
+}
+
+// A visual plan is computed before the model call; the chart is never
+// constructed from model-provided timing or media URLs.
+export function buildPlannedSegmentRequest(url,duration){
+ const canonical=canonicalOrdinaryYouTubeUrl(url),referenceDurationSeconds=parseViewerTime(duration);
+ if(referenceDurationSeconds===null)throw Error('Enter the visible video length in seconds or minutes:seconds.');
+ const evidenceWindows=planSegmentWindows(referenceDurationSeconds);
+ return {url:canonical,evidenceWindows,referenceDurationSeconds,detail:'standard',samplingFps:1,thinkingLevel:'minimal'};
+}
+export function segmentReviewViewModel(payload,result){
+ if(result?.analysisMode!=='sampled-visual-segments'||result.sourceUrl!==payload.url||result.samplingFps!==1||result.visualDetail!=='standard'||result.thinkingLevel!=='minimal')throw Error('Returned review does not match the requested source or settings.');
+ const windows=validateSegmentWindows(payload.evidenceWindows,payload.referenceDurationSeconds),coverage=segmentRequestCoverage(windows,payload.referenceDurationSeconds);
+ if(JSON.stringify(result.evidenceWindows)!==JSON.stringify(windows)||JSON.stringify(result.segmentCoverage)!==JSON.stringify(coverage))throw Error('Returned review intervals or coverage do not match the requested plan.');
+ const segments=normalizeSegmentObservations(windows,result.segmentObservations);
+ if(JSON.stringify(segments)!==JSON.stringify(result.segmentObservations))throw Error('Returned segment observations do not match their requested intervals.');
+ return {coverage,segments:segments.map(row=>({...row,sourceLink:requestedWindowLink(payload.url,row.startSeconds)}))};
+}
+
+// Recorded v1.5.15 staging result (2026-12-30 19:38 ET).
+// This example never makes a provider request and is labeled separately.
+export function recordedSegmentExample(){
+ const url='https://www.youtube.com/watch?v=-lmhapQ0Glk',referenceDurationSeconds=102.84;
+ const evidenceWindows=validateSegmentWindows([{startSeconds:19,endSeconds:22},{startSeconds:26,endSeconds:29},{startSeconds:40,endSeconds:47},{startSeconds:95,endSeconds:99}],referenceDurationSeconds);
+ const observations=[
+  ['POV camera footage showing a polar bear eating meat on ice.','Short duration, limited camera angle.'],
+  ['Black screen with white text stating that an adult female polar bear is equipped with a point of view camera to study behavior and feeding rates.','Text-only frame.'],
+  ['POV underwater camera footage showing a polar bear swimming near the surface and ice floes.','Turbid underwater visibility and shaky camera motion.'],
+  ['Black screen with white text showing credits and acknowledgments.','Text-only frame.']
+ ];
+ const payload={url,referenceDurationSeconds,evidenceWindows,detail:'standard',samplingFps:1,thinkingLevel:'minimal'};
+ const result={analysisMode:'sampled-visual-segments',sourceUrl:url,samplingFps:1,visualDetail:'standard',thinkingLevel:'minimal',evidenceWindows,segmentCoverage:segmentRequestCoverage(evidenceWindows,referenceDurationSeconds),segmentObservations:evidenceWindows.map((w,i)=>({...w,observations:observations[i][0],limitations:observations[i][1]}))};
+ return {payload,result,elapsedSeconds:5.38};
 }

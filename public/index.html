@@ -26,6 +26,27 @@
       <p id="windowReviewStatus" class="status" role="status" aria-live="polite"></p>
       <div id="windowReviewResult" hidden><p id="windowReviewSource" class="hint"></p><p id="windowReviewClaim" class="hint"></p><pre id="windowReviewText" class="analysis-copy"></pre><a id="windowSourceLink" class="window-source-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Open requested moment on YouTube</a></div>
     </details>
+    <details class="window-review planned-review">
+      <summary>Review a video on a visual timeline (experimental)</summary>
+      <p class="hint">For ordinary YouTube videos 4 seconds to 2 minutes. Enter the displayed video length. Video Bridge plans up to four visual sections in one request. Longer videos are deliberately sampled, not completely analyzed. No audio or extracted still images are returned; the sections link back to the original video.</p>
+      <form id="plannedReviewForm">
+        <label for="plannedDuration">VIDEO LENGTH</label><input id="plannedDuration" placeholder="1:33" required autocomplete="off">
+        <button id="plannedReviewBtn" class="secondary" type="submit">Analyze timeline sections</button>
+      </form>
+      <p class="hint"><button id="plannedExampleBtn" class="secondary" type="button">Show a completed test example</button> <span>No API request needed.</span></p>
+      <p id="plannedReviewStatus" class="status" role="status" aria-live="polite"></p>
+      <div id="plannedReviewResult" class="planned-result" hidden>
+        <p class="eyebrow">REQUESTED VISUAL COVERAGE</p>
+        <h3 id="plannedCoverageTitle"></h3>
+        <svg id="plannedCoverageChart" class="coverage-chart" viewBox="0 0 1000 32" preserveAspectRatio="none" role="img" aria-label="Requested sections and gaps"></svg>
+        <div class="coverage-axis"><span>0:00</span><span id="plannedEndLabel"></span></div>
+        <p class="coverage-legend"><span class="legend-requested">Requested section</span><span class="legend-gap">Not requested</span></p>
+        <p id="plannedGaps" class="hint"></p>
+        <p id="plannedSource" class="hint"></p>
+        <div id="plannedCards" class="planned-cards"></div>
+        <p class="hint">This timeline shows requested intervals and Gemini's interpretation of sampled visual frames. The intervals and exact frames are not independently verified; important observations should be checked against the original. Audio and dialogue were not analyzed.</p>
+      </div>
+    </details>
     <div id="status" class="status" role="status" aria-live="polite">Ready. Paste a YouTube, X, TikTok, Facebook, or direct video-file link.</div>
     <div id="playerWrap" class="player-wrap" hidden><video id="player" controls playsinline preload="metadata"></video><div class="player-meta"><span id="durationLabel">Duration: —</span><span id="sourceLabel">Source: —</span></div></div>
     <div class="controls" id="analysisControls" hidden><div><label for="interval">FRAME INTERVAL</label><select id="interval"><option value="1">Every 1 second</option><option value="2" selected>Every 2 seconds</option><option value="3">Every 3 seconds</option><option value="5">Every 5 seconds</option><option value="10">Every 10 seconds</option></select></div><button id="analyzeBtn" class="secondary">Analyze video</button></div>

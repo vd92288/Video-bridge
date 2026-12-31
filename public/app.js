@@ -1,4 +1,4 @@
-import { youtubeEvidenceLinks, buildEvidenceWindowRequest, requestedWindowLink } from './youtube-evidence.js';
+import { youtubeEvidenceLinks, buildEvidenceWindowRequest, requestedWindowLink, buildPlannedSegmentRequest, segmentReviewViewModel, recordedSegmentExample } from './youtube-evidence.js';
 const $ = id => document.getElementById(id);
 const urlInput=$('videoUrl'), loadBtn=$('loadBtn'), player=$('player'), status=$('status');
 let currentSource='', frames=[], analysisMeta=null, selectedFrames=[], youtubeAnalysis=null, sourceContext='';
@@ -22,7 +22,7 @@ async function loadVideo(){
  if(loadBtn.disabled)return;
  const source=urlInput.value.trim(); if(!source){setStatus('Paste a YouTube, X, TikTok, Facebook, or direct video-file URL first.','error');return;}
  try{const u=new URL(source);if(!['http:','https:'].includes(u.protocol))throw Error();}catch{setStatus('Enter a valid http or https URL.','error');return;}
- loadBtn.disabled=true; $('windowReviewResult').hidden=true;$('windowReviewStatus').textContent=''; $('shareStatus').textContent='';$('youtubeShareStatus').textContent=''; $('analysisControls').hidden=true;$('results').hidden=true;$('youtubeResult').hidden=true;$('playerWrap').hidden=true;youtubeAnalysis=null;sourceContext='';revokeFrames();player.pause();player.removeAttribute('src');player.load();currentSource=source;
+ loadBtn.disabled=true; $('plannedReviewResult').hidden=true;$('plannedReviewStatus').textContent=''; $('windowReviewResult').hidden=true;$('windowReviewStatus').textContent=''; $('shareStatus').textContent='';$('youtubeShareStatus').textContent=''; $('analysisControls').hidden=true;$('results').hidden=true;$('youtubeResult').hidden=true;$('playerWrap').hidden=true;youtubeAnalysis=null;sourceContext='';revokeFrames();player.pause();player.removeAttribute('src');player.load();currentSource=source;
  const host=new URL(source).hostname;const blocked=platformBlock(host);
  if(blocked){setStatus(blocked,'error');currentSource='';loadBtn.disabled=false;return;}
  if(isYouTubeHost(host)){
@@ -214,6 +214,48 @@ $('windowReviewForm').addEventListener('submit',async event=>{
   sourceLink.href=link;sourceLink.hidden=false;result.hidden=false;
   progress.textContent='Section analyzed. Check the original video for important details.';
  }catch(error){progress.textContent=error.message||'Section analysis failed. No automatic resubmission was made.';}
+ finally{loadBtn.disabled=false;button.disabled=false;}
+});
+function formatCoverageTime(seconds){const whole=formatTime(seconds);const extra=Number((seconds-Math.floor(seconds)).toFixed(2));return extra?whole+String(extra).slice(1):whole;}
+function renderPlannedReview(view,payload){
+ const {coverage,segments}=view,chart=$('plannedCoverageChart'),cards=$('plannedCards');
+ $('plannedCoverageTitle').textContent=coverage.requestedSeconds+' of '+coverage.referenceDurationSeconds+' seconds requested ('+coverage.requestedPercent+'%)';
+ $('plannedEndLabel').textContent=formatCoverageTime(coverage.referenceDurationSeconds);
+ $('plannedGaps').textContent=coverage.gaps.length?'Not requested: '+coverage.gaps.map(g=>formatCoverageTime(g.startSeconds)+'–'+formatCoverageTime(g.endSeconds)).join(', ')+'.':'No gaps in requested intervals. Events between sampled frames can still be missed.';
+ $('plannedSource').textContent='Source: '+payload.url;
+ chart.replaceChildren();cards.replaceChildren();
+ chart.setAttribute('aria-label',coverage.requestedPercent+' percent of the video duration requested; '+coverage.gaps.length+' unrequested intervals.');
+ const rect=(x,w,fill)=>{const e=document.createElementNS('http://www.w3.org/2000/svg','rect');e.setAttribute('x',String(x));e.setAttribute('y','0');e.setAttribute('width',String(w));e.setAttribute('height','32');e.setAttribute('fill',fill);chart.append(e);};
+ rect(0,1000,'#26364d');
+ for(const row of segments){
+  rect(row.startSeconds/coverage.referenceDurationSeconds*1000,(row.endSeconds-row.startSeconds)/coverage.referenceDurationSeconds*1000,'#65d5e8');
+  const card=document.createElement('article');card.className='planned-card';
+  const h=document.createElement('h4');h.textContent=formatTime(row.startSeconds)+'–'+formatTime(row.endSeconds)+' · Requested section';card.append(h);
+  const observation=document.createElement('p');observation.textContent=row.observations;card.append(observation);
+  const limits=document.createElement('p');limits.className='limitation';limits.textContent='Limitations: '+row.limitations;card.append(limits);
+  if(row.sourceLink){const a=document.createElement('a');a.href=row.sourceLink;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Open requested section on YouTube';card.append(a);}
+  cards.append(card);
+ }
+}
+$('plannedExampleBtn').addEventListener('click',()=>{
+ if(loadBtn.disabled){$('plannedReviewStatus').textContent='Wait for the current analysis to finish.';return;}
+ const example=recordedSegmentExample(),view=segmentReviewViewModel(example.payload,example.result);
+ renderPlannedReview(view,example.payload);$('plannedReviewResult').hidden=false;
+ $('plannedReviewStatus').textContent='Recorded test example · '+example.elapsedSeconds+' seconds for the original analysis. No new API request was made.';
+});
+$('plannedReviewForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const progress=$('plannedReviewStatus'),button=$('plannedReviewBtn'),result=$('plannedReviewResult');
+ if(loadBtn.disabled){progress.textContent='Wait for the current analysis to finish.';return;}
+ result.hidden=true;
+ let payload;try{payload=buildPlannedSegmentRequest(urlInput.value,$('plannedDuration').value);}catch(error){progress.textContent=error.message;return;}
+ loadBtn.disabled=true;button.disabled=true;progress.textContent='Sending the planned visual sections to Gemini…';
+ try{
+  const data=await runYouTubeJob(payload,message=>{progress.textContent=message;});
+  const view=segmentReviewViewModel(payload,data);
+  renderPlannedReview(view,payload);result.hidden=false;
+  progress.textContent='Review ready. Compare the requested sections with the original video.';
+ }catch(error){progress.textContent=error.message||'Timeline review failed. No automatic resubmission was made.';}
  finally{loadBtn.disabled=false;button.disabled=false;}
 });
 loadBtn.addEventListener('click',loadVideo);urlInput.addEventListener('keydown',e=>{if(e.key==='Enter')loadVideo();});$('analyzeBtn').addEventListener('click',analyze);$('closeLightbox').addEventListener('click',()=>{$('lightbox').hidden=true;});$('lightbox').addEventListener('click',e=>{if(e.target===$('lightbox'))$('lightbox').hidden=true;});

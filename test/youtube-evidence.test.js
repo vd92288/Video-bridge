@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {youtubeEvidenceLinks,parseViewerTime,buildEvidenceWindowRequest,requestedWindowLink,validateSegmentWindows,normalizeSegmentObservations,planSegmentWindows,segmentRequestCoverage} from '../public/youtube-evidence.js';
+import {youtubeEvidenceLinks,parseViewerTime,buildEvidenceWindowRequest,requestedWindowLink,validateSegmentWindows,normalizeSegmentObservations,planSegmentWindows,segmentRequestCoverage,buildPlannedSegmentRequest,segmentReviewViewModel,recordedSegmentExample} from '../public/youtube-evidence.js';
 const url='https://www.youtube.com/watch?v=-lmhapQ0Glk';
 test('builds click-to-verify links from timeline start times without copying model URLs',()=>{
   const text='Summary was at 12:37.\n- **00:05 - 00:20:** ice\n- **00:31:** title\n1. 1:10 — walking\n- **1:10:** duplicate\n- [01:30] credits\n- 01:99 bogus\n- 00:07:88 invalid\n- [link](https://evil.example/00:02)';
@@ -70,4 +70,21 @@ test('fractional tails and skipped ranges remain explicit, invalid durations rej
  const x=segmentRequestCoverage([{startSeconds:10,endSeconds:14},{startSeconds:22,endSeconds:26}],72.12);
  assert.deepEqual(x.gaps,[{startSeconds:0,endSeconds:10},{startSeconds:14,endSeconds:22},{startSeconds:26,endSeconds:72.12}]);
  for(const invalid of [null,NaN,3.99,120.1,'80'])assert.throws(()=>planSegmentWindows(invalid));
+});
+
+test('planned visual UI model constructs canonical source links and rejects mismatched evidence',()=>{
+ const p=buildPlannedSegmentRequest('https://youtu.be/-lmhapQ0Glk?t=7','1:33');
+ assert.equal(p.url,url);assert.equal(p.evidenceWindows.length,4);
+ const coverage=segmentRequestCoverage(p.evidenceWindows,p.referenceDurationSeconds),result={analysisMode:'sampled-visual-segments',sourceUrl:p.url,samplingFps:1,visualDetail:'standard',thinkingLevel:'minimal',evidenceWindows:p.evidenceWindows,segmentCoverage:coverage,segmentObservations:p.evidenceWindows.map(w=>({...w,observations:'Visible object',limitations:'Sampled only'}))};
+ const view=segmentReviewViewModel(p,result);assert.equal(view.coverage.requestedSeconds,60);
+ assert.equal(view.segments[0].sourceLink,url+'&t=0s');assert.equal(view.segments[3].sourceLink,url+'&t=78s');
+ assert.throws(()=>segmentReviewViewModel(p,{...result,sourceUrl:'https://www.youtube.com/watch?v=Z72Sji4sykE'}));
+ assert.throws(()=>segmentReviewViewModel(p,{...result,segmentCoverage:{...coverage,requestedSeconds:93}}));
+ assert.throws(()=>segmentReviewViewModel(p,{...result,segmentObservations:result.segmentObservations.slice(0,2)}));
+ assert.throws(()=>buildPlannedSegmentRequest(url,'2:01'));
+});
+
+test('recorded example is valid and exposes actual requested coverage without inference',()=>{
+ const example=recordedSegmentExample(),view=segmentReviewViewModel(example.payload,example.result);
+ assert.equal(example.elapsedSeconds,5.38);assert.equal(view.segments.length,4);assert.equal(view.coverage.requestedSeconds,17);assert.equal(view.coverage.referenceDurationSeconds,102.84);assert.equal(view.segments[0].sourceLink,url+'&t=19s');
 });

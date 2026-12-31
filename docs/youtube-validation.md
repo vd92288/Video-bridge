@@ -661,3 +661,26 @@ instead of --segments JSON, still explicit --live required.
 55 offline tests pass, exhaustive integer durations 4–120,
 fractional endpoint gap and invalid input, API and probe
 coverage matching. Actual live planned-section test pending.
+
+## v1.5.17 visual timeline interface
+
+Vince asked to see visual results, not just test counts.
+Added collapsed experimental planned-section timeline to the
+existing staging link workspace. User supplies ordinary
+YouTube URL and displayed length (4s–2m). One explicit job
+per analysis. Deterministic plan, chart and requested/omitted
+intervals, source links at user-requested starts, and readable
+model observation/limitation cards. UI checks returned source,
+window IDs, coverage and evidence records before rendering.
+No direct frame images returned by provider; UI labels scope
+and audio limitation, links to original. No production change.
+
+"Show a completed test example" displays the actual previously
+recorded 5.38s v1.5.15 polar bear result (source windows 19–22,
+26–29,40–47,95–99; requested 17 / 102.84 seconds). Clearly
+labeled recorded example, no new API request. Independently
+checked source frame comparison separately delivered as a PNG
+to user, not represented as provider frame export.
+
+57 offline tests pass, app syntax clean. Actual browser
+example and live planned-review path still need verification.
