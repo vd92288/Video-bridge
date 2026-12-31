@@ -123,3 +123,13 @@ test('claim probe flags missing assessment and rejects claim without window',asy
   const b=mock([]);
   await assert.rejects(validateYouTube({url,revision,evidenceClaim},b.dependencies),/Evidence claim/);assert.equal(b.calls.length,0);
 });
+
+test('segment probe verifies exact ranges and results without generating time links',async()=>{
+ const evidenceWindows=[{segmentId:'segment-1',startSeconds:10,endSeconds:14},{segmentId:'segment-2',startSeconds:22,endSeconds:26}];
+ const segmentObservations=evidenceWindows.map((w,i)=>({...w,observations:'Scene '+i,limitations:'Sampled.'}));
+ const m=mock([health,{jobId:'x'.repeat(32)},{...complete,result:{...complete.result,analysisMode:'sampled-visual-segments',evidenceWindows,segmentObservations}}]);
+ const r=await validateYouTube({url,revision,durationSeconds:100,evidenceWindows},m.dependencies);
+ assert.equal(r.configurationMatched,true);assert.equal(r.content,'ungraded');assert.deepEqual(r.anchors,[]);
+ const bad=mock([health,{jobId:'x'.repeat(32)},complete]);
+ assert.equal((await validateYouTube({url,revision,durationSeconds:100,evidenceWindows},bad.dependencies)).configurationMatched,false);
+});

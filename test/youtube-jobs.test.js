@@ -28,7 +28,7 @@ test('job API returns promptly, then exposes completion or honest failure withou
   const url = base+'/api/analyze-youtube/jobs';
   const post = (source,settings={}) => realFetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:source,...settings})});
   const health = await (await realFetch(base+'/api/health')).json();
-  assert.equal(health.version,'1.5.13');
+  assert.equal(health.version,'1.5.14');
   assert.equal(health.revision,'a'.repeat(40));
   assert.ok(health.features.includes('youtube-analysis-jobs'));
   assert.ok(health.features.includes('youtube-sampled-visual-frames'));
@@ -98,6 +98,18 @@ test('job API returns promptly, then exposes completion or honest failure withou
   assert.equal(assessed.state,'complete');assert.equal(assessed.result.claimAssessment.assessment,'inconclusive');
   assert.equal(requests,6);
   timeMock.mock.restore();
+  const nextWindowClock=t.mock.method(Date,'now',()=>realNow()+122_000);
+  const evidenceWindows=[{startSeconds:10,endSeconds:14},{startSeconds:22,endSeconds:26}];
+  assert.equal((await post('https://youtu.be/jNQXAC9IVRw',{evidenceWindows,referenceDurationSeconds:25})).status,400);
+  assert.equal(requests,6);
+  nextResponse=Promise.resolve({ok:true,status:200,json:async()=>({output_text:JSON.stringify({segments:[{segmentId:'segment-1',observations:'Title.',limitations:'Sampled.'},{segmentId:'segment-2',observations:'Map.',limitations:'Sampled.'}]})})});
+  const segmentedJob=await (await post('https://youtu.be/jNQXAC9IVRw',{evidenceWindows,referenceDurationSeconds:100})).json();
+  await new Promise(resolve=>setImmediate(resolve));
+  const segmented=await (await realFetch(url+'/'+segmentedJob.jobId)).json();
+  assert.equal(segmented.state,'complete');assert.equal(segmented.result.analysisMode,'sampled-visual-segments');
+  assert.deepEqual(segmented.result.segmentObservations.map(x=>x.startSeconds),[10,22]);
+  assert.equal(requests,7);
+  nextWindowClock.mock.restore();
   const page = await realFetch(base+'/');
   const markup=await page.text();
   assert.match(markup,/id="youtubeEvidenceLinks"/);

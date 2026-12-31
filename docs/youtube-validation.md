@@ -516,3 +516,72 @@ not an independent confirmation. All display uses textContent.
 source link tests plus API markup checks. App syntax checks.
 Actual staging browser workflow and mobile layout remain to
 verify. Existing full-video default and production unchanged.
+
+## v1.5.13 browser checks (Dec 30, 7:30 PM ET)
+
+Exact staging 525e0dad5e33d67847683a5383282c25590796fb.
+The collapsed section form appeared in the real browser.
+Entered map URL lr_Gqu7HGPM, requested 10–40s with video
+length 1:13: correctly rejected with "Choose a 2–15 second
+section within the video length." No result appeared and
+button remained enabled; source code confirms validation
+before submission. Corrected to 10–14s and submitted once;
+both buttons disabled while pending, then result appeared
+with supported model assessment, accurate title text and
+clear requested-window and unknown-audio labels. Source and
+claim rendered correctly and link exactly
+https://www.youtube.com/watch?v=lr_Gqu7HGPM&t=10s. Both
+buttons reenabled. Independently matched previously verified
+title frames. Browser elapsed roughly 4s after click; model
+identity not measured in the rendered UI. No physical Fold 4
+or narrow viewport emulation available in this browser.
+
+Regression: changed URL to NOAA squid Z72Sji4sykE and clicked
+ordinary Load / analyze once. Previous section result cleared,
+whole-video result appeared in ~13.7s, nine canonical links
+and correct visual-only disclosure. Broad squid description
+correct. Checked 15 independently sampled official frames
+including all linked times from
+https://oceanexplorer.noaa.gov/wp-content/uploads/2021/11/dive10-bigfin-squid-640x360-1.mp4.
+0s black not ridge, 2s title correct, 7s still ridge/partial
+filaments not full creature, 17/34/53 visible squid broadly
+correct, 74 turning correct, 81s URL not yet visible (84s),
+87s dark transition not final card (90s). Partial timestamp
+accuracy; UI regression passes, not a clean content pass.
+Both browser workflows worked. No new distinct whole-video
+transport completion. Primary production unchanged.
+
+## v1.5.14 multi-segment experiment
+
+Rather than have the model invent a timestamp for each
+scene or make separate requests for every excerpt, test
+several explicitly named bounded visual inputs in one
+request. Official Google video documentation
+https://aistudio.google.com/docs/video-understanding#youtube
+states Gemini 2.5 and later support up to ten video inputs
+per request; VideoContent describes optional name and static
+start/end offsets at https://aistudio.google.com/api-reference/interactions-api.
+Whether a repeated YouTube URL with disjoint offsets produces
+separate labeled visual inputs must be independently tested.
+
+Opt-in developer-only evidenceWindows: 2–4 ordered,
+nonoverlapping 2–15s whole-second intervals within a supplied
+positive reference duration <=120s. Standard 1FPS minimal
+only, cannot combine claim or single-window options. Each
+input named segment-1, segment-2 etc with its own offset,
+frames-only. Structured response must contain one observation
+and limitation per ID exactly once; malformed, missing or
+duplicate records reject rather than invent results. Server
+maps source ranges itself, not the model; output explicitly
+states gaps not analyzed and timing not independently verified.
+Probe verifies metadata and results, keeps content ungraded,
+does not emit timestamp anchors. No UI/default change or
+automatic extra calls.
+
+CLI example:
+  node scripts/validate-youtube.mjs --live '<ordinary-url>' '<revision>' 72.12 standard 1 minimal --segments '[{"startSeconds":10,"endSeconds":14},{"startSeconds":22,"endSeconds":26},{"startSeconds":63,"endSeconds":66}]'
+
+Conservatively account for complete reference duration times
+the number of video inputs, including any fallback.
+53 offline tests pass. Live provider support and distinct
+scene attribution still pending; not a general accuracy claim.

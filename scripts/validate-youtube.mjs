@@ -1,14 +1,14 @@
 import { pathToFileURL } from 'node:url';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { youtubeEvidenceLinks } from '../public/youtube-evidence.js';
+import { youtubeEvidenceLinks, validateSegmentWindows, normalizeSegmentObservations } from '../public/youtube-evidence.js';
 
 export const STAGING = 'https://video-bridge-test.onrender.com';
 export const PROMPT = 'Describe the visual sequence from beginning to end, with at least three distinct timestamps and specific visible details at each. Distinguish observed features from interpretation. Do not quote speech or music.';
 
 // Explicit one-video staging probe. Never resubmit on errors; content grading
 // requires independent human evidence. No credentials or original media needed.
-export async function validateYouTube({ url, revision, durationSeconds = null, detail = 'standard', samplingFps = 1, thinkingLevel = 'minimal', evidenceWindow = null, evidenceClaim = null }, {
+export async function validateYouTube({ url, revision, durationSeconds = null, detail = 'standard', samplingFps = 1, thinkingLevel = 'minimal', evidenceWindow = null, evidenceClaim = null, evidenceWindows = null }, {
   fetchImpl = fetch, now = () => performance.now(), wait = sleep,
   maxWaitMs = 200_000, pollMs = 4_000
 } = {}) {
@@ -32,7 +32,12 @@ export async function validateYouTube({ url, revision, durationSeconds = null, d
   }
   if (evidenceClaim !== null && (evidenceWindow === null || typeof evidenceClaim !== 'string' || !evidenceClaim.trim() || evidenceClaim.trim().length > 500)) throw new Error('Evidence claim requires a bounded evidence window and 1–500 characters.');
   if (evidenceClaim !== null) evidenceClaim = evidenceClaim.trim();
-  const report = { requestedEvidenceClaim:evidenceClaim, requestedEvidenceWindow:evidenceWindow, requestedThinkingLevel:thinkingLevel, requestedSamplingFps:samplingFps, requestedVisualDetail:detail, sourceUrl: source.href, expectedRevision: revision,
+  if(evidenceWindows!==null){
+    if(evidenceWindow!==null||evidenceClaim!==null||detail!=='standard'||samplingFps!==1||thinkingLevel!=='minimal')throw Error('Segment review cannot be combined with another evidence mode or experimental settings.');
+    if(durationSeconds===null)throw Error('Segment review requires a reference duration.');
+    evidenceWindows=validateSegmentWindows(evidenceWindows,durationSeconds);
+  }
+  const report = { requestedEvidenceWindows:evidenceWindows, requestedEvidenceClaim:evidenceClaim, requestedEvidenceWindow:evidenceWindow, requestedThinkingLevel:thinkingLevel, requestedSamplingFps:samplingFps, requestedVisualDetail:detail, sourceUrl: source.href, expectedRevision: revision,
     checkedAt: new Date().toISOString(), referenceDurationSeconds: durationSeconds,
     transport: 'not_started', content: 'ungraded' };
   const call = async (path, init = {}, timeout = 25_000) => {
@@ -53,7 +58,7 @@ export async function validateYouTube({ url, revision, durationSeconds = null, d
     report.transport = 'unknown';
     const path = '/api/analyze-youtube/jobs';
     const job = await call(path, { method: 'POST', headers: {'content-type':'application/json'},
-      body: JSON.stringify({ url: source.href, prompt: PROMPT, detail, samplingFps, thinkingLevel, evidenceWindow, evidenceClaim, referenceDurationSeconds:durationSeconds }) });
+      body: JSON.stringify({ url: source.href, prompt: PROMPT, detail, samplingFps, thinkingLevel, evidenceWindow, evidenceClaim, evidenceWindows, referenceDurationSeconds:durationSeconds }) });
     if (!/^[A-Za-z0-9_-]{32}$/.test(job.jobId || '')) throw new Error('Invalid job ID; no resubmission.');
     while (now() - started < maxWaitMs) {
       const remaining = maxWaitMs - (now() - started);
@@ -80,9 +85,16 @@ export async function validateYouTube({ url, revision, durationSeconds = null, d
       report.evidenceClaim = state.result.evidenceClaim ?? null;
       report.claimAssessment = state.result.claimAssessment ?? null;
       const claimMatched = report.evidenceClaim === evidenceClaim && (evidenceClaim === null ? report.claimAssessment === null : ['supported','contradicted','inconclusive'].includes(report.claimAssessment?.assessment) && typeof report.claimAssessment?.observations === 'string' && report.claimAssessment.observations.trim() && typeof report.claimAssessment?.limitations === 'string' && report.claimAssessment.limitations.trim());
-      report.configurationMatched = Boolean(claimMatched) && windowMatched && report.analysisMode === (evidenceWindow === null ? 'sampled-visual-frames' : 'sampled-visual-window') && report.samplingFps === samplingFps && report.visualDetail === detail && report.thinkingLevel === thinkingLevel;
+      report.evidenceWindows=state.result.evidenceWindows??null;
+      report.segmentObservations=state.result.segmentObservations??null;
+      let segmentsMatched=evidenceWindows===null?report.evidenceWindows===null&&report.segmentObservations===null:JSON.stringify(report.evidenceWindows)===JSON.stringify(evidenceWindows);
+      if(evidenceWindows!==null){try{
+        const checked=normalizeSegmentObservations(evidenceWindows,report.segmentObservations);
+        segmentsMatched=segmentsMatched&&JSON.stringify(checked)===JSON.stringify(report.segmentObservations);
+      }catch{segmentsMatched=false;}}
+      report.configurationMatched = segmentsMatched && Boolean(claimMatched) && windowMatched && report.analysisMode === (evidenceWindows!==null?'sampled-visual-segments':evidenceWindow === null ? 'sampled-visual-frames' : 'sampled-visual-window') && report.samplingFps === samplingFps && report.visualDetail === detail && report.thinkingLevel === thinkingLevel;
       report.outputText = state.result.outputText;
-      const anchors = evidenceWindow === null ? youtubeEvidenceLinks(state.result.sourceUrl, state.result.outputText) : [];
+      const anchors = evidenceWindow === null && evidenceWindows===null ? youtubeEvidenceLinks(state.result.sourceUrl, state.result.outputText) : [];
       report.anchors = anchors;
       if (durationSeconds !== null) report.anchorsBeyondReference = anchors.filter(a => a.seconds >= durationSeconds);
       return report;
@@ -100,11 +112,11 @@ export async function validateYouTube({ url, revision, durationSeconds = null, d
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [flag, url, revision, duration, detail, fps, thinking, start, end, claim] = process.argv.slice(2);
   if (flag !== '--live' || !url || !revision) {
-    console.error('Usage: node scripts/validate-youtube.mjs --live <ordinary-public-youtube-url> <expected-staging-sha> [reference-duration-seconds] [standard|high] [1|2] [minimal|low] [window-start-seconds window-end-seconds [evidence-claim]]');
+    console.error('Usage: node scripts/validate-youtube.mjs --live <ordinary-public-youtube-url> <expected-staging-sha> [reference-duration-seconds] [standard|high] [1|2] [minimal|low] [window-start-seconds window-end-seconds [evidence-claim] | --segments JSON-array]');
     process.exitCode = 2;
   } else {
     try {
-      const report = await validateYouTube({ url, revision, durationSeconds: duration === undefined ? null : Number(duration), detail:detail || 'standard', samplingFps:fps === undefined ? 1 : Number(fps), thinkingLevel:thinking || 'minimal', evidenceWindow:start === undefined && end === undefined ? null : {startSeconds:Number(start),endSeconds:Number(end)}, evidenceClaim:claim ?? null });
+      const report = await validateYouTube({ url, revision, durationSeconds: duration === undefined ? null : Number(duration), detail:detail || 'standard', samplingFps:fps === undefined ? 1 : Number(fps), thinkingLevel:thinking || 'minimal', evidenceWindow:start==='--segments'||(start===undefined&&end===undefined)?null:{startSeconds:Number(start),endSeconds:Number(end)}, evidenceClaim:claim??null,evidenceWindows:start==='--segments'?JSON.parse(end):null });
       console.log(JSON.stringify(report, null, 2));
       if (report.transport !== 'complete' || !report.configurationMatched) process.exitCode = 1;
     } catch (error) { console.error(error.message); process.exitCode = 2; }

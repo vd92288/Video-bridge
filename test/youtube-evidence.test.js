@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {youtubeEvidenceLinks,parseViewerTime,buildEvidenceWindowRequest,requestedWindowLink} from '../public/youtube-evidence.js';
+import {youtubeEvidenceLinks,parseViewerTime,buildEvidenceWindowRequest,requestedWindowLink,validateSegmentWindows,normalizeSegmentObservations} from '../public/youtube-evidence.js';
 const url='https://www.youtube.com/watch?v=-lmhapQ0Glk';
 test('builds click-to-verify links from timeline start times without copying model URLs',()=>{
   const text='Summary was at 12:37.\n- **00:05 - 00:20:** ice\n- **00:31:** title\n1. 1:10 — walking\n- **1:10:** duplicate\n- [01:30] credits\n- 01:99 bogus\n- 00:07:88 invalid\n- [link](https://evil.example/00:02)';
@@ -40,4 +40,16 @@ test('viewer window builds a bounded claim request and rejects invalid inputs',(
 test('requested moment link uses the viewer time and canonical returned source',()=>{
   assert.equal(requestedWindowLink(url,26),url+'&t=26s');
   assert.equal(requestedWindowLink('https://evil.test/',26),null);assert.equal(requestedWindowLink(url,-1),null);
+});
+
+test('segment validation requires ordered bounded nonoverlapping windows',()=>{
+ const w=validateSegmentWindows([{startSeconds:1,endSeconds:5},{startSeconds:8,endSeconds:12}],20);
+ assert.deepEqual(w.map(x=>x.segmentId),['segment-1','segment-2']);
+ for(const bad of [[],[{startSeconds:0,endSeconds:5}],[{startSeconds:0,endSeconds:16},{startSeconds:20,endSeconds:24}],[{startSeconds:5,endSeconds:9},{startSeconds:8,endSeconds:10}],[{startSeconds:0,endSeconds:4},{startSeconds:18,endSeconds:22}]])assert.throws(()=>validateSegmentWindows(bad,20));
+});
+test('segment observations map only to known ids exactly once',()=>{
+ const w=validateSegmentWindows([{startSeconds:1,endSeconds:5},{startSeconds:8,endSeconds:12}],20);
+ const a={segmentId:'segment-1',observations:'Title.',limitations:'Sampled.'},b={segmentId:'segment-2',observations:'Map.',limitations:'Sampled.'};
+ assert.deepEqual(normalizeSegmentObservations(w,[b,a]).map(x=>x.observations),['Title.','Map.']);
+ for(const rows of [[a],[a,a],[a,{...b,segmentId:'other'}],[a,{...b,limitations:''}]])assert.throws(()=>normalizeSegmentObservations(w,rows));
 });

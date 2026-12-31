@@ -57,3 +57,26 @@ export function requestedWindowLink(sourceUrl,startSeconds) {
   const label=String(Math.floor(startSeconds/60)).padStart(2,'0')+':'+String(startSeconds%60).padStart(2,'0');
   return youtubeEvidenceLinks(sourceUrl,'- '+label+': viewer requested section')[0]?.url??null;
 }
+
+// Shared experimental scope validation: explicit disjoint source windows,
+// never derive them from model-produced timestamps.
+export function validateSegmentWindows(windows,referenceDurationSeconds=null){
+ if(!Array.isArray(windows)||windows.length<2||windows.length>4)throw Error('Segment review requires 2–4 ordered source windows.');
+ if(referenceDurationSeconds!==null&&(!Number.isFinite(referenceDurationSeconds)||referenceDurationSeconds<=0||referenceDurationSeconds>120))throw Error('Segment review requires a positive reference duration of at most 120 seconds.');
+ let priorEnd=0;
+ return windows.map((window,index)=>{
+  const {startSeconds,endSeconds}=window??{};
+  if(!Number.isSafeInteger(startSeconds)||!Number.isSafeInteger(endSeconds)||startSeconds<priorEnd||startSeconds<0||endSeconds-startSeconds<2||endSeconds-startSeconds>15||endSeconds>120||(referenceDurationSeconds!==null&&endSeconds>referenceDurationSeconds))throw Error('Segment windows must be ordered, nonoverlapping 2–15 second intervals within the reference duration.');
+  priorEnd=endSeconds;
+  return {segmentId:'segment-'+(index+1),startSeconds,endSeconds};
+ });
+}
+export function normalizeSegmentObservations(windows,observations){
+ if(!Array.isArray(observations)||observations.length!==windows.length)throw Error('Invalid segment assessment: missing or extra segment.');
+ const byId=new Map();
+ for(const row of observations){
+  if(!row||!windows.some(w=>w.segmentId===row.segmentId)||byId.has(row.segmentId)||typeof row.observations!=='string'||!row.observations.trim()||row.observations.length>1200||typeof row.limitations!=='string'||!row.limitations.trim()||row.limitations.length>600)throw Error('Invalid segment assessment: unknown, duplicate or incomplete observations.');
+  byId.set(row.segmentId,{segmentId:row.segmentId,observations:row.observations.trim(),limitations:row.limitations.trim()});
+ }
+ return windows.map(w=>({...w,...byId.get(w.segmentId)}));
+}

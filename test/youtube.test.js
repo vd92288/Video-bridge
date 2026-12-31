@@ -256,3 +256,24 @@ test('window-only response always states deterministic scope and unknown audio',
   assert.match(r.outputText,/Requested interval: 25–30 seconds/);
   assert.match(r.outputText,/Audio and dialogue were not analyzed/);
 });
+
+test('multi-segment provider request sends named separate frames-only clips and deterministic scope',async()=>{
+ const windows=[{startSeconds:10,endSeconds:14},{startSeconds:22,endSeconds:26}];
+ const result=await analyzeYouTubeWithGemini(url,'',key,async(_,o)=>{
+  const body=JSON.parse(o.body);const vids=body.input.filter(x=>x.type==='video');
+  assert.deepEqual(vids.map(x=>x.name),['segment-1','segment-2']);
+  assert.deepEqual(vids.map(x=>x.processing),windows.map(w=>({type:'static',fps:1,content_layers:['frames'],start_offset:w.startSeconds+'s',end_offset:w.endSeconds+'s'})));
+  assert.equal(body.response_format.mime_type,'application/json');
+  return response(200,{status:'completed',output_text:JSON.stringify({segments:[{segmentId:'segment-2',observations:'Map.',limitations:'Sampled.'},{segmentId:'segment-1',observations:'Title.',limitations:'Sampled.'}]})});
+ },'standard',1,'minimal',null,null,windows);
+ assert.equal(result.analysisMode,'sampled-visual-segments');assert.deepEqual(result.segmentObservations.map(x=>x.observations),['Title.','Map.']);
+ assert.match(result.outputText,/Not a whole-video analysis/);assert.match(result.outputText,/Audio and dialogue were not analyzed/);
+});
+test('missing, duplicated or malformed segment records fail without retry',async()=>{
+ const windows=[{startSeconds:10,endSeconds:14},{startSeconds:22,endSeconds:26}];
+ for(const output_text of ['bad JSON',JSON.stringify({segments:[{segmentId:'segment-1',observations:'Title',limitations:'Sampled'}]})]){
+   let calls=0;
+   await assert.rejects(analyzeYouTubeWithGemini(url,'',key,async()=>{calls++;return response(200,{status:'completed',output_text});},'standard',1,'minimal',null,null,windows),/invalid segment assessment/);
+   assert.equal(calls,1);
+ }
+});
