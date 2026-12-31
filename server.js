@@ -480,17 +480,14 @@ const server = http.createServer(async (req, res) => {
     // Do not place provider-returned HTML in the parent or permit same-origin.
     res.setHeader('x-frame-options','SAMEORIGIN');
     res.setHeader('referrer-policy','strict-origin-when-cross-origin');
-    res.setHeader('content-security-policy',"default-src 'none'; script-src https://connect.facebook.net https://www.instagram.com https://platform.twitter.com; style-src 'self' 'unsafe-inline'; img-src https: data:; connect-src https://www.facebook.com https://www.instagram.com https://connect.facebook.net https://platform.twitter.com https://syndication.twitter.com; frame-src https://www.facebook.com https://www.instagram.com https://platform.twitter.com https://syndication.twitter.com; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; sandbox allow-scripts allow-forms allow-popups allow-presentation");
+    res.setHeader('content-security-policy',"default-src 'none'; script-src https://www.instagram.com https://platform.twitter.com; style-src 'self' 'unsafe-inline'; img-src https: data:; connect-src https://www.facebook.com https://www.instagram.com https://connect.facebook.net https://platform.twitter.com https://syndication.twitter.com; frame-src https://www.facebook.com https://www.instagram.com https://platform.twitter.com https://syndication.twitter.com; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; sandbox allow-scripts allow-forms allow-popups allow-presentation");
     try{
       const embed=parsePublicEmbed(url.searchParams.get('url'));
-      if(!['facebook','instagram','x'].includes(embed.provider))throw Error('Unsupported public widget.');
+      if(!['instagram','x'].includes(embed.provider))throw Error('Unsupported public widget.');
       const link=escapeHtml(embed.sourceUrl);
       const anchor='<a href="'+link+'" target="_blank" rel="noopener noreferrer">Open original public post</a>';
       let html,script;
-      if(embed.provider==='facebook'){
-        html='<div id="fb-root"></div><div class="fb-video" data-href="'+link+'" data-width="550" data-show-text="false" data-allowfullscreen="true" data-autoplay="false">'+anchor+'</div>';
-        script='https://connect.facebook.net/en_US/sdk.js#xfbml=1&amp;version=v27.0';
-      }else if(embed.provider==='instagram'){
+      if(embed.provider==='instagram'){
         html='<blockquote class="instagram-media" data-instgrm-permalink="'+link+'" data-instgrm-version="14">'+anchor+'</blockquote>';
         script='https://www.instagram.com/embed.js';
       }else{
@@ -498,7 +495,7 @@ const server = http.createServer(async (req, res) => {
         script='https://platform.twitter.com/widgets.js';
       }
       res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-robots-tag':'noindex, nofollow, noarchive'});
-      return res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Platform viewer</title><link rel="stylesheet" href="/style.css?v=1.5.25"></head><body class="embed-widget-body"><div id="providerWidget">'+html+'</div><p class="hint">The provider controls embedding and playback eligibility.</p><script async defer src="'+script+'"></script></body></html>');
+      return res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Platform viewer</title><link rel="stylesheet" href="/style.css?v=1.5.26"></head><body class="embed-widget-body"><div id="providerWidget">'+html+'</div><p class="hint">The provider controls embedding and playback eligibility.</p><script async defer src="'+script+'"></script></body></html>');
     }catch(error){res.writeHead(400,{'content-type':'text/plain; charset=utf-8','cache-control':'no-store'});return res.end(error.message||'Invalid public widget.');}
   }
   if (req.method === 'POST' && url.pathname === '/api/public-embed') {
@@ -508,7 +505,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === 'GET' && url.pathname === '/api/health') {
     res.writeHead(200, { 'content-type':'application/json', 'cache-control':'no-store' });
-    return res.end(JSON.stringify({ ok:true, version:'1.5.25', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','local-frame-analysis','supplied-frame-authenticity','public-embed-player','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
+    return res.end(JSON.stringify({ ok:true, version:'1.5.26', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','local-frame-analysis','supplied-frame-authenticity','public-embed-player','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
   }
   if (req.method === 'POST' && url.pathname === '/api/platform') {
     try {
@@ -711,7 +708,7 @@ const server = http.createServer(async (req, res) => {
     // The analysis workspace, API, and review links keep the original policy.
     if(target===path.join(publicRoot,'public-player.html')){
       res.setHeader('referrer-policy','strict-origin-when-cross-origin');
-      res.setHeader('content-security-policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'self' https://www.youtube.com https://www.tiktok.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+      res.setHeader('content-security-policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'self' https://www.youtube.com https://www.tiktok.com https://www.facebook.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
     }
     fs.stat(target, (err, stat) => {
       if (err || !stat.isFile()) { res.writeHead(404); return res.end('Not found'); }

@@ -9,6 +9,10 @@ export function parsePublicEmbed(raw){
  if(u.protocol!=='https:'||u.username||u.password||u.port||u.pathname.includes('%')||u.pathname.includes('\\'))throw Error('Use a public HTTPS link without account credentials or encoded paths.');
  const host=u.hostname.toLowerCase(),p=u.pathname.split('/').filter(Boolean);
  const result=(provider,sourceUrl,id=null,embedUrl=null)=>({provider,sourceUrl,id,embedUrl});
+ // Meta's own Embedded Video Player configurator exposes this presentation
+ // URL; never use the deprecated Graph video embed_html/raw media route.
+ const facebook=(sourceUrl,id)=>result('facebook',sourceUrl,id,
+  'https://www.facebook.com/plugins/video.php?'+new URLSearchParams({href:sourceUrl,show_text:'0',width:'560'}));
  if(['www.youtube.com','youtube.com','m.youtube.com','youtu.be'].includes(host)){
   const id=host==='youtu.be'&&p.length===1?p[0]:p.length===1&&p[0]==='watch'?u.searchParams.get('v'):null;
   if(!VIDEO_ID.test(id||''))throw Error('Use an ordinary YouTube watch link or youtu.be link. Shorts analysis is not enabled.');
@@ -19,9 +23,9 @@ export function parsePublicEmbed(raw){
   return result('tiktok','https://www.tiktok.com/'+p.join('/'),p[2],'https://www.tiktok.com/player/v1/'+p[2]+'?autoplay=0&controls=1');
  }
  if(['www.facebook.com','facebook.com','m.facebook.com'].includes(host)){
-  if(p.length===3&&USER.test(p[0])&&p[1]==='videos'&&NUMERIC.test(p[2]))return result('facebook','https://www.facebook.com/'+p.join('/')+'/',p[2]);
-  if(p.length===2&&p[0]==='reel'&&NUMERIC.test(p[1]))return result('facebook','https://www.facebook.com/reel/'+p[1]+'/',p[1]);
-  if(p.length===1&&['watch','video.php'].includes(p[0])&&NUMERIC.test(u.searchParams.get('v')||''))return result('facebook','https://www.facebook.com/video.php?v='+u.searchParams.get('v'),u.searchParams.get('v'));
+  if(p.length===3&&USER.test(p[0])&&p[1]==='videos'&&NUMERIC.test(p[2]))return facebook('https://www.facebook.com/'+p.join('/')+'/',p[2]);
+  if(p.length===2&&p[0]==='reel'&&NUMERIC.test(p[1]))return facebook('https://www.facebook.com/reel/'+p[1]+'/',p[1]);
+  if(p.length===1&&['watch','video.php'].includes(p[0])&&NUMERIC.test(u.searchParams.get('v')||''))return facebook('https://www.facebook.com/video.php?v='+u.searchParams.get('v'),u.searchParams.get('v'));
   throw Error('Use a full public Facebook video or reel link, not a share link or profile.');
  }
  if(['www.instagram.com','instagram.com'].includes(host)){

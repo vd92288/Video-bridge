@@ -1,4 +1,4 @@
-import {parsePublicEmbed,publicPlayerPrefill} from './public-embed.js?v=1.5.25';
+import {parsePublicEmbed,publicPlayerPrefill} from './public-embed.js?v=1.5.26';
 const $=id=>document.getElementById(id);
 const host=$('publicFrameHost'),form=$('publicPlayerForm'),input=$('publicVideoUrl'),load=$('publicLoadBtn'),status=$('publicPlayerStatus');
 let generation=0,controller=null;
@@ -23,7 +23,7 @@ form.addEventListener('submit',async e=>{
   if(parsed.provider!==requested.provider||parsed.id!==requested.id||parsed.sourceUrl!==requested.sourceUrl)throw Error('Player source mismatch.');
   const frame=document.createElement('iframe');
   frame.title=parsed.provider+' public embedded player';
-  frame.className='public-embed-frame '+(parsed.provider==='tiktok'?'portrait':parsed.embedUrl?'landscape':'widget');
+  frame.className='public-embed-frame '+((parsed.provider==='tiktok'||parsed.provider==='facebook'&&new URL(parsed.sourceUrl).pathname.startsWith('/reel/'))?'portrait':parsed.embedUrl?'landscape':'widget');
   frame.allow='fullscreen; picture-in-picture; encrypted-media';frame.allowFullscreen=true;
   frame.referrerPolicy='strict-origin-when-cross-origin';
   if(parsed.embedUrl)frame.src=parsed.embedUrl;
