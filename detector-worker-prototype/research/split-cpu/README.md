@@ -1,0 +1,7 @@
+# Low-memory motion detector experiment
+
+Exploratory CPU implementation of the SPLIT paper (Hyun & Kim, ECCV 2026), independently implemented using its published equations and a torchvision ResNet18 patch feature map. Official source MIT: https://github.com/mldljyh/SPLIT at 062820b4db407e69e94ef23ae5feb59a5a621fd0. Model weights from https://download.pytorch.org/models/resnet18-f37072fd.pth; exact SHA and protocol recorded in experiment-report.json. No weights, video files, credentials or raw frames included.
+
+The 44,694,776 byte ONNX feature model took ~161.5 MiB peak process RSS, ~1.9s median original clip and ~1.4s compressed clip on one CPU thread. This would be far easier to fit within 512 MB than GPTTrace but performed poorly on our 20 matched licensed clips: AUROC .61 original and .70 compressed, only 1/10 or 3/10 generated clips above the highest non-generated control. Five historical silent genuine videos include 1900 performers and 1939 World's Fair, several score above generated clips. No threshold fitted, no false-positive rate claim. Reject as sole authenticity detector; old footage is core use case.
+
+Run export_features.py after installing a compatible CPU torch 2.8.0, torchvision 0.23.0, ONNX and protobuf stack; score.py assumes the exact separate benchmark workspace inputs, results metadata and 20 licensed clips. score_legacy.py assumes five licensed silent legacy controls documented in experiment-report.json. This is a research-only benchmark harness, not part of the web application's runtime or paid detector worker. No deployment.

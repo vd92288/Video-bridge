@@ -1,0 +1,778 @@
+{
+  "source": "SPLIT ECCV 2026 https://split-eccv2026.github.io/; official MIT implementation https://github.com/mldljyh/SPLIT commit 062820b4db407e69e94ef23ae5feb59a5a621fd0",
+  "encoder": "torchvision ResNet18 IMAGENET1K_V1 feature map",
+  "encoderWeightsSha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+  "featureOnnxSha256": "999d00aab5bfaea5b0937240bde579b6519b0bf7ba93cf1700104d4212b2ad16",
+  "modelBytes": 44694776,
+  "protocol": "Research-only CPU adaptation, 16 decoded BGR frames at 8fps deterministic central 2 seconds, 10% long-side crop, 224x224 bilinear scale, authors ImageNet mean/std; no extra JPEG or randomized start. Threshold NOT calibrated. Same 20 prior licensed benchmark clips, source dataset https://huggingface.co/datasets/wasitaigeneratedcom/frontier-image-video-bench-2026-10. Compressed copies 240px short side H264 CRF34. Five separately licensed silent historical controls. Do not interpret numeric score as probability or binary verdict. AUC on 20 clips is exploratory, not generalization.",
+  "summary": {
+    "original": {
+      "total": 20,
+      "pairwiseAUROC": 0.61,
+      "generatedHigherThanAllNonGenerated": 1,
+      "peakRssMiB": 161.4921875,
+      "medianSeconds": 1.924105993000012
+    },
+    "compressed": {
+      "total": 20,
+      "pairwiseAUROC": 0.7,
+      "generatedHigherThanAllNonGenerated": 3,
+      "peakRssMiB": 161.4921875,
+      "medianSeconds": 1.4045251305000193
+    }
+  },
+  "legacyScores": [
+    {
+      "id": "Le livre magique (1900)",
+      "label": "historical_non_generated",
+      "score": 1.7551744837373935,
+      "ttr": 0.7833135724067688,
+      "lsmi": 12.383262634277344,
+      "startSeconds": 77,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.2139706780000097,
+      "peakRssKiB": 165412,
+      "modelBytes": 44694776,
+      "source": {
+        "title": "File:Le livre magique (1900).ogv",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/5/53/Le_livre_magique_%281900%29.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "reference": "https://commons.wikimedia.org/wiki/File:Le_livre_magique_(1900).ogv",
+        "license": {
+          "value": "Public domain",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "sha256": "867690e85c147d7a844407377ecc0c2b099b83c4d6a743b3e0c6c19f4a677fd8",
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_type": "video",
+              "width": 496,
+              "height": 360
+            }
+          ],
+          "format": {
+            "duration": "157.791667"
+          }
+        }
+      }
+    },
+    {
+      "id": "Little Tich and his Big Boots - 1900",
+      "label": "historical_non_generated",
+      "score": 3.0874845744210857,
+      "ttr": 0.8209965229034424,
+      "lsmi": 14.958024978637695,
+      "startSeconds": 27,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.616622351999922,
+      "peakRssKiB": 165412,
+      "modelBytes": 44694776,
+      "source": {
+        "title": "File:Little Tich and his Big Boots - 1900.ogv",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Little_Tich_and_his_Big_Boots_-_1900.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "reference": "https://commons.wikimedia.org/wiki/File:Little_Tich_and_his_Big_Boots_-_1900.ogv",
+        "license": {
+          "value": "Public domain",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "sha256": "ebb6ddad34b31ac1391a74284f06ae56759e25dcac738e6500741589d01449e7",
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_type": "video",
+              "width": 640,
+              "height": 480
+            }
+          ],
+          "format": {
+            "duration": "58.558559"
+          }
+        }
+      }
+    },
+    {
+      "id": "Apollo8Launch",
+      "label": "historical_non_generated",
+      "score": 0.0961168752161097,
+      "ttr": 0.5795193314552307,
+      "lsmi": 7.555378437042236,
+      "startSeconds": 113,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 2.052102462999983,
+      "peakRssKiB": 165412,
+      "modelBytes": 44694776,
+      "source": {
+        "title": "File:Apollo8Launch.ogv",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/1/17/Apollo8Launch.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "reference": "https://commons.wikimedia.org/wiki/File:Apollo8Launch.ogv",
+        "license": {
+          "value": "Public domain",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "sha256": "1a688fa3250a32e18062d0949ae1a6f6efd664aa0d74d6e2f727229e67430513",
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_type": "video",
+              "width": 320,
+              "height": 240
+            }
+          ],
+          "format": {
+            "duration": "230.096533"
+          }
+        }
+      }
+    },
+    {
+      "id": "Ny-worldfair1939-noaudio",
+      "label": "historical_non_generated",
+      "score": 1.1113505642998998,
+      "ttr": 0.763031005859375,
+      "lsmi": 9.671939849853516,
+      "startSeconds": 29,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.5362290980000353,
+      "peakRssKiB": 165412,
+      "modelBytes": 44694776,
+      "source": {
+        "title": "File:Ny-worldfair1939-noaudio.ogv",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/1/10/Ny-worldfair1939-noaudio.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "reference": "https://commons.wikimedia.org/wiki/File:Ny-worldfair1939-noaudio.ogv",
+        "license": {
+          "value": "Public Domain",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "sha256": "5f55cde64c3c7570899ec48d82441eac59b47f2f20b01fe7529ee54e8fc7b3d6",
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_type": "video",
+              "width": 320,
+              "height": 240
+            }
+          ],
+          "format": {
+            "duration": "61.828433"
+          }
+        }
+      }
+    },
+    {
+      "id": "Controlled Impact Demonstration",
+      "label": "historical_non_generated",
+      "score": 1.0523447253040392,
+      "ttr": 0.7926430702209473,
+      "lsmi": 6.7536211013793945,
+      "startSeconds": 12,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.6815136299999267,
+      "peakRssKiB": 165412,
+      "modelBytes": 44694776,
+      "source": {
+        "title": "File:Controlled Impact Demonstration.ogv",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/0/09/Controlled_Impact_Demonstration.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "reference": "https://commons.wikimedia.org/wiki/File:Controlled_Impact_Demonstration.ogv",
+        "license": {
+          "value": "Public domain",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "sha256": "2a053c9a109003bcd73341a8a15bdf8db861d4257eb0b3f0da8bcb5eebe56dc6",
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_type": "video",
+              "width": 320,
+              "height": 240
+            }
+          ],
+          "format": {
+            "duration": "28.400000"
+          }
+        }
+      }
+    }
+  ],
+  "pairedScores": [
+    {
+      "id": "v368dfe5ff881",
+      "label": "ai_generated",
+      "variant": "original",
+      "score": 0.376643913564172,
+      "ttr": 0.6650614142417908,
+      "lsmi": 9.840948104858398,
+      "startSeconds": 1,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.7826306199999635,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "v1ebcbbc210b8",
+      "label": "ai_generated",
+      "variant": "original",
+      "score": 0.16901914490724565,
+      "ttr": 0.6336643099784851,
+      "lsmi": 6.502223968505859,
+      "startSeconds": 1,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.609676792000073,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "v0cdff3403e5e",
+      "label": "ai_generated",
+      "variant": "original",
+      "score": 0.031106776673434748,
+      "ttr": 0.5262581706047058,
+      "lsmi": 5.287668228149414,
+      "startSeconds": 1,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.4001709989998972,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "v0cdff3403e5e",
+      "label": "ai_generated",
+      "variant": "compressed",
+      "score": 0.2138573221255354,
+      "ttr": 0.6515790224075317,
+      "lsmi": 6.582447052001953,
+      "startSeconds": 1,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.1557737780000252,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "vd39cda96f08e",
+      "label": "conventional_edit_or_cgi",
+      "variant": "compressed",
+      "score": 0.04959872068664216,
+      "ttr": 0.6319087147712708,
+      "lsmi": 1.9509031772613525,
+      "startSeconds": 3,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.3000192680000282,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "ve2ea5fe29e63",
+      "label": "camera_original",
+      "variant": "original",
+      "score": 0.23549475361877817,
+      "ttr": 0.6239855885505676,
+      "lsmi": 10.24671745300293,
+      "startSeconds": 3,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 6.574012209999978,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "vfe2c2bc901c6",
+      "label": "conventional_edit_or_cgi",
+      "variant": "compressed",
+      "score": 0.01927886278783988,
+      "ttr": 0.6250429153442383,
+      "lsmi": 0.8275661468505859,
+      "startSeconds": 3,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.0134371400000646,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "v1e723ebf3a8e",
+      "label": "camera_original",
+      "variant": "compressed",
+      "score": 0.2667057286296007,
+      "ttr": 0.6672289967536926,
+      "lsmi": 6.789425849914551,
+      "startSeconds": 3,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.384854811000082,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "v480eb6a7893c",
+      "label": "camera_original",
+      "variant": "compressed",
+      "score": 0.6365216333614057,
+      "ttr": 0.7270326614379883,
+      "lsmi": 8.154208183288574,
+      "startSeconds": 3,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.9299439549999988,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "vd39cda96f08e",
+      "label": "conventional_edit_or_cgi",
+      "variant": "original",
+      "score": 0.5571109041099003,
+      "ttr": 0.8258580565452576,
+      "lsmi": 2.5745325088500977,
+      "startSeconds": 3,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.945310675000087,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "vde320d3675f1",
+      "label": "camera_original",
+      "variant": "original",
+      "score": 0.9151170056916957,
+      "ttr": 0.7762165665626526,
+      "lsmi": 6.944058418273926,
+      "startSeconds": 3,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 4.882247890000031,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "vbe7a246b8157",
+      "label": "camera_original",
+      "variant": "original",
+      "score": 0.08983308986407469,
+      "ttr": 0.6174371838569641,
+      "lsmi": 4.252987384796143,
+      "startSeconds": 3,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 4.243091018999962,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "v3c3f0ab2a4c9",
+      "label": "ai_generated",
+      "variant": "original",
+      "score": 1.0128655961815718,
+      "ttr": 0.793689489364624,
+      "lsmi": 6.432011127471924,
+      "startSeconds": 1,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.6509976959999904,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "v3c3f0ab2a4c9",
+      "label": "ai_generated",
+      "variant": "compressed",
+      "score": 1.1430189732788554,
+      "ttr": 0.7859143018722534,
+      "lsmi": 7.853294849395752,
+      "startSeconds": 1,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.4961081300000387,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "v7b02eeabd651",
+      "label": "ai_generated",
+      "variant": "original",
+      "score": 0.42601483562000086,
+      "ttr": 0.664631187915802,
+      "lsmi": 11.18868350982666,
+      "startSeconds": 1,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.8849366450000389,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "vc8c3f6d8248d",
+      "label": "camera_original",
+      "variant": "compressed",
+      "score": 0.295037007698886,
+      "ttr": 0.7252675890922546,
+      "lsmi": 3.8538103103637695,
+      "startSeconds": 3,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.5754590799999733,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "vb90ed88c28e1",
+      "label": "camera_original",
+      "variant": "compressed",
+      "score": 0.6765218807003289,
+      "ttr": 0.7242355346679688,
+      "lsmi": 8.938058853149414,
+      "startSeconds": 3,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.3810738900000388,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "v36e3c2d971d5",
+      "label": "ai_generated",
+      "variant": "compressed",
+      "score": 0.6692350108632462,
+      "ttr": 0.7420072555541992,
+      "lsmi": 7.283052444458008,
+      "startSeconds": 1,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.2892290070000172,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "vde320d3675f1",
+      "label": "camera_original",
+      "variant": "compressed",
+      "score": 0.8155590159859678,
+      "ttr": 0.7590646743774414,
+      "lsmi": 7.399888038635254,
+      "startSeconds": 3,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.6973489630000813,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "vfe2c2bc901c6",
+      "label": "conventional_edit_or_cgi",
+      "variant": "original",
+      "score": 0.0006929809073607482,
+      "ttr": 0.4365549683570862,
+      "lsmi": 0.5253028869628906,
+      "startSeconds": 3,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.6586622830000124,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "v0643b62c1cd1",
+      "label": "ai_generated",
+      "variant": "original",
+      "score": 1.4137021873558078,
+      "ttr": 0.73618084192276,
+      "lsmi": 16.386335372924805,
+      "startSeconds": 1,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.7801509240000541,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "v7b02eeabd651",
+      "label": "ai_generated",
+      "variant": "compressed",
+      "score": 1.315937849330267,
+      "ttr": 0.7491309642791748,
+      "lsmi": 13.267020225524902,
+      "startSeconds": 1,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.9844071170000461,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "v480eb6a7893c",
+      "label": "camera_original",
+      "variant": "original",
+      "score": 1.0992719060755656,
+      "ttr": 0.7692126035690308,
+      "lsmi": 8.968792915344238,
+      "startSeconds": 3,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 3.1929828460000635,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "v1ebcbbc210b8",
+      "label": "ai_generated",
+      "variant": "compressed",
+      "score": 0.6700622935925703,
+      "ttr": 0.7344282269477844,
+      "lsmi": 7.916264533996582,
+      "startSeconds": 1,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.3778684559999874,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "v1e723ebf3a8e",
+      "label": "camera_original",
+      "variant": "original",
+      "score": 0.2623373148019026,
+      "ttr": 0.6827366352081299,
+      "lsmi": 5.5569233894348145,
+      "startSeconds": 3,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 4.28021761399998,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "va834d1d27c72",
+      "label": "ai_generated",
+      "variant": "compressed",
+      "score": 0.1229199306275117,
+      "ttr": 0.6298224329948425,
+      "lsmi": 4.964520454406738,
+      "startSeconds": 1,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.4241954499999565,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "v3fae73976c72",
+      "label": "ai_generated",
+      "variant": "compressed",
+      "score": 0.2179524263288788,
+      "ttr": 0.6374563574790955,
+      "lsmi": 7.993887901306152,
+      "startSeconds": 1,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 2.3812021120000963,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "v368dfe5ff881",
+      "label": "ai_generated",
+      "variant": "compressed",
+      "score": 0.5997369370074653,
+      "ttr": 0.6926019787788391,
+      "lsmi": 11.326375961303711,
+      "startSeconds": 1,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.2087981960000889,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "vbe7a246b8157",
+      "label": "camera_original",
+      "variant": "compressed",
+      "score": 0.13680728596693245,
+      "ttr": 0.6300615668296814,
+      "lsmi": 5.5086517333984375,
+      "startSeconds": 3,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.175865765000026,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "v5b3eec207c14",
+      "label": "camera_original",
+      "variant": "compressed",
+      "score": 0.057578770080767054,
+      "ttr": 0.6113279461860657,
+      "lsmi": 2.951673984527588,
+      "startSeconds": 3,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.730950206999978,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "v486d509f7f5d",
+      "label": "ai_generated",
+      "variant": "original",
+      "score": 0.2848905215250105,
+      "ttr": 0.673768162727356,
+      "lsmi": 6.708016395568848,
+      "startSeconds": 1,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.9029013109999369,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "v3fae73976c72",
+      "label": "ai_generated",
+      "variant": "original",
+      "score": 0.30563476724817623,
+      "ttr": 0.6694432497024536,
+      "lsmi": 7.576918601989746,
+      "startSeconds": 1,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 3.6651889219999703,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "vc8c3f6d8248d",
+      "label": "camera_original",
+      "variant": "original",
+      "score": 0.22809817690799158,
+      "ttr": 0.7117622494697571,
+      "lsmi": 3.4629180431365967,
+      "startSeconds": 3,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 3.8730698090000715,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "v486d509f7f5d",
+      "label": "ai_generated",
+      "variant": "compressed",
+      "score": 0.8124345840333966,
+      "ttr": 0.7532920241355896,
+      "lsmi": 7.835765838623047,
+      "startSeconds": 1,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.2923491909999711,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "v5b3eec207c14",
+      "label": "camera_original",
+      "variant": "original",
+      "score": 0.028921485599751152,
+      "ttr": 0.5616528391838074,
+      "lsmi": 2.9206326007843018,
+      "startSeconds": 3,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 2.1141797809999616,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "vb90ed88c28e1",
+      "label": "camera_original",
+      "variant": "original",
+      "score": 0.299881838554036,
+      "ttr": 0.6676526665687561,
+      "lsmi": 7.595309257507324,
+      "startSeconds": 3,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.2372842249999394,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "v36e3c2d971d5",
+      "label": "ai_generated",
+      "variant": "original",
+      "score": 0.692701836704288,
+      "ttr": 0.7488763928413391,
+      "lsmi": 7.002695083618164,
+      "startSeconds": 1,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 2.574521705000052,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "v0643b62c1cd1",
+      "label": "ai_generated",
+      "variant": "compressed",
+      "score": 1.8587886718205162,
+      "ttr": 0.7671040296554565,
+      "lsmi": 15.502291679382324,
+      "startSeconds": 1,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.4435259559999167,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "va834d1d27c72",
+      "label": "ai_generated",
+      "variant": "original",
+      "score": 0.055864355046683606,
+      "ttr": 0.5822123885154724,
+      "lsmi": 4.231391906738281,
+      "startSeconds": 1,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.772809628999994,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    },
+    {
+      "id": "ve2ea5fe29e63",
+      "label": "camera_original",
+      "variant": "compressed",
+      "score": 0.8077096715777978,
+      "ttr": 0.7159395813941956,
+      "lsmi": 11.701574325561523,
+      "startSeconds": 3,
+      "frames": 16,
+      "fps": 8,
+      "seconds": 1.8262925570001016,
+      "peakRssKiB": 165368,
+      "modelBytes": 44694776
+    }
+  ]
+}
