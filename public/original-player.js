@@ -1,4 +1,4 @@
-import {pickFixture,fetchBounded,inspectInput,validateSource} from './frame-core.js?v=1.5.52';
+import {pickFixture,fetchBounded,inspectInput,validateSource} from './frame-core.js?v=1.5.53';
 
 // A seek or an initial decoded frame does not count as playback. Require
 // consecutive native presented-frame and media-time increases while playing.

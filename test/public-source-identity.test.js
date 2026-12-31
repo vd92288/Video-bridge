@@ -43,3 +43,20 @@ test('share resolver accepts direct relative same-provider redirect and rejects 
 test('identity conflict is rejected before any provider network fetch',async()=>{
  let calls=0;await assert.rejects(verifyPublicEmbed('https://www.facebook.com/watch?v='+p+'&v='+q,async()=>{calls++;throw Error('Unexpected provider call');}),/conflicting or repeated video IDs/);assert.equal(calls,0);
 });
+
+test('documented single-video YouTube embed links use fixed safe playback parameters',()=>{
+ const url='https://www.youtube.com/embed/M7lc1UVf-VE?autoplay=1&origin=https%3A%2F%2Fexample.com&controls=0&enablejsapi=1';
+ const p=parsePublicEmbed(url);assert.equal(p.sourceUrl,'https://www.youtube.com/watch?v=M7lc1UVf-VE');assert.equal(p.embedUrl,'https://www.youtube.com/embed/M7lc1UVf-VE?autoplay=0&playsinline=1&controls=1');
+ assert.equal(publicPlayerPrefill('?'+new URLSearchParams({url})),p.sourceUrl);
+ assert.equal(parsePublicEmbed(p.sourceUrl).embedUrl,p.embedUrl);
+});
+test('publisher live video route keeps its source identity without promising stream availability',async()=>{
+ const url='https://youtube.com/live/8pmJldMPRE0?si=tracking';
+ const p=parsePublicEmbed(url);assert.equal(p.sourceUrl,'https://www.youtube.com/live/8pmJldMPRE0');assert.equal(p.liveLink,true);
+ assert.equal(p.embedUrl,'https://www.youtube.com/embed/8pmJldMPRE0?autoplay=0&playsinline=1&controls=1');
+ assert.equal((await verifyPublicEmbed(url,async()=>assert.fail('no provider request needed'))).eligibility,'provider_player_only');
+ assert.equal(publicPlayerPrefill('?'+new URLSearchParams({url})),p.sourceUrl);
+});
+test('reject ambiguous live/embed routes, playlist-only embed and unrelated hosts',()=>{
+ for(const raw of ['https://www.youtube.com/live/'+a+'?v='+b,'https://www.youtube.com/embed/'+a+'?v='+a+'&v='+a,'https://www.youtube.com/embed/'+a+'?playlist='+b,'https://www.youtube.com/embed/'+a+'?list=PLfake','https://www.youtube.com/embed?listType=playlist&list=PLfake','https://www.youtube.com/live/'+a+'/extra','https://www.youtube.com/@channel/live','https://www.youtube.com/encoded/%2e%2e/embed/'+a,'https://youtube.com.evil.test/live/'+a,'https://youtu.be/watch?v='+a,'https://www.youtube-nocookie.com/embed/'+a])assert.throws(()=>parsePlayerInput(raw));
+});

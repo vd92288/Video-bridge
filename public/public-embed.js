@@ -34,10 +34,14 @@ export function parsePublicEmbed(raw){
  const facebook=(sourceUrl,id)=>result('facebook',sourceUrl,id,
   'https://www.facebook.com/plugins/video.php?'+new URLSearchParams({href:sourceUrl,show_text:'0',width:'560'}));
  if(['www.youtube.com','youtube.com','m.youtube.com','youtu.be'].includes(host)){
-  const short=host!=='youtu.be'&&p.length===2&&p[0]==='shorts';
-  const id=short?uniqueVideoQuery(u,p[1]):host==='youtu.be'&&p.length===1?uniqueVideoQuery(u,p[0]):p.length===1&&p[0]==='watch'?uniqueVideoQuery(u):null;
-  if(!VIDEO_ID.test(id||''))throw Error('Use a YouTube watch, Shorts or youtu.be link.');
-  return {...result('youtube',short?'https://www.youtube.com/shorts/'+id:'https://www.youtube.com/watch?v='+id,id,'https://www.youtube.com/embed/'+id+'?autoplay=0&playsinline=1&controls=1'),...(short?{shorts:true}:{})};
+  const pathRoute=host!=='youtu.be'&&p.length===2&&['shorts','live','embed'].includes(p[0])?p[0]:null;
+  // Copying a single-video embed URL is supported, not playlists or channel
+  // players. Never forward arbitrary player controls, origin or autoplay.
+  if(pathRoute==='embed'&&['list','listType','playlist'].some(key=>u.searchParams.has(key)))throw Error('Use a single YouTube video link, not a playlist player.');
+  const id=pathRoute?uniqueVideoQuery(u,p[1]):host==='youtu.be'&&p.length===1?uniqueVideoQuery(u,p[0]):p.length===1&&p[0]==='watch'&&host!=='youtu.be'?uniqueVideoQuery(u):null;
+  if(!VIDEO_ID.test(id||''))throw Error('Use a YouTube watch, Shorts, live video, single-video embed or youtu.be link.');
+  const sourceUrl=pathRoute==='shorts'||pathRoute==='live'?'https://www.youtube.com/'+pathRoute+'/'+id:'https://www.youtube.com/watch?v='+id;
+  return {...result('youtube',sourceUrl,id,'https://www.youtube.com/embed/'+id+'?autoplay=0&playsinline=1&controls=1'),...(pathRoute==='shorts'?{shorts:true}:{}),...(pathRoute==='live'?{liveLink:true}:{})};
  }
  if(['www.tiktok.com','tiktok.com'].includes(host)){
   if(p.length!==3||!p[0].startsWith('@')||!USER.test(p[0].slice(1))||p[1]!=='video'||!NUMERIC.test(p[2]))throw Error('Use a full TikTok video URL, not a short share link or profile.');
