@@ -1,0 +1,271 @@
+{
+  "scheduled": "2026-12-31 17:00 ET",
+  "revision": "b9380fea4e4b03c987cd26071b84ff276798a55c",
+  "tree": "c99a6aa887bd527982b5a3f988ee58ab0aab37ce",
+  "production_main": "79d4702993549fbc41df290c314ab2ebec50440d",
+  "source": {
+    "page": "https://www.usgs.gov/media/videos/delta-shoreline-sunset",
+    "source": "https://usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/video/delta_shoreline_at_sunset.mp4",
+    "bytes": 129679423,
+    "etag": "\"dc14f27b7aac28d36fd604911d55852c\"",
+    "sha256": "1a09fe1e12595573501213cef366a835faf51030d5d14c02ca1e58b9a622ba59",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1582,
+          "height": 868,
+          "duration": "51.933333",
+          "nb_frames": "1558"
+        }
+      ],
+      "format": {
+        "duration": "51.933333"
+      }
+    }
+  },
+  "code_regression": {
+    "passed": 228,
+    "total": 228
+  },
+  "provider_calls": 0,
+  "checks": [
+    {
+      "name": "S01-stage-fingerprint",
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "version": "1.5.64",
+        "youtubeModel": "gemini-3.5-flash-lite",
+        "revision": "b9380fea4e4b03c987cd26071b84ff276798a55c",
+        "features": [
+          "direct-video-url",
+          "usgs-publisher-original",
+          "usgs-streamed-original",
+          "usgs-original-playback",
+          "local-frame-analysis",
+          "supplied-frame-authenticity",
+          "public-embed-player",
+          "youtube-gemini-analysis",
+          "youtube-analysis-jobs",
+          "youtube-sampled-visual-frames",
+          "x-api-video-resolution",
+          "gemini-frame-interpretation"
+        ],
+        "geminiConfigured": true,
+        "xApiConfigured": false
+      }
+    },
+    {
+      "name": "S02-play-missing-token",
+      "pass": true,
+      "detail": {
+        "http": 400,
+        "response": "{\"error\":\"One verified playback session is required.\"}",
+        "content_range": null
+      }
+    },
+    {
+      "name": "S03-play-malformed-token",
+      "pass": true,
+      "detail": {
+        "http": 400,
+        "response": "{\"error\":\"One verified playback session is required.\"}",
+        "content_range": null
+      }
+    },
+    {
+      "name": "S04-play-unknown-token",
+      "pass": true,
+      "detail": {
+        "http": 404,
+        "response": "{\"error\":\"Playback session expired. Verify the source again.\"}",
+        "content_range": null
+      }
+    },
+    {
+      "name": "S05-play-duplicate-token",
+      "pass": true,
+      "detail": {
+        "http": 400,
+        "response": "{\"error\":\"One verified playback session is required.\"}",
+        "content_range": null
+      }
+    },
+    {
+      "name": "S06-play-inject-arbitrary-source",
+      "pass": true,
+      "detail": {
+        "http": 400,
+        "response": "{\"error\":\"One verified playback session is required.\"}",
+        "content_range": null
+      }
+    },
+    {
+      "name": "S07-large-playback-session",
+      "pass": true,
+      "detail": {
+        "http": 200,
+        "response": {
+          "size": 129679423,
+          "version": "2ca068f78748ff9537cfc2fe120dfd6f2d5998489dab1554516700ef3c8dce37",
+          "preview": false,
+          "playToken": "[ephemeral]"
+        }
+      }
+    },
+    {
+      "name": "S08-prefix-range",
+      "pass": true,
+      "detail": {
+        "http": 206,
+        "range": "bytes=0-4095",
+        "content_range": "bytes 0-4095/129679423",
+        "bytes": 4096,
+        "sha256": "cd867c3e18df9c6a29844e01a308608a7b3d148457ace2d9f903de20608bab1d",
+        "expected_sha256": "cd867c3e18df9c6a29844e01a308608a7b3d148457ace2d9f903de20608bab1d"
+      }
+    },
+    {
+      "name": "S09-suffix-range",
+      "pass": true,
+      "detail": {
+        "http": 206,
+        "range": "bytes=-4096",
+        "content_range": "bytes 129675327-129679422/129679423",
+        "bytes": 4096,
+        "sha256": "119dfb8d7ecfb1d385f6d94eb47d1e87cc42f614689c96cb889db16cdd1f090f",
+        "expected_sha256": "119dfb8d7ecfb1d385f6d94eb47d1e87cc42f614689c96cb889db16cdd1f090f"
+      }
+    },
+    {
+      "name": "S10-midstream-range",
+      "pass": true,
+      "detail": {
+        "http": 206,
+        "range": "bytes=50000000-50065535",
+        "content_range": "bytes 50000000-50065535/129679423",
+        "bytes": 65536,
+        "sha256": "c1cf0ebac0a2c2356e8f713eae1bc1e9fc42085a0563c5658fc47113329596cc",
+        "expected_sha256": "c1cf0ebac0a2c2356e8f713eae1bc1e9fc42085a0563c5658fc47113329596cc"
+      }
+    },
+    {
+      "name": "S11-open-ended-range",
+      "pass": true,
+      "detail": {
+        "http": 206,
+        "range": "bytes=129671231-",
+        "content_range": "bytes 129671231-129679422/129679423",
+        "bytes": 8192,
+        "sha256": "6a2d12c1b3493bf3e9988416ff361f0c27f65675d4e85dd8428d495ec57ce868",
+        "expected_sha256": "6a2d12c1b3493bf3e9988416ff361f0c27f65675d4e85dd8428d495ec57ce868"
+      }
+    },
+    {
+      "name": "S12-clamped-end-range",
+      "pass": true,
+      "detail": {
+        "http": 206,
+        "range": "bytes=129678399-129689423",
+        "content_range": "bytes 129678399-129679422/129679423",
+        "bytes": 1024,
+        "sha256": "6b3f365bea18c1d3cf6d652c0aa8468c251362b9fac5959804c82bfdad550560",
+        "expected_sha256": "6b3f365bea18c1d3cf6d652c0aa8468c251362b9fac5959804c82bfdad550560"
+      }
+    },
+    {
+      "name": "S13-unsatisfiable-play-range",
+      "pass": true,
+      "detail": {
+        "http": 416,
+        "response": "Only a valid single byte range is supported.",
+        "content_range": "bytes */129679423"
+      }
+    },
+    {
+      "name": "S14-multipart-play-range",
+      "pass": true,
+      "detail": {
+        "http": 416,
+        "response": "Only a valid single byte range is supported.",
+        "content_range": "bytes */129679423"
+      }
+    },
+    {
+      "name": "S15-reversed-play-range",
+      "pass": true,
+      "detail": {
+        "http": 416,
+        "response": "Only a valid single byte range is supported.",
+        "content_range": "bytes */129679423"
+      }
+    },
+    {
+      "name": "S16-small-checksum-copy-regression",
+      "pass": true,
+      "detail": {
+        "http": 200,
+        "bytes": 9783782,
+        "sha256": "3924f372b68626e0ab391431126cac790d416879ca7455bdbce7a563ffa2d9b0",
+        "header_sha256": "3924f372b68626e0ab391431126cac790d416879ca7455bdbce7a563ffa2d9b0",
+        "expected": "3924f372b68626e0ab391431126cac790d416879ca7455bdbce7a563ffa2d9b0",
+        "error": null
+      }
+    },
+    {
+      "name": "S17-browser-watch-link-explicit",
+      "pass": true,
+      "detail": "Actual Option1 pasted official USGS sunset page, reached new v64 original viewer; no video src/save href before Verify; after Verify showed 129,679,423 bytes, no video src until explicit Watch, preserved exact download URL/version"
+    },
+    {
+      "name": "S18-browser-native-moving-playback",
+      "pass": true,
+      "detail": {
+        "duration": 51.933333,
+        "width": 1582,
+        "height": 868,
+        "initial_buffered_seconds": 3.186,
+        "initial_time": 0,
+        "initial_paused": true,
+        "time_observations": [
+          3.0649,
+          7.7723
+        ],
+        "paused": false,
+        "readyState": 4,
+        "observed": "Visible moving sunset shoreline, sun and water, two distinct actual screenshots"
+      }
+    },
+    {
+      "name": "S19-browser-native-seek-and-resume",
+      "pass": true,
+      "detail": {
+        "before": 31.1207,
+        "after_native_Home": 0,
+        "resumed": 3.3089,
+        "readyState": 4,
+        "paused": false,
+        "observed": "Earlier shoreline scene returned and resumed movement; exact byte ranges independently compared"
+      }
+    },
+    {
+      "name": "S20-browser-close-clears-source-and-save",
+      "pass": true,
+      "detail": {
+        "videoHidden": true,
+        "src": null,
+        "saveHidden": true,
+        "saveHref": null
+      }
+    }
+  ],
+  "result": {
+    "attempted": 20,
+    "passed": 20,
+    "failed": 0
+  }
+}
