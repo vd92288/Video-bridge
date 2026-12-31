@@ -1,5 +1,5 @@
-const CACHE='video-bridge-shell-v1.5.41';
-const ASSETS=['/','/style.css?v=1.5.41','/app.js?v=1.5.41','/watch-entry.js?v=1.5.41','/public-embed.js?v=1.5.41','/youtube-evidence.js?v=1.5.41','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
+const CACHE='video-bridge-shell-v1.5.42';
+const ASSETS=['/','/style.css?v=1.5.42','/app.js?v=1.5.42','/watch-entry.js?v=1.5.42','/public-embed.js?v=1.5.42','/youtube-evidence.js?v=1.5.42','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS.map(asset=>new Request(asset,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('video-bridge-shell-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
