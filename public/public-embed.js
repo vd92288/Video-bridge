@@ -59,13 +59,18 @@ export function parsePlayerInput(raw){
   return {provider,sourceUrl,id:null,embedUrl:null,shareLink:true};
  }
 }
-export async function resolvePublicShare(requested,fetchImpl=fetch){
+export const PUBLIC_EMBED_BUDGET_MS=25000;
+const abortMessage='The public player check was cancelled or timed out. No player was loaded.';
+const checkActive=signal=>{if(signal.aborted)throw Error(abortMessage);};
+const perRequest=(signal,ms)=>AbortSignal.any([signal,AbortSignal.timeout(ms)]);
+export async function resolvePublicShare(requested,fetchImpl=fetch,signal=AbortSignal.timeout(PUBLIC_EMBED_BUDGET_MS)){
+ checkActive(signal);
  if(!requested.shareLink)return requested;
  let current=requested;const visited=new Set();
  for(let hop=0;hop<3;hop++){
-  if(visited.has(current.sourceUrl))break;visited.add(current.sourceUrl);
-  let response;try{response=await fetchImpl(current.sourceUrl,{method:'HEAD',redirect:'manual',signal:AbortSignal.timeout(10000),headers:{accept:'text/html'},credentials:'omit'});}catch{throw Error('The platform share link could not be resolved. Copy the complete public video URL instead.');}
-  const location=response.headers?.get('location');
+  checkActive(signal);if(visited.has(current.sourceUrl))break;visited.add(current.sourceUrl);
+  let response;try{response=await fetchImpl(current.sourceUrl,{method:'HEAD',redirect:'manual',signal:perRequest(signal,10000),headers:{accept:'text/html'},credentials:'omit'});}catch{checkActive(signal);throw Error('The platform share link could not be resolved. Copy the complete public video URL instead.');}
+  checkActive(signal);const location=response.headers?.get('location');
   if(![301,302,303,307,308].includes(response.status)||!location)break;
   let next;try{next=parsePlayerInput(new URL(location,current.sourceUrl).href);}catch{break;}
   if(next.provider!==requested.provider)break;
@@ -74,17 +79,18 @@ export async function resolvePublicShare(requested,fetchImpl=fetch){
  }
  throw Error('This share link did not redirect to an eligible public video URL. Copy the complete video link; private or login-only content is not supported.');
 }
-export async function verifyPublicEmbed(raw,fetchImpl=fetch){
- const result=await resolvePublicShare(parsePlayerInput(raw),fetchImpl);
+export async function verifyPublicEmbed(raw,fetchImpl=fetch,signal=AbortSignal.timeout(PUBLIC_EMBED_BUDGET_MS)){
+ const result=await resolvePublicShare(parsePlayerInput(raw),fetchImpl,signal);checkActive(signal);
  if(!['facebook','instagram'].includes(result.provider))return {...result,eligibility:'provider_player_only'};
  const endpoint=new URL('https://graph.facebook.com/v27.0/'+(result.provider==='facebook'?'oembed_video':'instagram_oembed'));
  endpoint.searchParams.set('url',result.sourceUrl);
  endpoint.searchParams.set('omitscript','true');
  endpoint.searchParams.set('maxwidth','550');
  let response;
- try{response=await fetchImpl(endpoint.href,{signal:AbortSignal.timeout(15000),redirect:'error',headers:{accept:'application/json'}});}catch{throw Error('The public embed service could not be reached. No player was loaded.');}
- if(!response.ok)throw Error('The platform did not return public embed permission or availability (HTTP '+response.status+'). Try the original post or another publicly embeddable link.');
- let data;try{data=await response.json();}catch{throw Error('Invalid public embed response.');}
+ try{response=await fetchImpl(endpoint.href,{signal:perRequest(signal,15000),redirect:'error',credentials:'omit',headers:{accept:'application/json'}});}catch{checkActive(signal);throw Error('The public embed service could not be reached. No player was loaded.');}
+ checkActive(signal);if(!response.ok)throw Error('The platform did not return public embed permission or availability (HTTP '+response.status+'). Try the original post or another publicly embeddable link.');
+ let data;try{data=await response.json();}catch{checkActive(signal);throw Error('Invalid public embed response.');}
+ checkActive(signal);
  // Only check the provider's presentation response; never return or execute its
  // HTML, collect metadata for analytics, or extract/download the media.
  const expected=result.provider==='facebook'?'Facebook':'Instagram';
