@@ -1,0 +1,570 @@
+{
+  "scope": "Four independent original clips selected before inference; paired messenger variants share source identities. No probability or generalized accuracy claim.",
+  "dataset": "https://huggingface.co/datasets/wasitaigeneratedcom/frontier-image-video-bench-2026-10",
+  "model": "https://huggingface.co/nakas/gpttrace-video-v8",
+  "geminiRevision": "b4b942a449580b54e50a1bc3ee30bd6f3699f45a",
+  "geminiSampling": "16 submitted JPEGs at caller offsets 0.5\u20134.25 seconds by 0.25, 640 pixels wide; no labels sent",
+  "specialistSampling": "Eight native frames plus eight at 4 FPS, from middle, short-side resize 448, center crop per publisher. Median logits, fixed threshold 2.0797",
+  "records": [
+    {
+      "file": "videos/v3c3f0ab2a4c9.mp4",
+      "id": "v3c3f0ab2a4c9",
+      "media": "video",
+      "label": "ai",
+      "variant": "original",
+      "generator": "hunyuan-1.5",
+      "license": "CC BY 4.0 (WasItAIGenerated)",
+      "author": "WasItAIGenerated",
+      "source_url": "",
+      "groundTruthLabel": "ai_generated",
+      "groundTruthBasis": "Dataset generator disclosures",
+      "originalSha256": "3c3f0ab2a4c9099a3aa2549ae7b553624e5ef6543e39ae804d224d0977398658",
+      "messengerSha256": "5f2108d86e6d4637778ee263315e423f7811e12e5a269f058f6b284436c98cb3",
+      "specialistOriginal": {
+        "fixtureId": "v3c3f0ab2a4c9",
+        "model": "gpttrace-video-v8 frames_fp16w",
+        "modelRevision": "871aa986c6df888d35b6e7747d3d6b5eeac65226",
+        "modelSha256": "ef347d40d026370900653ab707e1dd66087af5686593eecb0b19a6b1c5d90819",
+        "ort": "1.32.0",
+        "scoreLogitMedian": 6.580090522766113,
+        "perFrameLogits": [
+          6.529437065124512,
+          6.580090522766113,
+          6.601679801940918,
+          6.633956432342529,
+          6.574578285217285,
+          6.592662334442139,
+          6.653997421264648,
+          6.602882385253906,
+          6.574277400970459,
+          6.5656962394714355,
+          6.521082878112793,
+          6.580090522766113,
+          6.602882385253906,
+          6.562152862548828,
+          6.589971542358398,
+          6.555566787719727
+        ],
+        "servedThreshold": 2.0797,
+        "flaggedAtServed": true,
+        "balancedThreshold": -0.0452,
+        "flaggedAtBalanced": true,
+        "elapsedSeconds": 80.54
+      },
+      "geminiSuppliedFrames": {
+        "id": "v3c3f0ab2a4c9",
+        "revision": "b4b942a449580b54e50a1bc3ee30bd6f3699f45a",
+        "seconds": 6.66,
+        "httpStatus": 200,
+        "result": {
+          "model": "gemini-3.5-flash-lite",
+          "analysisMode": "supplied-frame-authenticity",
+          "frameEvidence": {
+            "frameCount": 16,
+            "callerOffsetsSeconds": [
+              0.5,
+              0.75,
+              1,
+              1.25,
+              1.5,
+              1.75,
+              2,
+              2.25,
+              2.5,
+              2.75,
+              3,
+              3.25,
+              3.5,
+              3.75,
+              4,
+              4.25
+            ]
+          },
+          "authenticityReview": true,
+          "authenticityAssessment": {
+            "assessment": "no_strong_visual_cues",
+            "modelAssessment": "no_strong_visual_cues",
+            "visualSummary": "A time-lapse or static shot showing clouds over a cityscape at dusk or dawn with glowing windows in a large apartment block, while precipitation shafts hang beneath a dark cloud formation.",
+            "cues": [
+              {
+                "category": "texture_lighting",
+                "observation": "Window lights in the main apartment building and surrounding structures remain largely static in intensity and pattern across the sampled frames.",
+                "alternativeExplanation": "Window illumination would naturally remain stable over a brief capture window of a few seconds, or minor compression artifacts could cause static-looking pixel regions.",
+                "disposition": "ordinary_explanation_plausible",
+                "distinguishingEvidence": ""
+              },
+              {
+                "category": "temporal_continuity",
+                "observation": "The cloud formations and precipitation shafts show subtle shifts in position and form across the sequentially ordered frames.",
+                "alternativeExplanation": "Natural cloud movement and precipitation drift captured over a short time interval.",
+                "disposition": "ordinary_explanation_plausible",
+                "distinguishingEvidence": ""
+              },
+              {
+                "category": "editing_compression",
+                "observation": "The video frames exhibit typical digital video compression artifacts, such as slight noise and blockiness in dark sky areas.",
+                "alternativeExplanation": "Standard video encoding and compression from recording or transmission.",
+                "disposition": "ordinary_explanation_plausible",
+                "distinguishingEvidence": ""
+              }
+            ],
+            "limitations": "The sampled frames provide a limited temporal window and resolution, preventing detailed analysis of fine-scale atmospheric turbulence or microscopic pixel-level anomalies."
+          },
+          "provenanceStatus": "not_checked",
+          "outputText": "EXPERIMENTAL VISUAL REVIEW \u2014 not an AI-generation detector verdict.\n\nSupplied samples: 16 still images. Caller-supplied offsets: 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 3.75, 4, 4.25 seconds. Original intervening frames and provenance were not verified.\n\nVisual screening assessment: No strong visual cues in the samples \u2014 not proof of authentic origin\n\nVisible content: A time-lapse or static shot showing clouds over a cityscape at dusk or dawn with glowing windows in a large apartment block, while precipitation shafts hang beneath a dark cloud formation.\n\ntexture lighting: Window lights in the main apartment building and surrounding structures remain largely static in intensity and pattern across the sampled frames.\nAlternative explanation: Window illumination would naturally remain stable over a brief capture window of a few seconds, or minor compression artifacts could cause static-looking pixel regions.\nCue status: ordinary explanation plausible\n\ntemporal continuity: The cloud formations and precipitation shafts show subtle shifts in position and form across the sequentially ordered frames.\nAlternative explanation: Natural cloud movement and precipitation drift captured over a short time interval.\nCue status: ordinary explanation plausible\n\nediting compression: The video frames exhibit typical digital video compression artifacts, such as slight noise and blockiness in dark sky areas.\nAlternative explanation: Standard video encoding and compression from recording or transmission.\nCue status: ordinary explanation plausible\n\nLimitations: The sampled frames provide a limited temporal window and resolution, preventing detailed analysis of fine-scale atmospheric turbulence or microscopic pixel-level anomalies.\n\nProvenance: not checked. No finding establishes AI-generated, manipulated, or camera-original media.\n\nAudio and dialogue were not analyzed; their presence or absence is unknown.",
+          "createdAt": "2026-12-31T02:04:07.968Z"
+        }
+      },
+      "specialistMessenger": {
+        "fixtureId": "v3c3f0ab2a4c9",
+        "model": "gpttrace-video-v8 frames_fp16w",
+        "modelRevision": "871aa986c6df888d35b6e7747d3d6b5eeac65226",
+        "modelSha256": "ef347d40d026370900653ab707e1dd66087af5686593eecb0b19a6b1c5d90819",
+        "ort": "1.32.0",
+        "scoreLogitMedian": 6.386697292327881,
+        "perFrameLogits": [
+          5.954050064086914,
+          6.404693126678467,
+          6.426988124847412,
+          6.521751880645752,
+          6.283506870269775,
+          6.140922546386719,
+          6.327880859375,
+          6.385179042816162,
+          6.4651780128479,
+          6.403305530548096,
+          6.3882155418396,
+          6.404693126678467,
+          6.385179042816162,
+          6.003486156463623,
+          6.4397053718566895,
+          6.139692306518555
+        ],
+        "servedThreshold": 2.0797,
+        "flaggedAtServed": true,
+        "balancedThreshold": -0.0452,
+        "flaggedAtBalanced": true,
+        "elapsedSeconds": 77.86
+      }
+    },
+    {
+      "file": "videos/v0cdff3403e5e.mp4",
+      "id": "v0cdff3403e5e",
+      "media": "video",
+      "label": "ai",
+      "variant": "original",
+      "generator": "hailuo-02",
+      "license": "CC BY 4.0 (WasItAIGenerated)",
+      "author": "WasItAIGenerated",
+      "source_url": "",
+      "groundTruthLabel": "ai_generated",
+      "groundTruthBasis": "Dataset generator disclosures",
+      "originalSha256": "0cdff3403e5ef93abea5df28eb9803cf18d09be401ade60c336b50cc56e26ef3",
+      "messengerSha256": "ba6761a51dd3d717b230db4fd2e0d921dda8d5b29139c790fa0e25cffe57fe7f",
+      "specialistOriginal": {
+        "fixtureId": "v0cdff3403e5e",
+        "model": "gpttrace-video-v8 frames_fp16w",
+        "modelRevision": "871aa986c6df888d35b6e7747d3d6b5eeac65226",
+        "modelSha256": "ef347d40d026370900653ab707e1dd66087af5686593eecb0b19a6b1c5d90819",
+        "ort": "1.32.0",
+        "scoreLogitMedian": 6.542304515838623,
+        "perFrameLogits": [
+          6.497391700744629,
+          6.562746047973633,
+          6.545085906982422,
+          6.553977012634277,
+          6.530165195465088,
+          6.509267330169678,
+          6.539523124694824,
+          6.546212196350098,
+          6.4424262046813965,
+          6.499893665313721,
+          6.484942436218262,
+          6.562746047973633,
+          6.546212196350098,
+          6.5784735679626465,
+          6.52431583404541,
+          6.650943756103516
+        ],
+        "servedThreshold": 2.0797,
+        "flaggedAtServed": true,
+        "balancedThreshold": -0.0452,
+        "flaggedAtBalanced": true,
+        "elapsedSeconds": 78.8
+      },
+      "geminiSuppliedFrames": {
+        "transport": "not_attempted",
+        "reason": "Stopped on provider capacity"
+      },
+      "specialistMessenger": {
+        "fixtureId": "v0cdff3403e5e",
+        "model": "gpttrace-video-v8 frames_fp16w",
+        "modelRevision": "871aa986c6df888d35b6e7747d3d6b5eeac65226",
+        "modelSha256": "ef347d40d026370900653ab707e1dd66087af5686593eecb0b19a6b1c5d90819",
+        "ort": "1.32.0",
+        "scoreLogitMedian": 5.678003787994385,
+        "perFrameLogits": [
+          5.664661407470703,
+          5.635478973388672,
+          5.337762355804443,
+          5.612854957580566,
+          5.734869480133057,
+          5.651362895965576,
+          5.916798114776611,
+          5.819976806640625,
+          5.649623394012451,
+          5.465027332305908,
+          5.691346168518066,
+          5.635478973388672,
+          5.819976806640625,
+          5.702753067016602,
+          5.863393783569336,
+          6.231542587280273
+        ],
+        "servedThreshold": 2.0797,
+        "flaggedAtServed": true,
+        "balancedThreshold": -0.0452,
+        "flaggedAtBalanced": true,
+        "elapsedSeconds": 78.37
+      },
+      "geminiManual2115": {
+        "id": "v0cdff3403e5e",
+        "revision": "b4b942a449580b54e50a1bc3ee30bd6f3699f45a",
+        "seconds": 8.11,
+        "httpStatus": 200,
+        "result": {
+          "model": "gemini-3.5-flash-lite",
+          "analysisMode": "supplied-frame-authenticity",
+          "frameEvidence": {
+            "frameCount": 16,
+            "callerOffsetsSeconds": [
+              0.5,
+              0.75,
+              1,
+              1.25,
+              1.5,
+              1.75,
+              2,
+              2.25,
+              2.5,
+              2.75,
+              3,
+              3.25,
+              3.5,
+              3.75,
+              4,
+              4.25
+            ]
+          },
+          "authenticityReview": true,
+          "authenticityAssessment": {
+            "assessment": "no_strong_visual_cues",
+            "modelAssessment": "no_strong_visual_cues",
+            "visualSummary": "The sampled frames depict a landscape with a turquoise alpine lake and a mountain slope partially covered in low vegetation and low-hanging fog or clouds. Over the sequence, a hiker walks from the background near a tent toward the foreground, while the water surface and lighting remain relatively stable.",
+            "cues": [
+              {
+                "category": "motion_physics",
+                "observation": "A hiker progresses forward across the sampled frames along the shoreline path.",
+                "alternativeExplanation": "This represents normal locomotive movement captured across sequential frames.",
+                "disposition": "ordinary_explanation_plausible",
+                "distinguishingEvidence": ""
+              },
+              {
+                "category": "temporal_continuity",
+                "observation": "The rolling fog and clouds in the background shift positions across the sequence.",
+                "alternativeExplanation": "Natural atmospheric drift and weather movement in an outdoor mountain environment.",
+                "disposition": "ordinary_explanation_plausible",
+                "distinguishingEvidence": ""
+              }
+            ],
+            "limitations": "The visual samples are limited in number and resolution, preventing detailed analysis of fine surface textures, lens characteristics, or potential subtle digital retouching."
+          },
+          "provenanceStatus": "not_checked",
+          "outputText": "EXPERIMENTAL VISUAL REVIEW \u2014 not an AI-generation detector verdict.\n\nSupplied samples: 16 still images. Caller-supplied offsets: 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 3.75, 4, 4.25 seconds. Original intervening frames and provenance were not verified.\n\nVisual screening assessment: No strong visual cues in the samples \u2014 not proof of authentic origin\n\nVisible content: The sampled frames depict a landscape with a turquoise alpine lake and a mountain slope partially covered in low vegetation and low-hanging fog or clouds. Over the sequence, a hiker walks from the background near a tent toward the foreground, while the water surface and lighting remain relatively stable.\n\nmotion physics: A hiker progresses forward across the sampled frames along the shoreline path.\nAlternative explanation: This represents normal locomotive movement captured across sequential frames.\nCue status: ordinary explanation plausible\n\ntemporal continuity: The rolling fog and clouds in the background shift positions across the sequence.\nAlternative explanation: Natural atmospheric drift and weather movement in an outdoor mountain environment.\nCue status: ordinary explanation plausible\n\nLimitations: The visual samples are limited in number and resolution, preventing detailed analysis of fine surface textures, lens characteristics, or potential subtle digital retouching.\n\nProvenance: not checked. No finding establishes AI-generated, manipulated, or camera-original media.\n\nAudio and dialogue were not analyzed; their presence or absence is unknown.",
+          "createdAt": "2026-12-31T02:15:49.672Z"
+        }
+      }
+    },
+    {
+      "file": "videos/vde320d3675f1.mp4",
+      "id": "vde320d3675f1",
+      "media": "video",
+      "label": "real",
+      "variant": "original",
+      "generator": "",
+      "license": "CC0",
+      "author": "Quahadi",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Orebi%C4%87_0098_D.webm",
+      "groundTruthLabel": "camera_original",
+      "groundTruthBasis": "Original creator source publication; labeled in benchmark",
+      "originalSha256": "de320d3675f1e773c82210d7a1334625ef149103f94bf6404148c24a2f576e88",
+      "messengerSha256": "1fd026d8089df98622266a49c139ba174507201c8949325fe52f0ccbd396f324",
+      "specialistOriginal": {
+        "fixtureId": "vde320d3675f1",
+        "model": "gpttrace-video-v8 frames_fp16w",
+        "modelRevision": "871aa986c6df888d35b6e7747d3d6b5eeac65226",
+        "modelSha256": "ef347d40d026370900653ab707e1dd66087af5686593eecb0b19a6b1c5d90819",
+        "ort": "1.32.0",
+        "scoreLogitMedian": -3.802968144416809,
+        "perFrameLogits": [
+          -3.8177876472473145,
+          -3.7978553771972656,
+          -3.803529739379883,
+          -3.8024065494537354,
+          -3.785886287689209,
+          -3.7712621688842773,
+          -3.800649404525757,
+          -3.86366605758667,
+          -3.746619701385498,
+          -3.837615966796875,
+          -3.686979293823242,
+          -3.8177876472473145,
+          -3.8493874073028564,
+          -3.857044219970703,
+          -3.7986068725585938,
+          -3.829803228378296
+        ],
+        "servedThreshold": 2.0797,
+        "flaggedAtServed": false,
+        "balancedThreshold": -0.0452,
+        "flaggedAtBalanced": false,
+        "elapsedSeconds": 80.35
+      },
+      "geminiSuppliedFrames": {
+        "id": "vde320d3675f1",
+        "revision": "b4b942a449580b54e50a1bc3ee30bd6f3699f45a",
+        "seconds": 5.01,
+        "httpStatus": 503,
+        "result": {
+          "error": "Gemini frame review failed: gemini-3.5-flash-lite is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+        }
+      },
+      "specialistMessenger": {
+        "fixtureId": "vde320d3675f1",
+        "model": "gpttrace-video-v8 frames_fp16w",
+        "modelRevision": "871aa986c6df888d35b6e7747d3d6b5eeac65226",
+        "modelSha256": "ef347d40d026370900653ab707e1dd66087af5686593eecb0b19a6b1c5d90819",
+        "ort": "1.32.0",
+        "scoreLogitMedian": -3.5018869638442993,
+        "perFrameLogits": [
+          -3.503361701965332,
+          -3.297027826309204,
+          -3.144500255584717,
+          -3.1783623695373535,
+          -3.3510661125183105,
+          -3.507509708404541,
+          -3.522251844406128,
+          -3.600020408630371,
+          -3.3257663249969482,
+          -3.373380422592163,
+          -3.2827367782592773,
+          -3.503361701965332,
+          -3.5556814670562744,
+          -3.5004122257232666,
+          -3.591961145401001,
+          -3.617697238922119
+        ],
+        "servedThreshold": 2.0797,
+        "flaggedAtServed": false,
+        "balancedThreshold": -0.0452,
+        "flaggedAtBalanced": false,
+        "elapsedSeconds": 77.32
+      },
+      "geminiManual2115": {
+        "id": "vde320d3675f1",
+        "revision": "b4b942a449580b54e50a1bc3ee30bd6f3699f45a",
+        "seconds": 5.7,
+        "httpStatus": 200,
+        "result": {
+          "model": "gemini-3.5-flash-lite",
+          "analysisMode": "supplied-frame-authenticity",
+          "frameEvidence": {
+            "frameCount": 16,
+            "callerOffsetsSeconds": [
+              0.5,
+              0.75,
+              1,
+              1.25,
+              1.5,
+              1.75,
+              2,
+              2.25,
+              2.5,
+              2.75,
+              3,
+              3.25,
+              3.5,
+              3.75,
+              4,
+              4.25
+            ]
+          },
+          "authenticityReview": true,
+          "authenticityAssessment": {
+            "assessment": "no_strong_visual_cues",
+            "modelAssessment": "no_strong_visual_cues",
+            "visualSummary": "The frames show a high-angle aerial view of a coastal town with numerous houses featuring red-tiled roofs, dense vegetation, and a blue sea with distant islands under a partly cloudy sky. The camera appears to be hovering or panning slightly over the town, displaying consistent lighting and architectural details across all frames.",
+            "cues": [
+              {
+                "category": "temporal_continuity",
+                "observation": "The spatial layout of buildings, trees, and the shoreline remains stable and consistent across the sequence of frames.",
+                "alternativeExplanation": "Standard aerial drone footage or a stabilized time-lapse sequence.",
+                "disposition": "ordinary_explanation_plausible",
+                "distinguishingEvidence": ""
+              },
+              {
+                "category": "texture_lighting",
+                "observation": "Shadows cast by the buildings and clouds remain consistent in direction and softness across the sampled offsets.",
+                "alternativeExplanation": "Natural sunlight under consistent atmospheric conditions during a short duration capture.",
+                "disposition": "ordinary_explanation_plausible",
+                "distinguishingEvidence": ""
+              }
+            ],
+            "limitations": "The provided samples are still images with time gaps, which prevent detailed analysis of frame-by-frame motion fluidity, fine compression artifacts, or high-frequency sensor noise."
+          },
+          "provenanceStatus": "not_checked",
+          "outputText": "EXPERIMENTAL VISUAL REVIEW \u2014 not an AI-generation detector verdict.\n\nSupplied samples: 16 still images. Caller-supplied offsets: 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 3.75, 4, 4.25 seconds. Original intervening frames and provenance were not verified.\n\nVisual screening assessment: No strong visual cues in the samples \u2014 not proof of authentic origin\n\nVisible content: The frames show a high-angle aerial view of a coastal town with numerous houses featuring red-tiled roofs, dense vegetation, and a blue sea with distant islands under a partly cloudy sky. The camera appears to be hovering or panning slightly over the town, displaying consistent lighting and architectural details across all frames.\n\ntemporal continuity: The spatial layout of buildings, trees, and the shoreline remains stable and consistent across the sequence of frames.\nAlternative explanation: Standard aerial drone footage or a stabilized time-lapse sequence.\nCue status: ordinary explanation plausible\n\ntexture lighting: Shadows cast by the buildings and clouds remain consistent in direction and softness across the sampled offsets.\nAlternative explanation: Natural sunlight under consistent atmospheric conditions during a short duration capture.\nCue status: ordinary explanation plausible\n\nLimitations: The provided samples are still images with time gaps, which prevent detailed analysis of frame-by-frame motion fluidity, fine compression artifacts, or high-frequency sensor noise.\n\nProvenance: not checked. No finding establishes AI-generated, manipulated, or camera-original media.\n\nAudio and dialogue were not analyzed; their presence or absence is unknown.",
+          "createdAt": "2026-12-31T02:16:10.414Z"
+        }
+      }
+    },
+    {
+      "file": "videos/vd39cda96f08e.mp4",
+      "id": "vd39cda96f08e",
+      "media": "video",
+      "label": "real",
+      "variant": "original",
+      "generator": "",
+      "license": "CC BY 4.0",
+      "author": "Thomas Bresson",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Thomas_Bresson_-_nuages2_(footage).webm",
+      "groundTruthLabel": "conventional_edit_or_cgi",
+      "groundTruthBasis": "Original creator source publication; labeled in benchmark",
+      "originalSha256": "d39cda96f08ec4d2c77ff2f06308054454c15dd55f21089de1e0ebf5ae6b188f",
+      "messengerSha256": "aa1900ad64115572d5cc3a3b568de7003ab74489a7bd731731c69b7c23aad390",
+      "specialistOriginal": {
+        "fixtureId": "vd39cda96f08e",
+        "model": "gpttrace-video-v8 frames_fp16w",
+        "modelRevision": "871aa986c6df888d35b6e7747d3d6b5eeac65226",
+        "modelSha256": "ef347d40d026370900653ab707e1dd66087af5686593eecb0b19a6b1c5d90819",
+        "ort": "1.32.0",
+        "scoreLogitMedian": -2.7729257345199585,
+        "perFrameLogits": [
+          -2.949075222015381,
+          -3.145118236541748,
+          -2.791621208190918,
+          -2.6627397537231445,
+          -2.418222188949585,
+          -2.5753519535064697,
+          -2.1431963443756104,
+          -2.279144048690796,
+          -2.754230260848999,
+          -3.281184196472168,
+          -2.7083139419555664,
+          -3.145118236541748,
+          -1.6453839540481567,
+          -3.168557643890381,
+          -3.412940740585327,
+          -3.417081832885742
+        ],
+        "servedThreshold": 2.0797,
+        "flaggedAtServed": false,
+        "balancedThreshold": -0.0452,
+        "flaggedAtBalanced": false,
+        "elapsedSeconds": 78.91
+      },
+      "geminiSuppliedFrames": {
+        "transport": "not_attempted",
+        "reason": "Stopped on provider capacity"
+      },
+      "specialistMessenger": {
+        "fixtureId": "vd39cda96f08e",
+        "model": "gpttrace-video-v8 frames_fp16w",
+        "modelRevision": "871aa986c6df888d35b6e7747d3d6b5eeac65226",
+        "modelSha256": "ef347d40d026370900653ab707e1dd66087af5686593eecb0b19a6b1c5d90819",
+        "ort": "1.32.0",
+        "scoreLogitMedian": -1.1985923647880554,
+        "perFrameLogits": [
+          -1.15049147605896,
+          -1.1315866708755493,
+          -1.148593544960022,
+          -1.2320170402526855,
+          -1.1693036556243896,
+          -1.1824618577957153,
+          -1.3053243160247803,
+          -1.3701045513153076,
+          -1.4733014106750488,
+          -1.3208906650543213,
+          -1.3647552728652954,
+          -1.1315866708755493,
+          -1.3701417446136475,
+          -1.092307448387146,
+          -1.1616990566253662,
+          -1.2147228717803955
+        ],
+        "servedThreshold": 2.0797,
+        "flaggedAtServed": false,
+        "balancedThreshold": -0.0452,
+        "flaggedAtBalanced": false,
+        "elapsedSeconds": 78.99
+      },
+      "geminiManual2115": {
+        "id": "vd39cda96f08e",
+        "revision": "b4b942a449580b54e50a1bc3ee30bd6f3699f45a",
+        "seconds": 12.84,
+        "httpStatus": 200,
+        "result": {
+          "model": "gemini-3.5-flash-lite",
+          "analysisMode": "supplied-frame-authenticity",
+          "frameEvidence": {
+            "frameCount": 16,
+            "callerOffsetsSeconds": [
+              0.5,
+              0.75,
+              1,
+              1.25,
+              1.5,
+              1.75,
+              2,
+              2.25,
+              2.5,
+              2.75,
+              3,
+              3.25,
+              3.5,
+              3.75,
+              4,
+              4.25
+            ]
+          },
+          "authenticityReview": true,
+          "authenticityAssessment": {
+            "assessment": "no_strong_visual_cues",
+            "modelAssessment": "no_strong_visual_cues",
+            "visualSummary": "The frames show a static landscape view featuring rolling hills, a town in the valley, and a cloudy sky at sunset or dusk with warm light filtering through the clouds on the left. A small out-of-focus plant stem is visible in the bottom right corner across all frames.",
+            "cues": [
+              {
+                "category": "temporal_continuity",
+                "observation": "The landscape and cloud formations remain nearly static across all sampled frames spanning over four seconds.",
+                "alternativeExplanation": "This is characteristic of a stationary tripod shot, a long-exposure photograph, or a time-lapse interval where atmospheric changes are subtle over a short period.",
+                "disposition": "ordinary_explanation_plausible",
+                "distinguishingEvidence": ""
+              },
+              {
+                "category": "texture_lighting",
+                "observation": "The lighting on the clouds and hills maintains consistent gradients and soft shadows without abrupt strobing or unnatural color shifts.",
+                "alternativeExplanation": "Standard atmospheric scattering during sunset captured by an auto-exposure camera sensor.",
+                "disposition": "ordinary_explanation_plausible",
+                "distinguishingEvidence": ""
+              }
+            ],
+            "limitations": "The sampled frames are low-resolution and sparsely spaced, making fine textural details, subtle compression artifacts, or frame-level editing impossible to verify fully."
+          },
+          "provenanceStatus": "not_checked",
+          "outputText": "EXPERIMENTAL VISUAL REVIEW \u2014 not an AI-generation detector verdict.\n\nSupplied samples: 16 still images. Caller-supplied offsets: 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 3.75, 4, 4.25 seconds. Original intervening frames and provenance were not verified.\n\nVisual screening assessment: No strong visual cues in the samples \u2014 not proof of authentic origin\n\nVisible content: The frames show a static landscape view featuring rolling hills, a town in the valley, and a cloudy sky at sunset or dusk with warm light filtering through the clouds on the left. A small out-of-focus plant stem is visible in the bottom right corner across all frames.\n\ntemporal continuity: The landscape and cloud formations remain nearly static across all sampled frames spanning over four seconds.\nAlternative explanation: This is characteristic of a stationary tripod shot, a long-exposure photograph, or a time-lapse interval where atmospheric changes are subtle over a short period.\nCue status: ordinary explanation plausible\n\ntexture lighting: The lighting on the clouds and hills maintains consistent gradients and soft shadows without abrupt strobing or unnatural color shifts.\nAlternative explanation: Standard atmospheric scattering during sunset captured by an auto-exposure camera sensor.\nCue status: ordinary explanation plausible\n\nLimitations: The sampled frames are low-resolution and sparsely spaced, making fine textural details, subtle compression artifacts, or frame-level editing impossible to verify fully.\n\nProvenance: not checked. No finding establishes AI-generated, manipulated, or camera-original media.\n\nAudio and dialogue were not analyzed; their presence or absence is unknown.",
+          "createdAt": "2026-12-31T02:16:03.630Z"
+        }
+      }
+    }
+  ]
+}
