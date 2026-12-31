@@ -1,5 +1,5 @@
-import {parsePublicEmbed,parsePlayerInput,publicPlayerPrefill,defaultPlayerLayout} from './public-embed.js?v=1.5.39';
-import {initialTikTokPlayback,acceptTikTokMessage,updateTikTokPlayback,describeTikTokPlayback} from './tiktok-playback.js?v=1.5.39';
+import {parsePublicEmbed,parsePlayerInput,publicPlayerPrefill,defaultPlayerLayout} from './public-embed.js?v=1.5.40';
+import {initialTikTokPlayback,acceptTikTokMessage,updateTikTokPlayback,describeTikTokPlayback} from './tiktok-playback.js?v=1.5.40';
 const $=id=>document.getElementById(id);
 const host=$('publicFrameHost'),form=$('publicPlayerForm'),input=$('publicVideoUrl'),load=$('publicLoadBtn'),status=$('publicPlayerStatus'),aspect=$('publicAspectBtn');
 let generation=0,controller=null,tiktokFrame=null,tiktokState=initialTikTokPlayback();
@@ -11,9 +11,7 @@ window.addEventListener('message',event=>{
  const description=describeTikTokPlayback(tiktokState);
  if(telemetry.textContent!==description)telemetry.textContent=description;
 });
-let storedSource='';
-try{storedSource=sessionStorage.getItem('vb-public-source')||'';sessionStorage.removeItem('vb-public-source');}catch{}
-input.value=publicPlayerPrefill(location.search)||storedSource;
+input.value=publicPlayerPrefill(location.search);
 function reset(){tiktokFrame=null;tiktokState=initialTikTokPlayback();telemetry.hidden=true;telemetry.textContent='';generation++;controller?.abort();controller=null;host.replaceChildren();$('publicPlayerWrap').hidden=true;aspect.hidden=true;load.disabled=false;}
 function show(s){status.textContent=s;}
 function applyLayout(frame,layout){frame.classList.remove('landscape','portrait','widget','post');frame.classList.add(layout);aspect.hidden=layout==='widget'||layout==='post';aspect.textContent=layout==='portrait'?'Switch to wide player':'Switch to tall player';aspect.setAttribute('aria-pressed',String(layout==='portrait'));}

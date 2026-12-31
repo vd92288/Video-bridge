@@ -18,7 +18,7 @@ test('detector inputs are bounded and distinguish raw-frame and YouTube review s
 test('two separate staging entry points share the same server; viewing entry point invokes no AI script',async t=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>server.close(r)));
  const base='http://127.0.0.1:'+server.address().port;
- const viewer=await (await fetch(base+'/viewer.html')).text();assert.match(viewer,/public-player\.html/);assert.match(viewer,/reconstruction\.html/);assert.doesNotMatch(viewer,/<script/);
+ const viewer=await (await fetch(base+'/viewer.html')).text();assert.match(viewer,/public-player\.html/);assert.match(viewer,/reconstruction\.html/);assert.match(viewer,/watch-entry\.js/);assert.doesNotMatch(viewer,/app\.js|detector\.js/);
  const detector=await (await fetch(base+'/detector.html')).text();assert.match(detector,/Prepare 8 frames/);assert.match(detector,/Review with Gemini/);assert.match(detector,/detector\.js/);assert.match(detector,/has missed known AI-generated clips/);
  const reconstruction=await (await fetch(base+'/reconstruction.js')).text();const detectorJS=await (await fetch(base+'/detector.js')).text();assert.match(reconstruction,/frame-core\.js/);assert.match(detectorJS,/frame-core\.js/);
 });
