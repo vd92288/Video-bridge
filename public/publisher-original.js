@@ -1,5 +1,5 @@
-import {canonicalUsgsPage} from './usgs-link.js?v=1.5.63';
-import {verifySourceHash} from './frame-core.js?v=1.5.63';
+import {canonicalUsgsPage} from './usgs-link.js?v=1.5.64';
+import {verifySourceHash} from './frame-core.js?v=1.5.64';
 export function validateCopyHeaders(resp){
  if(resp.status===429)throw Error('Publisher is limiting requests. Try later; no automatic retry.');
  if(!resp.ok||String(resp.headers.get('content-type')||'').split(';')[0]!=='video/mp4')throw Error('Could not obtain eligible publisher video.');
@@ -11,6 +11,10 @@ export function verifiedDownloadLink(page,metadata){
  const canonical=canonicalUsgsPage(page);
  if(!canonical||!Number.isSafeInteger(metadata?.size)||metadata.size<24||metadata.size>150_000_000||!(/^[a-f0-9]{64}$/).test(metadata.version||''))throw Error('Invalid publisher download verification.');
  return '/api/usgs-download?'+new URLSearchParams({source:canonical,version:metadata.version});
+}
+export function verifiedPlaybackLink(metadata){
+ if(!/^[A-Za-z0-9_-]{32}$/.test(metadata?.playToken||''))return null;
+ return '/api/usgs-play?'+new URLSearchParams({token:metadata.playToken});
 }
 export async function readVerifiedCopy(resp){
  const {size,sha}=validateCopyHeaders(resp),reader=resp.body?.getReader();if(!reader)throw Error('No readable original.');
@@ -25,20 +29,32 @@ if(typeof document!=='undefined'){
  const $=id=>document.getElementById(id),load=$('publisherLoad'),cancel=$('publisherCancel'),status=$('publisherStatus'),wrap=$('publisherWrap'),video=$('publisherVideo'),save=$('publisherSave'),details=$('publisherDetails'),link=$('publisherLink');
  const values=new URLSearchParams(location.search).getAll('source'),page=values.length===1?canonicalUsgsPage(values[0]):null;
  const inspect=$('publisherInspect'),stream=$('publisherStream'),streamSave=$('publisherStreamSave'),streamDetails=$('publisherStreamDetails');
- let gen=0,ctrl=null,objectUrl=null,verified=null;
+ const streamWatch=$('publisherStreamWatch'),streamVideo=$('publisherStreamVideo'),streamStatus=$('publisherStreamStatus');
+ let gen=0,ctrl=null,objectUrl=null,verified=null,playUrl=null;
  const show=(s,cl='')=>{status.textContent=s;status.className='status '+cl;};
- function reset(){gen++;ctrl?.abort();ctrl=null;verified=null;save.hidden=true;save.removeAttribute('href');save.removeAttribute('download');details.hidden=true;details.textContent='';wrap.hidden=true;video.pause();video.removeAttribute('src');video.load();if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;load.disabled=!page;inspect.disabled=!page;stream.hidden=true;streamSave.removeAttribute('href');streamDetails.textContent='';cancel.hidden=true;}
+ function reset(){gen++;ctrl?.abort();ctrl=null;verified=null;save.hidden=true;save.removeAttribute('href');save.removeAttribute('download');details.hidden=true;details.textContent='';wrap.hidden=true;video.pause();video.removeAttribute('src');video.load();if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;load.disabled=!page;inspect.disabled=!page;stream.hidden=true;streamSave.removeAttribute('href');streamDetails.textContent='';playUrl=null;streamWatch.hidden=true;streamWatch.disabled=false;streamVideo.pause();streamVideo.removeAttribute('src');streamVideo.load();streamVideo.hidden=true;streamStatus.textContent='';cancel.hidden=true;}
  if(page){link.href=page;link.textContent=page;load.disabled=false;inspect.disabled=false;show('Ready. No publisher request made.');}else show('Enter a public USGS video page from Video Bridge.','error');
  cancel.addEventListener('click',()=>{reset();show('Cancelled. No download created.');});
- $('publisherStreamClose').addEventListener('click',()=>{reset();show('Download link closed.');});
+ $('publisherStreamClose').addEventListener('click',()=>{reset();show('Original closed.');});
+ streamWatch.addEventListener('click',()=>{
+  if(!playUrl)return;
+  streamVideo.src=playUrl;streamVideo.hidden=false;streamWatch.disabled=true;streamStatus.textContent='Loading verified original playback…';
+ });
+ streamVideo.addEventListener('loadedmetadata',()=>{
+  if(!playUrl||streamVideo.currentSrc!==new URL(playUrl,location.href).href)return;
+  if(!Number.isFinite(streamVideo.duration)||streamVideo.duration<=0||!streamVideo.videoWidth||!streamVideo.videoHeight){streamStatus.textContent='Playback metadata unavailable. Save original is still available.';streamVideo.pause();return;}
+  streamStatus.textContent=streamVideo.videoWidth+'×'+streamVideo.videoHeight+' · '+streamVideo.duration.toFixed(2)+'s · version-checked original stream. Press Play to watch.';
+ });
+ streamVideo.addEventListener('error',()=>{if(playUrl&&streamVideo.getAttribute('src')){streamStatus.textContent='Playback unavailable or session expired. Verify again to retry; the separate Save original link remains available.';streamWatch.disabled=true;}});
+
  inspect.addEventListener('click',async()=>{
   if(!page)return;reset();const token=gen,abort=new AbortController();ctrl=abort;load.disabled=true;inspect.disabled=true;cancel.hidden=false;show('Checking publisher rights, silent track and source length…');const timer=setTimeout(()=>abort.abort(),85000);
   try{
    const r=await fetch('/api/usgs-inspect?'+new URLSearchParams({source:page}),{signal:abort.signal,cache:'no-store'});
    const m=await r.json();if(!r.ok)throw Error(m.error||'Publisher verification failed.');
    const href=verifiedDownloadLink(page,m);if(token!==gen||abort.signal.aborted)return;
-   streamSave.href=href;streamDetails.textContent=m.size.toLocaleString('en-US')+' bytes · verified silent source · unchanged MP4 download';stream.hidden=false;
-   show('Source checked. Save the unchanged file; the browser will report download completion.','good');
+   streamSave.href=href;playUrl=verifiedPlaybackLink(m);streamWatch.hidden=!playUrl;streamDetails.textContent=m.size.toLocaleString('en-US')+' bytes · verified silent source · unchanged MP4 download';stream.hidden=false;
+   show(playUrl?'Source checked. Watch or save the unchanged original.':'Source checked. Playback busy; save the unchanged original.','good');
   }catch(e){if(token===gen){const message=abort.signal.aborted?'Verification cancelled or timed out.':e.message;reset();show(message,'error');}}
   finally{clearTimeout(timer);if(token===gen){ctrl=null;load.disabled=false;inspect.disabled=false;cancel.hidden=true;}}
  });

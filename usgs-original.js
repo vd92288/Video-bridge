@@ -112,15 +112,65 @@ export async function fetchUsgsOriginal(raw,request,signal,onError){
 }
 // Stream one exact version to the native download manager with backpressure.
 // Never buffer the complete file. A short/overlong response aborts the transfer.
-export async function* exactBodyChunks(full,total,signal){
+export async function* exactBodyChunks(full,total,signal,consume=null){
  let received=0;
  try{
   for await(const c of full){
    if(signal?.aborted)throw Error('Copy cancelled.');
    received+=c.length;
    if(received>total)throw Error('Publisher response exceeded the verified length.');
+   if(consume&&!consume(c.length))throw Error('Playback byte budget exhausted.');
    yield c;
   }
   if(received!==total)throw Error('Publisher response was incomplete.');
  }finally{if(!full.destroyed)full.destroy();}
+}
+
+// Native playback uses only a preflighted publisher version. Never accept a
+// raw media URL or a multipart range from the client.
+export function normalizePlaybackRange(header,total){
+ if(!Number.isSafeInteger(total)||total<24||total>MAX_STREAM_BYTES)throw Error('Invalid source length.');
+ if(header===undefined||header===null)return null;
+ if(typeof header!=='string'||header.length>64)throw Error('Invalid byte range.');
+ const m=/^bytes=(\d*)-(\d*)$/.exec(header);
+ if(!m||(!m[1]&&!m[2]))throw Error('Use one valid byte range.');
+ const length=BigInt(total);let start,end;
+ if(!m[1]){
+  const count=BigInt(m[2]);if(count===0n)throw Error('Invalid suffix byte range.');
+  start=count>=length?0n:length-count;end=length-1n;
+ }else{
+  start=BigInt(m[1]);end=m[2]?BigInt(m[2]):length-1n;
+  if(start>=length||end<start)throw Error('Unsatisfiable byte range.');
+  if(end>=length)end=length-1n;
+ }
+ return {start:Number(start),end:Number(end),length:Number(end-start+1n),header:'bytes='+start+'-'+end};
+}
+export async function openUsgsRange(info,range,request,signal,onError){
+ if(!range)return openUsgsOriginal(info,request,signal,onError);
+ if(signal?.aborted)throw Error('Playback cancelled.');
+ const r=await request(info.source,range.header,info.etag,signal);
+ if(r.statusCode!==206){r.destroy();throw onError(r.statusCode,r.headers['retry-after']);}
+ if(!identityEncoding(r)||r.headers.etag!==info.etag||Number(r.headers['content-length'])!==range.length||r.headers['content-range']!==('bytes '+range.start+'-'+range.end+'/'+info.total)||String(r.headers['content-type']||'').split(';')[0].toLowerCase()!=='video/mp4'){
+  r.destroy();throw Error('Publisher range changed or could not be verified.');
+ }
+ return r;
+}
+export class PlaybackSessions{
+ constructor({clock=Date.now,createToken,max=24,ttl=600000}={}){
+  this.clock=clock;this.createToken=createToken;this.max=max;this.ttl=ttl;this.sessions=new Map();
+ }
+ clean(){const now=this.clock();for(const [key,s] of this.sessions)if(s.expires<=now&&!s.active)this.sessions.delete(key);}
+ issue(info){
+  this.clean();if(this.sessions.size>=this.max)throw Error('Playback session limit reached. Try later.');
+  const id=this.createToken();if(!/^[A-Za-z0-9_-]{32}$/.test(id)||this.sessions.has(id))throw Error('Could not create a playback session.');
+  this.sessions.set(id,{info:Object.freeze({...info}),expires:this.clock()+this.ttl,used:0,requests:0,active:0,limit:3*info.total+8_000_000});
+  return id;
+ }
+ get(id){this.clean();const s=this.sessions.get(id);return s&&s.expires>this.clock()?s:null;}
+ start(id){
+  const s=this.get(id);if(!s||s.active>=2||s.requests>=48||s.used>=s.limit)return null;
+  s.active++;s.requests++;return s;
+ }
+ consume(s,count){if(!Number.isSafeInteger(count)||count<0||s.used+count>s.limit)return false;s.used+=count;return true;}
+ finish(s){s.active=Math.max(0,s.active-1);this.clean();}
 }

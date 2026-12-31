@@ -1,4 +1,4 @@
-import {fetchUsgsOriginal,inspectUsgsOriginal,openUsgsOriginal,exactBodyChunks,MAX_STREAM_BYTES,MAX_PUBLISHER_BYTES} from './usgs-original.js';
+import {fetchUsgsOriginal,inspectUsgsOriginal,openUsgsOriginal,exactBodyChunks,MAX_STREAM_BYTES,MAX_PUBLISHER_BYTES,normalizePlaybackRange,openUsgsRange,PlaybackSessions} from './usgs-original.js';
 import {pipeline} from 'node:stream/promises';
 import {canonicalYouTubeSource} from './public/youtube-source.js';
 import { parsePublicEmbed, verifyPublicEmbed, PUBLIC_EMBED_BUDGET_MS } from './public/public-embed.js';
@@ -24,6 +24,8 @@ const X_API_RATE_LIMIT = 10;
 const GEMINI_RATE_LIMIT = 5;
 const rateBuckets = new Map();
 let usgsOriginalActive=false;
+let usgsPlaybackActive=0;
+const playbackSessions=new PlaybackSessions({createToken:()=>randomBytes(24).toString('base64url')});
 const reviews = new Map();
 const youtubeJobs = new Map();
 const YOUTUBE_JOB_TTL_MS = 10 * 60 * 1000;
@@ -505,7 +507,7 @@ const server = http.createServer(async (req, res) => {
       const html='<blockquote class="instagram-media" data-instgrm-permalink="'+link+'" data-instgrm-version="14">'+anchor+'</blockquote>';
       const script='https://www.instagram.com/embed.js';
       res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-robots-tag':'noindex, nofollow, noarchive'});
-      return res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Platform viewer</title><link rel="stylesheet" href="/style.css?v=1.5.63"></head><body class="embed-widget-body '+embed.provider+'-widget"><div id="providerWidget">'+html+'</div><p class="hint">The provider controls embedding and playback eligibility.</p><script async defer src="'+script+'"></script></body></html>');
+      return res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Platform viewer</title><link rel="stylesheet" href="/style.css?v=1.5.64"></head><body class="embed-widget-body '+embed.provider+'-widget"><div id="providerWidget">'+html+'</div><p class="hint">The provider controls embedding and playback eligibility.</p><script async defer src="'+script+'"></script></body></html>');
     }catch(error){res.writeHead(400,{'content-type':'text/plain; charset=utf-8','cache-control':'no-store'});return res.end(error.message||'Invalid public widget.');}
   }
   if (req.method === 'POST' && url.pathname === '/api/public-embed') {
@@ -527,7 +529,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === 'GET' && url.pathname === '/api/health') {
     res.writeHead(200, { 'content-type':'application/json', 'cache-control':'no-store' });
-    return res.end(JSON.stringify({ ok:true, version:'1.5.63', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','usgs-publisher-original','usgs-streamed-original','local-frame-analysis','supplied-frame-authenticity','public-embed-player','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
+    return res.end(JSON.stringify({ ok:true, version:'1.5.64', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','usgs-publisher-original','usgs-streamed-original','usgs-original-playback','local-frame-analysis','supplied-frame-authenticity','public-embed-player','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
   }
   if (req.method === 'POST' && url.pathname === '/api/platform') {
     try {
@@ -707,7 +709,10 @@ const server = http.createServer(async (req, res) => {
       if(inspect||download){
         const info=await inspectUsgsOriginal(source,request,controller.signal,publisherVideoError,MAX_STREAM_BYTES);
         if(controller.signal.aborted||res.destroyed)return;
-        if(inspect)return sendJson(res,200,{size:info.total,version:info.version,preview:info.total<=MAX_PUBLISHER_BYTES});
+        if(inspect){
+          let playToken=null;try{playToken=playbackSessions.issue(info);}catch{}
+          return sendJson(res,200,{size:info.total,version:info.version,preview:info.total<=MAX_PUBLISHER_BYTES,playToken});
+        }
         if(version!==info.version)return sendJson(res,409,{error:'Publisher original changed. Verify the link again.'});
         const full=await openUsgsOriginal(info,request,controller.signal,publisherVideoError);
         if(controller.signal.aborted||res.destroyed){full.destroy();return;}
@@ -724,6 +729,34 @@ const server = http.createServer(async (req, res) => {
       if(!res.destroyed&&!res.headersSent){res.writeHead(e.statusCode===429?429:400,{'content-type':'application/json','cache-control':'no-store',...(e.retryAfter?{'retry-after':e.retryAfter}:{})});return res.end(JSON.stringify({error:controller.signal.aborted?'Publisher copy cancelled or timed out.':e.message}));}
       if(!res.destroyed)res.destroy();
     }finally{clearTimeout(timeout);usgsOriginalActive=false;}
+    return;
+  }
+  if (req.method === 'GET' && url.pathname === '/api/usgs-play') {
+    const keys=[...url.searchParams.keys()],token=url.searchParams.get('token');
+    if(keys.length!==1||keys[0]!=='token'||!(/^[A-Za-z0-9_-]{32}$/.test(token||'')))return sendJson(res,400,{error:'One verified playback session is required.'});
+    const session=playbackSessions.get(token);
+    if(!session)return sendJson(res,404,{error:'Playback session expired. Verify the source again.'});
+    let range;
+    try{range=normalizePlaybackRange(req.headers.range,session.info.total);}catch{
+      res.writeHead(416,{'cache-control':'no-store','content-range':'bytes */'+session.info.total});return res.end('Only a valid single byte range is supported.');
+    }
+    if(usgsPlaybackActive>=3||session.active>=2)return sendJson(res,503,{error:'Playback is temporarily busy.'});
+    if(rateLimited('usgs-play:'+token,24)){res.writeHead(429,{'cache-control':'no-store','retry-after':'60'});return res.end('Playback request limit. Please wait.');}
+    const active=playbackSessions.start(token);
+    if(!active)return sendJson(res,429,{error:'Playback session limit reached. Verify the source again.'});
+    usgsPlaybackActive++;const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),180000);
+    res.on('close',()=>{if(!res.writableEnded)controller.abort();});
+    try{
+      const request=async(raw,r,tag,signal)=>{const {url:upstream,records}=await validatePublicUrl(raw);return pinnedRequest(upstream,records,r,signal,tag);};
+      const upstream=await openUsgsRange(active.info,range,request,controller.signal,publisherVideoError);
+      if(controller.signal.aborted||res.destroyed){upstream.destroy();return;}
+      const count=range?range.length:active.info.total;
+      res.writeHead(range?206:200,{'content-type':'video/mp4','content-length':count,'cache-control':'no-store','accept-ranges':'bytes',...(range?{'content-range':'bytes '+range.start+'-'+range.end+'/'+active.info.total}:{})});
+      await pipeline(exactBodyChunks(upstream,count,controller.signal,n=>playbackSessions.consume(active,n)),res,{signal:controller.signal});
+    }catch(e){
+      if(!res.destroyed&&!res.headersSent){res.writeHead(e.statusCode===429?429:400,{'content-type':'application/json','cache-control':'no-store',...(e.retryAfter?{'retry-after':e.retryAfter}:{})});return res.end(JSON.stringify({error:controller.signal.aborted?'Playback cancelled or timed out.':e.message}));}
+      if(!res.destroyed)res.destroy();
+    }finally{clearTimeout(timeout);usgsPlaybackActive--;playbackSessions.finish(active);}
     return;
   }
   if (req.method === 'GET' && url.pathname === '/api/video') {

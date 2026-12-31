@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {Readable} from 'node:stream';
 import {createHash} from 'node:crypto';
 import {canonicalUsgsPage} from '../public/usgs-link.js';
-import {parseUsgsDownload,assertSilentMoov,fetchUsgsOriginal,inspectUsgsOriginal,openUsgsOriginal,exactBodyChunks,MAX_STREAM_BYTES,MAX_PUBLISHER_BYTES} from '../usgs-original.js';
+import {parseUsgsDownload,assertSilentMoov,fetchUsgsOriginal,inspectUsgsOriginal,openUsgsOriginal,exactBodyChunks,MAX_STREAM_BYTES,MAX_PUBLISHER_BYTES,normalizePlaybackRange,openUsgsRange,PlaybackSessions} from '../usgs-original.js';
 import {exactCopyDestination,watchDestination,rebuildDestination} from '../public/watch-entry.js';
-import {validateCopyHeaders,readVerifiedCopy,verifiedDownloadLink} from '../public/publisher-original.js';
+import {validateCopyHeaders,readVerifiedCopy,verifiedDownloadLink,verifiedPlaybackLink} from '../public/publisher-original.js';
 const page='https://www.usgs.gov/media/videos/sf-bay-delta-shoreline';
 const source='https://usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/video/delta_shore_windmills.mp4';
 const html=(rights='Public Domain.',description='This video has no audio.',src=source)=>`<section class="source"><h3>Sources/Usage</h3><p>${rights}</p></section><section class="description"><p>${description}</p></section><a href="${src}">Download Video</a><a href="${src}">Download Video</a>`;
@@ -104,4 +104,42 @@ test('a 20MB publisher file can be preflighted without fetching its video data',
  };
  const info=await inspectUsgsOriginal(page,request,null,err,MAX_STREAM_BYTES);
  assert.equal(info.total,total);assert.ok(requests.slice(1).every(x=>x.range));assert.equal(requests.length,5);
+});
+
+test('native playback normalizes single byte ranges and rejects malformed or unsatisfiable ranges',()=>{
+ const n=1000;
+ assert.equal(normalizePlaybackRange(undefined,n),null);
+ assert.deepEqual(normalizePlaybackRange('bytes=10-20',n),{start:10,end:20,length:11,header:'bytes=10-20'});
+ assert.deepEqual(normalizePlaybackRange('bytes=900-',n),{start:900,end:999,length:100,header:'bytes=900-999'});
+ assert.deepEqual(normalizePlaybackRange('bytes=-25',n),{start:975,end:999,length:25,header:'bytes=975-999'});
+ assert.equal(normalizePlaybackRange('bytes=900-999999',n).length,100);
+ assert.equal(normalizePlaybackRange('bytes=-999999',n).length,n);
+ for(const h of ['bytes=1000-','bytes=-0','bytes=20-10','bytes=0-1,4-5','bytes=-','items=0-10','bytes=92233720368547758070-'])assert.throws(()=>normalizePlaybackRange(h,n));
+});
+test('playback range checks version, identity encoding, content range and exact size',async()=>{
+ const m=mock({mutate:x=>x.range?{...x,headers:{...x.headers,'content-length':String(x.b.length)}}:x});
+ const info=await inspectUsgsOriginal(page,m.request,null,err,MAX_STREAM_BYTES),range=normalizePlaybackRange('bytes=9-19',info.total);
+ const r=await openUsgsRange(info,range,m.request,null,err),got=[];
+ for await(const c of exactBodyChunks(r,range.length))got.push(c);
+ assert.deepEqual(Buffer.concat(got),bytes.subarray(9,20));assert.equal(m.requests.at(-1).etag,'"stable"');
+ for(const mutate of [x=>({...x,headers:{...x.headers,etag:'"changed"'}}),x=>({...x,headers:{...x.headers,'content-encoding':'gzip'}}),x=>({...x,headers:{...x.headers,'content-range':'bytes 1-2/100'}}),x=>({...x,headers:{...x.headers,'content-length':'1'}})]){
+  const bad=mock({mutate:x=>mutate({...x,headers:{...x.headers,'content-length':String(x.b.length)}})});
+  await assert.rejects(openUsgsRange(info,range,bad.request,null,err));
+ }
+});
+test('opaque playback sessions are bounded, expire, and protect concurrent access and byte budgets',()=>{
+ let t=0,seq=0;const sessions=new PlaybackSessions({clock:()=>t,max:2,ttl:100,createToken:()=>String(++seq).padStart(32,'a')});
+ const info={total:50,source,page,etag:'"stable"',version:'a'.repeat(64)};
+ const one=sessions.issue(info),two=sessions.issue(info);assert.throws(()=>sessions.issue(info));assert.equal(sessions.get('x'),null);
+ const x=sessions.start(one),y=sessions.start(one);assert.equal(x,y);assert.equal(sessions.start(one),null);
+ assert.equal(sessions.consume(x,x.limit),true);assert.equal(sessions.consume(x,1),false);sessions.finish(x);sessions.finish(y);assert.equal(sessions.start(one),null);
+ t=101;assert.equal(sessions.get(two),null);assert.notEqual(sessions.issue(info),one);
+});
+test('native streaming terminates at byte budget without serving altered excess bytes',async()=>{
+ let allowed=4;let observed=0;const r=Readable.from([Buffer.alloc(4),Buffer.alloc(4)]);
+ await assert.rejects(async()=>{for await(const c of exactBodyChunks(r,8,null,n=>{allowed-=n;return allowed>=0;}))observed+=c.length;},/budget/);assert.equal(observed,4);
+});
+test('playback URL admits only an opaque server token, not raw publisher URLs',()=>{
+ const t='b'.repeat(32);assert.equal(verifiedPlaybackLink({playToken:t}),'/api/usgs-play?token='+t);
+ for(const v of [null,{playToken:'https://example.test'},{playToken:t+'&url=x'},{playToken:'short'}])assert.equal(verifiedPlaybackLink(v),null);
 });

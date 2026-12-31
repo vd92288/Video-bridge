@@ -78,3 +78,11 @@
 .original-integrity{overflow-wrap:anywhere}#originalDownload{display:inline-flex;align-items:center;min-height:44px;padding:10px 14px;border:1px solid #3a506d;border-radius:10px}
 
 .branch-grid article,.branch-grid form,.branch-grid .urlrow{min-width:0;max-width:100%}.branch-grid .urlrow input{width:100%;flex:1;min-width:0}.branch-grid .urlrow button{flex-shrink:0;white-space:normal}.branch-grid .urlrow{flex-wrap:wrap}.branch-grid .urlrow button{max-width:100%}.branch-grid .urlrow input{flex-basis:220px}.branch-grid .branch-action{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+
+/* Publisher actions wrap on narrow mobile screens; long source URLs cannot
+   push the page wider than the viewport. */
+#publisherLink{overflow-wrap:anywhere;word-break:break-word}
+.publisher-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;min-width:0}
+.publisher-actions button,.publisher-actions a{max-width:100%;white-space:normal;overflow-wrap:anywhere;min-height:44px}
+#publisherStreamVideo{display:block;width:100%;max-height:540px;margin-top:14px;background:#05080d;border-radius:12px}
+@media(max-width:620px){.publisher-actions{align-items:stretch;flex-direction:column}.publisher-actions button,.publisher-actions a{width:100%;text-align:center}}
