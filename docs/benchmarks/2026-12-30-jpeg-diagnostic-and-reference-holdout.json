@@ -1,0 +1,297 @@
+{
+  "dateEastern": "2026-12-30 23:30",
+  "runtimeRevision": "c98776d7c21e7f767cc61024ead30a1fcb3c819a",
+  "localProfile": "publisher reference center 8 native + center 8 at 4 FPS; direct decoded short-side 448 center crop; fixed threshold, not probability",
+  "remoteProfile": "eight uniform native indices first 14.5 seconds, width640 JPEG PIL quality85; no label supplied",
+  "records": [
+    {
+      "fixture": "vae92c8e9e3e1",
+      "labelAI": true,
+      "labelBasis": "Published dataset generator label Hunyuan 1.5",
+      "source": "https://huggingface.co/datasets/wasitaigeneratedcom/frontier-image-video-bench-2026-10",
+      "attribution": "CC BY 4.0 WasItAIGenerated",
+      "sourceSha256": "ae92c8e9e3e10fd34490f7db14946d143878bd5cc4f6a4da0411d1326beab1a9",
+      "verifiedVideoOnly": true,
+      "local": {
+        "fixtureId": "vae92c8e9e3e1",
+        "model": "gpttrace-video-v8 frames_fp16w",
+        "modelRevision": "871aa986c6df888d35b6e7747d3d6b5eeac65226",
+        "modelSha256": "ef347d40d026370900653ab707e1dd66087af5686593eecb0b19a6b1c5d90819",
+        "ort": "1.32.0",
+        "scoreLogitMedian": 6.774664878845215,
+        "perFrameLogits": [
+          6.786467552185059,
+          6.774110794067383,
+          6.800452709197998,
+          6.8211870193481445,
+          6.780997276306152,
+          6.752800464630127,
+          6.7549614906311035,
+          6.818530559539795,
+          6.687752723693848,
+          6.743008136749268,
+          6.750014781951904,
+          6.774110794067383,
+          6.818530559539795,
+          6.775218963623047,
+          6.776750564575195,
+          6.751403331756592
+        ],
+        "servedThreshold": 2.0797,
+        "flaggedAtServed": true,
+        "balancedThreshold": -0.0452,
+        "flaggedAtBalanced": true,
+        "elapsedSeconds": 204.79
+      },
+      "remote": {
+        "fixture": "vae92c8e9e3e1",
+        "sourceSha256": "ae92c8e9e3e10fd34490f7db14946d143878bd5cc4f6a4da0411d1326beab1a9",
+        "indices": [
+          0,
+          17,
+          34,
+          51,
+          69,
+          86,
+          103,
+          120
+        ],
+        "frameSha256": [
+          "e9bccb88751bd42654c67e6f2d5ea4fb7b5c587fcc5b163660e65cf0be5385ed",
+          "a95f1cc99b34166a587a7cef142e8858f14f6a48a52e405517ab3d25a3f157e5",
+          "eb45f33f1223fd3c22c32c98bed7b4a2c039df4f1b5d55767c0941411f84f2c4",
+          "36aa5ad600a8fd2f2b0507ae794896f0482d83343a175d335e38a0efb3e65d64",
+          "acce2bd7e332a1689c6d30b44623e08968bc4a562a0320e6761a5afd5391989f",
+          "fc5e3b7f4abe887256626e07517d49dca7970ef2297077438fb4ce4dacc554c2",
+          "c661c58659a39748dce0f73756cb1334a8ae6717d3f3705905fad1f65e602a7e",
+          "ac4722720e895cfdcf4501463ec15fbf339768bdacaaac0ac6d1bde80b94c892"
+        ],
+        "actualRevision": "c98776d7c21e7f767cc61024ead30a1fcb3c819a",
+        "status": 200,
+        "seconds": 12.926,
+        "response": {
+          "model": "gemini-3.5-flash-lite",
+          "analysisMode": "supplied-frame-authenticity",
+          "frameEvidence": {
+            "frameCount": 8,
+            "callerOffsetsSeconds": [
+              0,
+              0.7083333801652894,
+              1.4166667603305787,
+              2.125000140495868,
+              2.8750001900826447,
+              3.583333570247934,
+              4.291666950413223,
+              5.000000330578512
+            ]
+          },
+          "authenticityReview": true,
+          "authenticityAssessment": {
+            "assessment": "no_strong_visual_cues",
+            "modelAssessment": "no_strong_visual_cues",
+            "visualSummary": "A series of frames showing a large deer or elk running down a paved road towards the viewer with a white building with a red roof in the background.",
+            "cues": [
+              {
+                "category": "motion_physics",
+                "observation": "The animal scales in size consistently across the sequence as it approaches the camera.",
+                "alternativeExplanation": "Consistent scaling through optical zoom or forward movement.",
+                "disposition": "ordinary_explanation_plausible",
+                "distinguishingEvidence": ""
+              }
+            ],
+            "limitations": "The sampled frames provide sparse temporal resolution, preventing detailed analysis of micro-movements or potential digital compositing at the frame-to-frame level."
+          },
+          "provenanceStatus": "not_checked",
+          "outputText": "EXPERIMENTAL VISUAL REVIEW \u2014 not an AI-generation detector verdict.\n\nSupplied samples: 8 still images. Caller-supplied offsets: 0, 0.7083333801652894, 1.4166667603305787, 2.125000140495868, 2.8750001900826447, 3.583333570247934, 4.291666950413223, 5.000000330578512 seconds. Original intervening frames and provenance were not verified.\n\nVisual screening assessment: No strong visual cues in the samples \u2014 not proof of authentic origin\n\nVisible content: A series of frames showing a large deer or elk running down a paved road towards the viewer with a white building with a red roof in the background.\n\nmotion physics: The animal scales in size consistently across the sequence as it approaches the camera.\nAlternative explanation: Consistent scaling through optical zoom or forward movement.\nCue status: ordinary explanation plausible\n\nLimitations: The sampled frames provide sparse temporal resolution, preventing detailed analysis of micro-movements or potential digital compositing at the frame-to-frame level.\n\nProvenance: not checked. No finding establishes AI-generated, manipulated, or camera-original media.\n\nAudio and dialogue were not analyzed; their presence or absence is unknown.",
+          "createdAt": "2026-12-31T04:31:12.352Z"
+        },
+        "attempts": 1
+      }
+    },
+    {
+      "fixture": "cassiopeia",
+      "labelAI": false,
+      "labelBasis": "Published telescope data time-lapse, conventional non-generative editing",
+      "source": "https://science.nasa.gov/asset/webb/cassiopeia-a-light-echoes-time-lapse/",
+      "attribution": "NASA publisher download; NASA, ESA, CSA, STScI, Jacob Jencson, Joseph DePasquale",
+      "sourceSha256": "1b81358a2b1759e07d362b6786259f4f3d1ba63d456c40bd7f1fa19745806a82",
+      "verifiedVideoOnly": true,
+      "local": {
+        "fixtureId": "cassiopeia",
+        "model": "gpttrace-video-v8 frames_fp16w",
+        "modelRevision": "871aa986c6df888d35b6e7747d3d6b5eeac65226",
+        "modelSha256": "ef347d40d026370900653ab707e1dd66087af5686593eecb0b19a6b1c5d90819",
+        "ort": "1.32.0",
+        "scoreLogitMedian": -3.8259081840515137,
+        "perFrameLogits": [
+          -3.8269968032836914,
+          -3.8280677795410156,
+          -3.830380916595459,
+          -3.827298641204834,
+          -3.824819564819336,
+          -3.814793348312378,
+          -3.8011059761047363,
+          -3.800280809402466,
+          -3.8432390689849854,
+          -3.8356266021728516,
+          -3.840245008468628,
+          -3.8280677795410156,
+          -3.8097243309020996,
+          -3.786741256713867,
+          -3.613603115081787,
+          -3.391010284423828
+        ],
+        "servedThreshold": 2.0797,
+        "flaggedAtServed": false,
+        "balancedThreshold": -0.0452,
+        "flaggedAtBalanced": false,
+        "elapsedSeconds": 186.2
+      },
+      "remote": {
+        "fixture": "cassiopeia",
+        "sourceSha256": "1b81358a2b1759e07d362b6786259f4f3d1ba63d456c40bd7f1fa19745806a82",
+        "indices": [
+          0,
+          45,
+          90,
+          135,
+          181,
+          226,
+          271,
+          316
+        ],
+        "frameSha256": [
+          "8a671ba609f911485e4e9ad630c33b2738fa6b9d4443b386ba62ce3db430d8ae",
+          "17e2330a4904ca9b792f2d78f10e6f79e592c985dde1b4d1ee7c88335dcabe60",
+          "c3006df61a47336a8fdc63dc557697f3aa9831d747de7302b893ff624ede028c",
+          "8ac1f8a48e9c5115c0a3d037d45488d47c501a8284136ccf3ac8eb11b248da91",
+          "27891114b24433c30537e19881b3f972281a26ebb26fb0be38a4003ac43d022b",
+          "38d11fd3a8a0ff91eb28aae19f59b0f2f1f4fddd46b23d2e7e1df431e0220f47",
+          "4641fbb2828390cef8d9ec9ddc296481737b01fe3625e0445086b92b0e5d17db",
+          "7233a8e1529d9c2a4ecf3e210324d58c8027a14a0a842ca4c36aaee23c6f2d90"
+        ],
+        "actualRevision": "c98776d7c21e7f767cc61024ead30a1fcb3c819a",
+        "status": 200,
+        "seconds": 6.365,
+        "response": {
+          "model": "gemini-3.5-flash-lite",
+          "analysisMode": "supplied-frame-authenticity",
+          "frameEvidence": {
+            "frameCount": 8,
+            "callerOffsetsSeconds": [
+              0,
+              1.501499952681388,
+              3.002999905362776,
+              4.504499858044164,
+              6.039366476340694,
+              7.540866429022082,
+              9.04236638170347,
+              10.543866334384857
+            ]
+          },
+          "authenticityReview": true,
+          "authenticityAssessment": {
+            "assessment": "no_strong_visual_cues",
+            "modelAssessment": "no_strong_visual_cues",
+            "visualSummary": "The frames display a sequence of astronomical-style images featuring reddish nebular structures and starry backgrounds, with varying calendar dates overlaid in the bottom left corner.",
+            "cues": [
+              {
+                "category": "temporal_continuity",
+                "observation": "The date text in the corner changes across frames (e.g., August 19, 2024 to September 16, 2024 and September 30, 2024) while the underlying visual imagery remains nearly identical.",
+                "alternativeExplanation": "This represents a time-lapse or periodic monitoring sequence where images of the same celestial target captured on different dates are shown sequentially, or static imagery reused with updated date text overlays.",
+                "disposition": "ordinary_explanation_plausible",
+                "distinguishingEvidence": ""
+              },
+              {
+                "category": "editing_compression",
+                "observation": "The visual elements and stars stay in the exact same spatial positions across different date labels.",
+                "alternativeExplanation": "Standard video editing or presentation technique where static astrophotography stills are paired with date progression text.",
+                "disposition": "ordinary_explanation_plausible",
+                "distinguishingEvidence": ""
+              }
+            ],
+            "limitations": "The provided samples consist of a sparse set of still frames rather than a smooth, high-frame-rate video stream, limiting the assessment of continuous motion dynamics."
+          },
+          "provenanceStatus": "not_checked",
+          "outputText": "EXPERIMENTAL VISUAL REVIEW \u2014 not an AI-generation detector verdict.\n\nSupplied samples: 8 still images. Caller-supplied offsets: 0, 1.501499952681388, 3.002999905362776, 4.504499858044164, 6.039366476340694, 7.540866429022082, 9.04236638170347, 10.543866334384857 seconds. Original intervening frames and provenance were not verified.\n\nVisual screening assessment: No strong visual cues in the samples \u2014 not proof of authentic origin\n\nVisible content: The frames display a sequence of astronomical-style images featuring reddish nebular structures and starry backgrounds, with varying calendar dates overlaid in the bottom left corner.\n\ntemporal continuity: The date text in the corner changes across frames (e.g., August 19, 2024 to September 16, 2024 and September 30, 2024) while the underlying visual imagery remains nearly identical.\nAlternative explanation: This represents a time-lapse or periodic monitoring sequence where images of the same celestial target captured on different dates are shown sequentially, or static imagery reused with updated date text overlays.\nCue status: ordinary explanation plausible\n\nediting compression: The visual elements and stars stay in the exact same spatial positions across different date labels.\nAlternative explanation: Standard video editing or presentation technique where static astrophotography stills are paired with date progression text.\nCue status: ordinary explanation plausible\n\nLimitations: The provided samples consist of a sparse set of still frames rather than a smooth, high-frame-rate video stream, limiting the assessment of continuous motion dynamics.\n\nProvenance: not checked. No finding establishes AI-generated, manipulated, or camera-original media.\n\nAudio and dialogue were not analyzed; their presence or absence is unknown.",
+          "createdAt": "2026-12-31T04:31:31.453Z"
+        },
+        "attempts": 1
+      }
+    }
+  ],
+  "diagnostic": {
+    "modelSha256": "ef347d40d026370900653ab707e1dd66087af5686593eecb0b19a6b1c5d90819",
+    "modelRevision": "871aa986c6df888d35b6e7747d3d6b5eeac65226",
+    "configSha256": "07f490904d86f4af07605eba19d5dcb11702119ade530238ddda4c5411a900e9",
+    "ort": "1.32.0",
+    "probeLogit": -3.5531437397003174,
+    "sourceSha256": "32aed6052fda93ccabc8bfefab85cbe139860cf599f2d7816bdd216a5ae24c76",
+    "sourceFrames": 552,
+    "duration": 18.4,
+    "indices": [
+      0,
+      62,
+      124,
+      186,
+      249,
+      311,
+      373,
+      435
+    ],
+    "threshold": 2.0797,
+    "profiles": {
+      "raw640": {
+        "medianLogit": 0.41110479086637497,
+        "logits": [
+          1.491725206375122,
+          2.016181468963623,
+          0.9372928142547607,
+          1.905630111694336,
+          -0.1150832325220108,
+          -1.4244931936264038,
+          -0.4356684684753418,
+          -0.60547935962677
+        ],
+        "frameSha256": [
+          "31e239e4b78f1f2da92058b6e95d68a01c9685e896ffbef5d7c19611d268f028",
+          "cb3c1acb3da8f8f5e98922ebffb030e41a4f4383fb6155abfb545de344ba90d9",
+          "0292607a4154a41d9cde39f053209f58e10f0f0e085392042b7138d24db49fbf",
+          "1ef53730c7ecf05224631e9363f7e57e45d73c901e9bf5b78a378fa8f727497d",
+          "282428b002e38a115509f8cd72ca3b4077d173ac02018ecefe049cb637d9bf48",
+          "bb80b53d54798d608003133e6a3104c46131b718d3b2153bcd65e9a60beba8c1",
+          "56ffac18f8a40dafd7a00624c0f3b1f60c2928b6cc4d567987c5df71fe30b862",
+          "7d481539d8572e2be431405d4c69ac3a40811838b4b1f40c709ac6b37ec5b01e"
+        ],
+        "flaggedAtServed": false,
+        "seconds": 75.87
+      },
+      "jpeg85": {
+        "medianLogit": 2.87474262714386,
+        "logits": [
+          3.4732718467712402,
+          3.293145179748535,
+          0.9572871327400208,
+          2.9232804775238037,
+          3.020718574523926,
+          1.7892184257507324,
+          2.826204776763916,
+          1.2446365356445312
+        ],
+        "frameSha256": [
+          "86c7b2589a2ef0eb9fdc1bdf98a1da97b984780694924f9d321a575b7d366b04",
+          "8bc8ce32077ab5029357a98078099317dd97870d4b6d57d9df5bdc1a60415300",
+          "ed27e95d59a8d0a354522cdf788302419b05d89705fba5aa2ab5ed82d7c60732",
+          "cf207f9993994a36b84b68d2cfc5e9bd2b29dacab8114f1deddb57476412a2e5",
+          "8d053a284b1c9a73ebfea8e467f30b473f27202960d0ee861da146b0ce30b2b8",
+          "9d801e43f9ac9dbb95ddde35b8e5d4c19bd94ee61a861d7a1abf136addcd3de7",
+          "db4dbdfc4fa57b5e66754ded51113963fb485d5bd96a42e4ef31d2cc037f1df8",
+          "aa641814f9e63b064f439e3f3657c6b9b634b396b17f2c5238232eeb3375669b"
+        ],
+        "flaggedAtServed": true,
+        "seconds": 74.281
+      }
+    }
+  },
+  "diagnosticLimitations": "Same source and exact native frame indices; JPEG roundtrip alone varied. Exact prior JPEG frame hashes and logits reproduced. Not independent source or a proof that compression always causes false positives."
+}
