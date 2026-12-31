@@ -1,4 +1,4 @@
-import {SOURCE,FIXTURES,pickFixture,validateSource,fetchBounded,inspectInput} from './frame-core.js?v=1.5.47';
+import {SOURCE,FIXTURES,pickFixture,validateSource,fetchBounded,inspectInput} from './frame-core.js?v=1.5.48';
 export {SOURCE,FIXTURES,pickFixture,validateSource};
 // Two independently verified video-only publisher sources. No social embed extraction.
 // The website saves a local file, not a ChatGPT mobile upload. Keep a
@@ -93,7 +93,7 @@ if(typeof document!=='undefined'){
  if(query.length===1&&pickFixture(query[0]))select.value=query[0];
  const show=(message,cls='')=>{status.textContent=message;status.className='status '+cls;};
  function showSource(){const f=pickFixture(select.value);if(!f)return;try{history.replaceState(null,'','/reconstruction.html?'+new URLSearchParams({source:f.id}));}catch{}$('watchOriginalLink').href='/original-player.html?source='+f.id;$('sourceReference').href=f.reference;$('sourceReference').textContent=f.title;$('sourceDescription').textContent=' · 720p · '+f.duration.toFixed(1)+' seconds · silent';}
- function clearOutput(){clearPairs();for(const video of [preview,original]){video.pause();video.removeAttribute('src');video.load();}if(outputUrl){URL.revokeObjectURL(outputUrl);outputUrl=null;}if(originalUrl){URL.revokeObjectURL(originalUrl);originalUrl=null;}download.removeAttribute('href');$('rebuiltWrap').hidden=true;}
+ function clearOutput(){clearPairs();stats.textContent='';$('sourceWrap').hidden=true;canvas.width=1280;canvas.height=720;for(const video of [preview,original]){video.pause();video.removeAttribute('src');video.load();}if(outputUrl){URL.revokeObjectURL(outputUrl);outputUrl=null;}if(originalUrl){URL.revokeObjectURL(originalUrl);originalUrl=null;}download.removeAttribute('href');$('rebuiltWrap').hidden=true;}
  showSource();
  select.addEventListener('change',()=>{showSource();clearOutput();$('sourceWrap').hidden=true;show('Ready. Press Rebuild to start.');});
  qualitySelect.addEventListener('change',()=>{clearOutput();$('sourceWrap').hidden=true;show('Ready. Press Rebuild to use the selected quality.');});
