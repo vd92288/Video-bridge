@@ -84,7 +84,7 @@ if(typeof document!=='undefined'){
   try{
    timer=setTimeout(()=>controller.abort(),180000);
    show('Loading frame codec and approved video…');
-   const [lib,bytes]=await Promise.all([import('/vendor/mediabunny-1.66.8.mjs'),fetchBounded(fixture,controller.signal)]);
+   const [lib,bytes]=await Promise.all([import('/mediabunny-1.66.8.js'),fetchBounded(fixture,controller.signal)]);
    check();
    const {Input,BufferSource,MP4,WEBM,VideoSampleSink,CanvasSource,Output,BufferTarget,Mp4OutputFormat,WebMOutputFormat,canEncodeVideo}=lib;
    input=new Input({source:new BufferSource(bytes),formats:[MP4]});

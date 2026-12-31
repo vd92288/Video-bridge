@@ -45,9 +45,9 @@ test('pinned codec bundle is served safely; arbitrary dependency paths remain in
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  t.after(()=>new Promise(r=>server.close(r)));
  const origin='http://127.0.0.1:'+server.address().port;
- const bundle=await fetch(origin+'/vendor/mediabunny-1.66.8.mjs');
+ const bundle=await fetch(origin+'/mediabunny-1.66.8.js');
  assert.equal(bundle.status,200);assert.match(bundle.headers.get('content-type'),/javascript/);
  assert.match((await bundle.text()).slice(0,250),/Mozilla Public/);
- assert.equal((await fetch(origin+'/vendor/mediabunny-unknown.mjs')).status,404);
+ assert.equal((await fetch(origin+'/mediabunny-unknown.js')).status,404);
  assert.equal((await fetch(origin+'/node_modules/mediabunny/package.json')).status,404);
 });
