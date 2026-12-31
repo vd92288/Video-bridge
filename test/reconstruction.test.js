@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {SOURCE,FIXTURES,pickFixture,MAX_BYTES,CHAT_TARGET_BYTES,chooseMime,outputName,validateSource,validateOutput,measureFrame,verifyExactCounts} from '../public/reconstruction.js';
+import {SOURCE,FIXTURES,pickFixture,MAX_BYTES,CHAT_TARGET_BYTES,chooseMime,outputName,validateSource,validateOutput,measureFrame,verifyExactCounts,exportBitrate,compareFrameTiming,sampledLumaDifference} from '../public/reconstruction.js';
 test('reconstruction prototype selects the fixed publisher-direct silent source and supported video format',()=>{
  assert.equal(new URL(SOURCE).hostname,'assets.science.nasa.gov');
  assert.equal(chooseMime(x=>x==='video/mp4'),'video/mp4');
@@ -59,4 +59,15 @@ test('website downloads are independent of chat upload limits and identify empty
  assert.throws(()=>validateOutput(0,552,FIXTURES.boat),/empty video/);
  assert.throws(()=>validateOutput(MAX_BYTES+1,552,FIXTURES.boat),/above the 25 MB/);
  assert.throws(()=>verifyExactCounts(FIXTURES.boat,552,551,551,18.4));
+});
+
+
+test('higher fidelity is a bounded bitrate choice, not an enhancement',()=>{
+ assert.equal(exportBitrate(FIXTURES.boat,'compact'),FIXTURES.boat.bitrate);assert.equal(exportBitrate(FIXTURES.nasa,'fidelity'),4_500_000);assert.equal(exportBitrate(FIXTURES.boat,'fidelity'),6_000_000);
+ assert.throws(()=>exportBitrate({id:'boat'},'fidelity'));assert.throws(()=>exportBitrate(FIXTURES.boat,'unknown'));
+});
+test('corresponding frame timing rejects reordering, dropped duration and meaningful frame offsets',()=>{
+ const expected={time:1,duration:1/30};assert.ok(compareFrameTiming(expected,1.001,1/30,.97)<.002);
+ for(const [time,duration,previous] of [[1.04,1/30,.97],[1,0,.97],[1,.09,.97],[1,1/30,1],[NaN,1/30,.97]])assert.throws(()=>compareFrameTiming(expected,time,duration,previous));
+ assert.equal(sampledLumaDifference([0,100],[0,100]),0);assert.equal(sampledLumaDifference([0,100],[10,90]),10);assert.throws(()=>sampledLumaDifference([0],[0,1]));
 });
