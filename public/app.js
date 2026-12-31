@@ -1,7 +1,13 @@
-import { youtubeEvidenceLinks, buildEvidenceWindowRequest, requestedWindowLink, buildPlannedSegmentRequest, segmentReviewViewModel, recordedSegmentExample } from './youtube-evidence.js?v=1.5.56';
+import {validateGeneralYouTubeResult} from './youtube-source.js?v=1.5.57';
+import {createReviewState,sampleDimensions,sourceDimensions,sampleTimes,fitRect} from './review-state.js?v=1.5.57';
+import { youtubeEvidenceLinks, buildEvidenceWindowRequest, requestedWindowLink, buildPlannedSegmentRequest, segmentReviewViewModel, recordedSegmentExample } from './youtube-evidence.js?v=1.5.57';
 const $ = id => document.getElementById(id);
 const urlInput=$('videoUrl'), loadBtn=$('loadBtn'), player=$('player'), status=$('status');
 let currentSource='', frames=[], analysisMeta=null, selectedFrames=[], youtubeAnalysis=null, sourceContext='';
+const reviewState=createReviewState();
+function resetReviewOperations(){reviewState.reset();analysisMeta=null;for(const id of ['interpretBtn','shareBtn','shareYouTubeBtn'])$(id).disabled=false;$('lightbox').hidden=true;$('largeFrame').removeAttribute('src');$('largeCaption').textContent='';}
+function clearVideoMetadata(){$('durationLabel').textContent='Duration: —';$('sourceLabel').textContent='Source: —';$('resolutionLabel').textContent='Decoded dimensions: —';$('resolutionNotice').textContent='';$('resolutionNotice').hidden=true;}
+function resetMedia(){player.onloadedmetadata=null;player.onerror=null;player.pause();player.removeAttribute('src');player.load();$('playerWrap').hidden=true;clearVideoMetadata();}
 function setStatus(message,type=''){status.textContent=message;status.className=`status ${type}`;}
 function formatTime(seconds){const s=Math.max(0,Math.floor(seconds));return `${Math.floor(s/60).toString().padStart(2,'0')}:${(s%60).toString().padStart(2,'0')}`;}
 function proxyUrl(source){return `/api/video?url=${encodeURIComponent(source)}`;}
@@ -22,7 +28,7 @@ async function loadVideo(){
  if(loadBtn.disabled)return;
  const source=urlInput.value.trim(); if(!source){setStatus('Paste a YouTube, X, TikTok, Facebook, or direct video-file URL first.','error');return;}
  try{const u=new URL(source);if(!['http:','https:'].includes(u.protocol))throw Error();}catch{setStatus('Enter a valid http or https URL.','error');return;}
- loadBtn.disabled=true; $('plannedReviewResult').hidden=true;$('plannedReviewStatus').textContent=''; $('windowReviewResult').hidden=true;$('windowReviewStatus').textContent=''; $('shareStatus').textContent='';$('youtubeShareStatus').textContent=''; $('analysisControls').hidden=true;$('results').hidden=true;$('youtubeResult').hidden=true;$('playerWrap').hidden=true;youtubeAnalysis=null;sourceContext='';revokeFrames();player.pause();player.removeAttribute('src');player.load();currentSource=source;
+ loadBtn.disabled=true;resetReviewOperations();clearVideoMetadata(); $('plannedReviewResult').hidden=true;$('plannedReviewStatus').textContent=''; $('windowReviewResult').hidden=true;$('windowReviewStatus').textContent=''; $('shareStatus').textContent='';$('youtubeShareStatus').textContent=''; $('analysisControls').hidden=true;$('results').hidden=true;$('youtubeResult').hidden=true;$('playerWrap').hidden=true;youtubeAnalysis=null;sourceContext='';revokeFrames();resetMedia();currentSource=source;
  const host=new URL(source).hostname;const blocked=platformBlock(host);
  if(blocked){setStatus(blocked,'error');currentSource='';loadBtn.disabled=false;return;}
  if(isYouTubeHost(host)){
@@ -47,10 +53,10 @@ async function loadVideo(){
   const type=response.headers.get('content-type')||''; if(!type.startsWith('video/'))throw Error('The URL did not return a video stream.');
   await response.body?.cancel();
   player.src=proxyUrl(playbackSource);$('playerWrap').hidden=false;
-  await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('The video metadata took too long to load.')),15000);player.onloadedmetadata=()=>{clearTimeout(timer);resolve();};player.onerror=()=>{clearTimeout(timer);reject(Error('The browser could not decode this video.'));};});
-  $('durationLabel').textContent=`Duration: ${formatTime(player.duration)}`;$('sourceLabel').textContent=`Type: ${type}${sourceNote}`;$('analysisControls').hidden=false;
+  await new Promise((resolve,reject)=>{const finish=error=>{clearTimeout(timer);player.onloadedmetadata=null;player.onerror=null;error?reject(error):resolve();};const timer=setTimeout(()=>finish(Error('The video metadata took too long to load.')),15000);player.onloadedmetadata=()=>finish();player.onerror=()=>finish(Error('The browser could not decode this video.'));});
+  $('durationLabel').textContent=Number.isFinite(player.duration)?`Duration: ${formatTime(player.duration)}`:'Duration unavailable';$('sourceLabel').textContent=`Type: ${type}${sourceNote}`;const quality=sourceDimensions(player.videoWidth,player.videoHeight);$('resolutionLabel').textContent=quality.text;$('resolutionNotice').textContent=quality.warning;$('resolutionNotice').hidden=!quality.warning;$('analysisControls').hidden=false;
   setStatus('Video loaded. Playback and frame analysis are ready.','good');
- }catch(e){setStatus(e.message||'Unable to load this link.','error');currentSource='';}
+ }catch(e){resetMedia();setStatus(e.message||'Unable to load this link.','error');currentSource='';}
  finally{loadBtn.disabled=false;}
 }
 async function runYouTubeJob(payload,reportStatus){
@@ -82,7 +88,7 @@ async function runYouTubeJob(payload,reportStatus){
 async function analyzeYouTube(source){
  $('analysisControls').hidden=true;$('playerWrap').hidden=true;$('results').hidden=true;$('youtubeResult').hidden=true;
  setStatus('Sending the public YouTube URL to Google Gemini for sampled visual analysis…');
- const data=await runYouTubeJob({url:source,prompt:$('analysisPrompt').value},setStatus);
+ const data=validateGeneralYouTubeResult(source,await runYouTubeJob({url:source,prompt:$('analysisPrompt').value},setStatus));
  youtubeAnalysis=data;$('youtubeAnalysisText').textContent=data.outputText;$('youtubeShareStatus').textContent='';$('youtubeResult').hidden=false;
  const evidence=$('youtubeEvidenceLinks');evidence.replaceChildren();
  const links=youtubeEvidenceLinks(data.sourceUrl,data.outputText);
@@ -90,7 +96,7 @@ async function analyzeYouTube(source){
  $('youtubeEvidence').hidden=links.length===0;
  setStatus('Gemini finished analyzing the public YouTube video. Review the timeline and observations below.','good');
 }
-function canvasBlob(canvas){return new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.78));}
+function canvasBlob(canvas){return new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.95));}
 function waitForFrameData(){
  if(player.readyState>=2)return Promise.resolve();
  return new Promise((resolve,reject)=>{
@@ -114,10 +120,9 @@ function seekTo(time){
 }
 async function analyze(){
  if(!player.src||!Number.isFinite(player.duration)||player.duration<=0){setStatus('Load a video before analyzing.','error');return;}
- const button=$('analyzeBtn');button.disabled=true;loadBtn.disabled=true;revokeFrames();$('frames').replaceChildren();$('frameInterpretation').hidden=true;$('frameInterpretation').textContent='';$('interpretStatus').textContent='';$('results').hidden=true;
- const interval=Number($('interval').value),duration=player.duration,maxFrames=360,step=Math.max(interval,duration/(maxFrames-1));
- const times=[];for(let t=0;t<duration;t+=step)times.push(t);if(!times.length||times[times.length-1]!==duration)times.push(Math.max(0,duration-.05));
- const canvas=document.createElement('canvas');canvas.width=320;canvas.height=180;const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ const button=$('analyzeBtn');button.disabled=true;loadBtn.disabled=true;resetReviewOperations();revokeFrames();$('frames').replaceChildren();$('frameInterpretation').hidden=true;$('frameInterpretation').textContent='';$('interpretStatus').textContent='';$('results').hidden=true;
+ const interval=Number($('interval').value),duration=player.duration;let plan,dims;try{plan=sampleTimes(duration,interval);dims=sampleDimensions(player.videoWidth,player.videoHeight);}catch(e){setStatus(e.message,'error');button.disabled=false;loadBtn.disabled=false;return;}const {times,step}=plan;
+ const canvas=document.createElement('canvas');canvas.width=dims.width;canvas.height=dims.height;const ctx=canvas.getContext('2d',{willReadFrequently:true});
  if(!ctx){setStatus('This browser could not create an analysis canvas.','error');button.disabled=false;loadBtn.disabled=false;return;}
  const wasPlaying=!player.paused;player.pause();const oldTime=player.currentTime;
  try{
@@ -125,7 +130,7 @@ async function analyze(){
   for(let i=0;i<times.length;i++){
    const t=times[i];await seekTo(t);
    ctx.drawImage(player,0,0,canvas.width,canvas.height);const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;let score=0;
-   if(previous){let changed=0;for(let p=0;p<pixels.length;p+=16){const delta=Math.abs(pixels[p]-previous[p])+Math.abs(pixels[p+1]-previous[p+1])+Math.abs(pixels[p+2]-previous[p+2]);if(delta>65)changed++;}score=changed/(pixels.length/16);}
+   if(previous){let changed=0;for(let p=0;p<pixels.length;p+=16){const delta=Math.abs(pixels[p]-previous[p])+Math.abs(pixels[p+1]-previous[p+1])+Math.abs(pixels[p+2]-previous[p+2]);if(delta>65)changed++;}score=changed/Math.ceil(pixels.length/16);}
    previous=new Uint8ClampedArray(pixels);const blob=await canvasBlob(canvas);if(!blob)throw Error('Could not create a frame image.');const url=URL.createObjectURL(blob);
    frames.push({time:Number(t.toFixed(3)),score:Number(score.toFixed(4)),url,blob});setStatus(`Analyzing frame ${i+1} of ${times.length}…`);
   }
@@ -136,7 +141,7 @@ async function analyze(){
   for(let i=0;i<coverageCount;i++){const target=coverageCount===1?0:(duration*i/(coverageCount-1));const nearest=frames.reduce((best,f)=>Math.abs(f.time-target)<Math.abs(best.time-target)?f:best,frames[0]);if(nearest&&!coverageFrames.includes(nearest))coverageFrames.push(nearest);}
   const selected=[...new Set([...eventFrames,...coverageFrames])].sort((a,b)=>a.time-b.time).slice(0,40);
   selectedFrames=selected;
-  analysisMeta={source:currentSource,sourceContext,duration,interval:step,sampledAt:new Date().toISOString(),method:'Adjacent-frame sampled pixel-difference triage; candidate scores are not semantic understanding or proof.',sampledFrames:frames.length};
+  analysisMeta={source:currentSource,sourceContext,duration,sourcePixelDimensions:{width:player.videoWidth,height:player.videoHeight},samplePixelDimensions:dims,interval:step,sampledAt:new Date().toISOString(),method:'Adjacent-frame sampled pixel-difference triage; candidate scores are not semantic understanding or proof.',sampledFrames:frames.length};
   renderFrames(selected);$('frameCount').textContent=`${selected.length} candidates · ${frames.length} frames sampled`;$('results').hidden=false;setStatus(`Analysis complete. ${frames.length} frames sampled; ${selected.length} moments ranked for review.`,'good');
  }catch(e){setStatus(e.message||'Analysis failed.','error');}
  finally{player.currentTime=Math.min(oldTime,duration);if(wasPlaying)player.play().catch(()=>{});button.disabled=false;loadBtn.disabled=false;}
@@ -147,50 +152,59 @@ function safeSourceLabel(raw){try{return new URL(raw).hostname;}catch{return 'Vi
 function blobDataUrl(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('Could not prepare a frame for sharing.'));reader.readAsDataURL(blob);});}
 $('interpretBtn').addEventListener('click',async()=>{
  const button=$('interpretBtn'),output=$('interpretStatus'),report=$('frameInterpretation');
- if(!selectedFrames.length){output.textContent='Sample the video first.';return;}
- button.disabled=true;report.hidden=true;output.textContent='Sending selected still frames to Google Gemini…';
+ const samples=selectedFrames.slice(0,40),meta=analysisMeta,focus=$('analysisPrompt').value;
+ if(!meta||!samples.length){output.textContent='Sample the video first.';return;}
+ const op=reviewState.start('interpret');button.disabled=true;report.hidden=true;output.textContent='Sending selected still frames to Google Gemini…';
  try{
-  const payload={prompt:$('analysisPrompt').value,sourceContext,frames:await Promise.all(selectedFrames.slice(0,40).map(async frame=>({timeSeconds:frame.time,displayTime:formatTime(frame.time),data:(await blobDataUrl(frame.blob)).split(',')[1]})))};
-  const response=await fetch('/api/analyze-frames',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
-  const data=await response.json().catch(()=>({error:`Gemini request failed (HTTP ${response.status}).`}));if(!response.ok)throw Error(data.error||`Gemini request failed (HTTP ${response.status}).`);
-  analysisMeta.geminiAnalysis=data.outputText;analysisMeta.analysisModel=data.model;report.textContent=data.outputText;report.hidden=false;
-  output.textContent=`Gemini interpreted ${data.frameCount} selected still frames. Audio and events between frames were not analyzed.`;
- }catch(error){output.textContent=error.message||'Gemini frame interpretation failed.';}
- finally{button.disabled=false;}
+  const rows=await Promise.all(samples.map(async frame=>({timeSeconds:frame.time,data:(await blobDataUrl(frame.blob)).split(',')[1]})));
+  if(!reviewState.valid(op))return;
+  const response=await fetch('/api/analyze-frames',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt:focus,sourceContext:meta.sourceContext,frames:rows}),signal:op.controller.signal});
+  const data=await response.json().catch(()=>({error:'Gemini request failed (HTTP '+response.status+').'}));
+  if(!reviewState.valid(op)||analysisMeta!==meta)return;
+  if(!response.ok)throw Error(data.error||'Gemini frame interpretation failed.');
+  if(data.frameCount!==rows.length||typeof data.outputText!=='string'||!data.outputText.trim())throw Error('The interpretation does not match the selected samples.');
+  meta.geminiAnalysis=data.outputText;meta.analysisModel=data.model;report.textContent=data.outputText;report.hidden=false;
+  output.textContent='Gemini interpreted '+data.frameCount+' selected still frames. Audio and events between frames were not analyzed.';
+ }catch(error){if(reviewState.valid(op))output.textContent=error.message||'Gemini frame interpretation failed.';}
+ finally{if(reviewState.finish(op))button.disabled=false;}
 });
+async function finishShare(op,button,output,response){
+ const data=await response.json();if(!reviewState.valid(op))return;
+ if(!response.ok)throw Error(data.error||'Could not create review link.');
+ if(typeof data.url!=='string'||!/^\/review\/[A-Za-z0-9_-]{32}$/.test(data.url))throw Error('Invalid review link.');
+ const link=location.origin+data.url;
+ let copied=false;try{await navigator.clipboard.writeText(link);copied=true;}catch{}
+ if(!reviewState.valid(op))return;
+ output.textContent=(copied?'ChatGPT review link copied. It expires in 30 minutes: ':'Review link created (expires in 30 minutes): ')+link;
+ const anchor=document.createElement('a');anchor.href=data.url;anchor.target='_blank';anchor.rel='noopener noreferrer';anchor.textContent=' Open review page';output.append(anchor);
+}
 $('shareYouTubeBtn').addEventListener('click',async()=>{
- const button=$('shareYouTubeBtn'),output=$('youtubeShareStatus');
- if(!youtubeAnalysis){output.textContent='Analyze a YouTube video first.';return;}
- button.disabled=true;output.textContent='Creating a temporary review link…';
+ const button=$('shareYouTubeBtn'),output=$('youtubeShareStatus'),meta=youtubeAnalysis;
+ if(!meta){output.textContent='Analyze a YouTube video first.';return;}
+ const op=reviewState.start('youtube-share');button.disabled=true;output.textContent='Creating a temporary review link…';
  try{
-  const payload={source:'YouTube',sourceUrl:youtubeAnalysis.sourceUrl,analysisText:youtubeAnalysis.outputText,analysisModel:youtubeAnalysis.model,analysisMode:youtubeAnalysis.analysisMode,frames:[]};
-  const response=await fetch('/api/reviews',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
-  const data=await response.json();if(!response.ok)throw Error(data.error||'Could not create a review link.');
-  const link=`${location.origin}${data.url}`;
-  try{await navigator.clipboard.writeText(link);output.textContent=`ChatGPT review link copied. It expires in 30 minutes: ${link}`;}
-  catch{output.textContent=`Review link created (expires in 30 minutes): ${link}`;}
-  const anchor=document.createElement('a');anchor.href=data.url;anchor.target='_blank';anchor.rel='noopener noreferrer';anchor.textContent=' Open review page';output.append(anchor);
- }catch(error){output.textContent=error.message||'Could not create a review link.';}
- finally{button.disabled=false;}
+  const payload={source:'YouTube',sourceUrl:meta.sourceUrl,analysisText:meta.outputText,analysisModel:meta.model,analysisMode:meta.analysisMode,frames:[]};
+  const response=await fetch('/api/reviews',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload),signal:op.controller.signal});
+  if(reviewState.valid(op))await finishShare(op,button,output,response);
+ }catch(error){if(reviewState.valid(op))output.textContent=error.message||'Could not create a review link.';}
+ finally{if(reviewState.finish(op))button.disabled=false;}
 });
 $('shareBtn').addEventListener('click',async()=>{
- const button=$('shareBtn'),output=$('shareStatus');
- if(!analysisMeta||!selectedFrames.length){output.textContent='Analyze a video first.';return;}
- button.disabled=true;output.textContent='Preparing selected frames and creating a temporary review link…';
+ const button=$('shareBtn'),output=$('shareStatus'),meta=analysisMeta?{...analysisMeta}:null,samples=selectedFrames.slice(0,40);
+ if(!meta||!samples.length){output.textContent='Analyze a video first.';return;}
+ const op=reviewState.start('frame-share');button.disabled=true;output.textContent='Preparing selected frames and creating a temporary review link…';
  try{
-  const sourceUrl=/^https:\/\/(?:www\.)?(?:x\.com|twitter\.com)\//i.test(analysisMeta.source)?analysisMeta.source:'';
-  const payload={source:safeSourceLabel(analysisMeta.source),sourceUrl,sourceContext:analysisMeta.sourceContext||'',analysisText:analysisMeta.geminiAnalysis||'',analysisModel:analysisMeta.analysisModel||'',duration:analysisMeta.duration,sampledFrames:analysisMeta.sampledFrames,frames:await Promise.all(selectedFrames.slice(0,40).map(async frame=>({timeSeconds:frame.time,displayTime:formatTime(frame.time),score:frame.score,imageData:await blobDataUrl(frame.blob)})))};
-  const response=await fetch('/api/reviews',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
-  const data=await response.json();if(!response.ok)throw Error(data.error||'Could not create a review link.');
-  const link=`${location.origin}${data.url}`;
-  try{await navigator.clipboard.writeText(link);output.textContent=`ChatGPT review link copied. It expires in 30 minutes: ${link}`;}
-  catch{output.textContent=`Review link created (expires in 30 minutes): ${link}`;}
-  const anchor=document.createElement('a');anchor.href=data.url;anchor.target='_blank';anchor.rel='noopener noreferrer';anchor.textContent=' Open review page';output.append(anchor);
- }catch(error){output.textContent=error.message||'Could not create a review link.';}
- finally{button.disabled=false;}
+  const sourceUrl=/^https:\/\/(?:www\.)?(?:x\.com|twitter\.com)\//i.test(meta.source)?meta.source:'';
+  const rows=await Promise.all(samples.map(async frame=>({timeSeconds:frame.time,score:frame.score,imageData:await blobDataUrl(frame.blob)})));
+  if(!reviewState.valid(op))return;
+  const payload={source:safeSourceLabel(meta.source),sourceUrl,sourceContext:meta.sourceContext||'',analysisText:meta.geminiAnalysis||'',analysisModel:meta.analysisModel||'',duration:meta.duration,sampledFrames:meta.sampledFrames,frames:rows};
+  const response=await fetch('/api/reviews',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload),signal:op.controller.signal});
+  if(reviewState.valid(op))await finishShare(op,button,output,response);
+ }catch(error){if(reviewState.valid(op))output.textContent=error.message||'Could not create a review link.';}
+ finally{if(reviewState.finish(op))button.disabled=false;}
 });
-$('jsonBtn').addEventListener('click',()=>{const payload={...analysisMeta,source:safeSourceLabel(analysisMeta.source),frames:frames.map(({time,score})=>({timeSeconds:time,displayTime:formatTime(time),visualChangeScore:score}))};download(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),'video-bridge-review.json');});
-$('contactBtn').addEventListener('click',async()=>{const imgs=[...$('frames').querySelectorAll('img')];const cols=3,cellW=320,cellH=205,rows=Math.ceil(imgs.length/cols),c=document.createElement('canvas');c.width=cols*cellW;c.height=rows*cellH;const x=c.getContext('2d');x.fillStyle='#0b1220';x.fillRect(0,0,c.width,c.height);for(let i=0;i<imgs.length;i++){const im=imgs[i];const xx=(i%cols)*cellW,yy=Math.floor(i/cols)*cellH;x.drawImage(im,xx,yy,cellW,180);x.fillStyle='#fff';x.font='14px sans-serif';x.fillText(im.alt,xx+8,yy+198);}c.toBlob(b=>{if(b)download(b,'video-bridge-contact-sheet.jpg');},'image/jpeg',.9);});
+$('jsonBtn').addEventListener('click',()=>{if(!analysisMeta)return;const payload={...analysisMeta,source:safeSourceLabel(analysisMeta.source),frames:frames.map(({time,score})=>({timeSeconds:time,displayTime:formatTime(time),visualChangeScore:score}))};download(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),'video-bridge-review.json');});
+$('contactBtn').addEventListener('click',async()=>{const imgs=[...$('frames').querySelectorAll('img')];if(!imgs.length)return;const cols=3,cellW=320,cellH=205,rows=Math.ceil(imgs.length/cols),c=document.createElement('canvas');c.width=cols*cellW;c.height=rows*cellH;const x=c.getContext('2d');x.fillStyle='#0b1220';x.fillRect(0,0,c.width,c.height);for(let i=0;i<imgs.length;i++){const im=imgs[i];const xx=(i%cols)*cellW,yy=Math.floor(i/cols)*cellH;if(im.naturalWidth&&im.naturalHeight){const rect=fitRect(im.naturalWidth,im.naturalHeight,cellW,180);x.drawImage(im,xx+rect.x,yy+rect.y,rect.w,rect.h);}x.fillStyle='#fff';x.font='14px sans-serif';x.fillText(im.alt,xx+8,yy+198);}c.toBlob(b=>{if(b)download(b,'video-bridge-contact-sheet.jpg');},'image/jpeg',.9);});
 $('windowReviewForm').addEventListener('submit',async event=>{
  event.preventDefault();
  if(loadBtn.disabled){$('windowReviewStatus').textContent='Wait for the current analysis to finish.';return;}

@@ -1,5 +1,5 @@
-import {approvedOriginalDestination} from './frame-core.js?v=1.5.56';
-import {playerSharePath} from './public-embed.js?v=1.5.56';
+import {approvedOriginalDestination} from './frame-core.js?v=1.5.57';
+import {playerSharePath} from './public-embed.js?v=1.5.57';
 
 // Navigation is local and canonical; it never calls a provider or analysis API.
 export function watchDestination(raw){

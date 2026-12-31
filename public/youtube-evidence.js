@@ -1,3 +1,4 @@
+import {canonicalYouTubeSource} from './youtube-source.js?v=1.5.57';
 // The model's timestamps are approximate suggestions, not verified events.
 // Only link canonical source URLs returned by Video Bridge; never link URLs
 // or arbitrary HTML supplied by a model.
@@ -5,6 +6,7 @@ export function youtubeEvidenceLinks(sourceUrl, outputText) {
   let source;
   try { source = new URL(sourceUrl); } catch { return []; }
   const id = source.searchParams.get('v');
+  try{if(canonicalYouTubeSource(sourceUrl,{httpsOnly:true})!==sourceUrl)return [];}catch{return [];}
   if (source.origin !== 'https://www.youtube.com' || source.pathname !== '/watch' ||
       source.username || source.password || !/^[A-Za-z0-9_-]{11}$/.test(id || '')) return [];
   const links = [];
@@ -37,16 +39,7 @@ export function parseViewerTime(value) {
   const seconds=parts.reduce((n,v)=>n*60+v,0);
   return Number.isSafeInteger(seconds)&&seconds>=0&&seconds<=43200?seconds:null;
 }
-export function canonicalOrdinaryYouTubeUrl(url) {
-  let source;
-  try{source=new URL(String(url).trim());}catch{throw Error('Paste a public YouTube video link first.');}
-  const host=source.hostname.toLowerCase().replace(/^www\./,'');
-  if(source.protocol!=='https:'||source.username||source.password||!['youtube.com','m.youtube.com','youtu.be','music.youtube.com'].includes(host))throw Error('Paste a public HTTPS YouTube video link first.');
-  const id=host==='youtu.be'?source.pathname.slice(1):source.pathname==='/watch'?source.searchParams.get('v'):null;
-  if(!/^[A-Za-z0-9_-]{11}$/.test(id||''))throw Error('Use an ordinary public YouTube video link, not a Shorts or playlist page.');
-  const canonical=new URL('https://www.youtube.com/watch');canonical.searchParams.set('v',id);
-  return canonical.href;
-}
+export function canonicalOrdinaryYouTubeUrl(url) { return canonicalYouTubeSource(url,{ordinary:true,httpsOnly:true}); }
 export function buildEvidenceWindowRequest(url,start,end,duration,claim='') {
   const canonical=canonicalOrdinaryYouTubeUrl(url);
   const startSeconds=parseViewerTime(start),endSeconds=parseViewerTime(end),referenceDurationSeconds=parseViewerTime(duration);
