@@ -28,7 +28,7 @@ test('job API returns promptly, then exposes completion or honest failure withou
   const url = base+'/api/analyze-youtube/jobs';
   const post = (source,settings={}) => realFetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:source,...settings})});
   const health = await (await realFetch(base+'/api/health')).json();
-  assert.equal(health.version,'1.5.26');
+  assert.equal(health.version,'1.5.27');
   assert.equal(health.revision,'a'.repeat(40));
   assert.ok(health.features.includes('youtube-analysis-jobs'));
   assert.ok(health.features.includes('youtube-sampled-visual-frames'));
@@ -126,8 +126,8 @@ test('job API returns promptly, then exposes completion or honest failure withou
   assert.match(markup,/id="windowReviewForm"/);
   assert.match(markup,/id="plannedReviewForm"/);
   assert.match(markup,/id="plannedExampleBtn"/);
-  assert.match(markup,/app\.js\?v=1\.5\.26/);
-  assert.match(markup,/style\.css\?v=1\.5\.26/);
+  assert.match(markup,/app\.js\?v=1\.5\.27/);
+  assert.match(markup,/style\.css\?v=1\.5\.27/);
   assert.match(markup,/id="plannedCoverageChart"/);
   assert.match(markup,/id="plannedReviewResult" class="planned-result" hidden/);
   assert.match(markup,/id="windowReviewBtn"/);
@@ -137,12 +137,12 @@ test('job API returns promptly, then exposes completion or honest failure withou
   const helper = await realFetch(base+'/youtube-evidence.js');
   assert.equal(helper.status,200);
   assert.equal(helper.headers.get('cache-control'),'no-cache');
-  const script=await realFetch(base+'/app.js?v=1.5.26');
+  const script=await realFetch(base+'/app.js?v=1.5.27');
   assert.equal(script.headers.get('cache-control'),'no-cache');
-  assert.match(await script.text(),/youtube-evidence\.js\?v=1\.5\.26/);
+  assert.match(await script.text(),/youtube-evidence\.js\?v=1\.5\.27/);
   const worker=await realFetch(base+'/sw.js');
   assert.equal(worker.headers.get('cache-control'),'no-cache');
-  assert.match(await worker.text(),/app\.js\?v=1\.5\.26/);
+  assert.match(await worker.text(),/app\.js\?v=1\.5\.27/);
   assert.match(helper.headers.get('content-type'),/javascript/);
   const review = await realFetch(base+'/api/reviews',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
     sourceUrl:'https://youtu.be/jNQXAC9IVRw',frames:[],analysisMode:'sampled-visual-frames',analysisText:'- **00:05:** <script>alert(1)</script>'

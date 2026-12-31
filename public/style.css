@@ -37,3 +37,5 @@
 .public-embed-frame.widget{height:650px;max-height:80vh}
 .embed-widget-body{background:transparent;padding:0;margin:0}#providerWidget{max-width:100%;overflow:hidden}#providerWidget a{color:#8cbcff}
 #publicCloseBtn{margin-top:12px}
+.rebuild-video{display:block;width:100%;max-width:720px;aspect-ratio:16/9;background:#000;border-radius:12px}
+#rebuiltWrap,#sourceWrap{margin-top:18px}
