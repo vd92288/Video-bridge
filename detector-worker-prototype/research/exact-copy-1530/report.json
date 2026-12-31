@@ -1,0 +1,272 @@
+{
+  "scheduled_attempts": 20,
+  "passed": 14,
+  "failed": 6,
+  "not_attempted": 5,
+  "google_requests": 0,
+  "notes": "Initial 10 actual staging checks (health, 7 full source fetches, 2 range succeeds); 5 range checks on unverified baseline were skipped not attempted. Apollo prefix recheck passed and full diagnostic returned masked upstream 429, then stopped Wikimedia access for this pass. 3 publisher metadata eligibility checks: 2 exact silent MP4 verified, comet rejected audio track before full fetch. v1.5.61 stage exact ff1d00511e246ccf58d92ab9186fef6abd33cb2e verified; two new exact suffix checks passed, UI unsupported social copy rejected, actual two browser exact downloads verified SHA-256 same as source. No audio, no encoding or additional paid services. Historical Commons public-domain OGV sources not enabled while upstream throttling. No claim of universal social link download.",
+  "browser_downloads": {
+    "aurora": {
+      "sha256": "2759ef0ccdd82b473ef2ee01bf7ec8637444ad704b66e58080535321f45f1e49",
+      "bytes": 11649596,
+      "matched_source": true
+    },
+    "jets": {
+      "sha256": "74cf0ccb47cc9925d6f62ebe8c8fe3ef92a86826605294b28aca7608a7d3bf88",
+      "bytes": 825375,
+      "matched_source": true
+    }
+  },
+  "commit": "ff1d00511e246ccf58d92ab9186fef6abd33cb2e",
+  "results": {
+    "range-nasa.json": {
+      "name": "range-nasa",
+      "pass": true,
+      "data": {
+        "http": 206,
+        "mime": "video/mp4",
+        "range": "bytes 4185662-4189757/4189758",
+        "exact_tail": true
+      }
+    },
+    "fingerprint.json": {
+      "name": "fingerprint",
+      "pass": true,
+      "data": {
+        "ok": true,
+        "version": "1.5.60",
+        "youtubeModel": "gemini-3.5-flash-lite",
+        "revision": "1b4340419cc5ed6ddbeafac5c35a25a97ac2e3a4",
+        "features": [
+          "direct-video-url",
+          "local-frame-analysis",
+          "supplied-frame-authenticity",
+          "public-embed-player",
+          "youtube-gemini-analysis",
+          "youtube-analysis-jobs",
+          "youtube-sampled-visual-frames",
+          "x-api-video-resolution",
+          "gemini-frame-interpretation"
+        ],
+        "geminiConfigured": true,
+        "xApiConfigured": false
+      }
+    },
+    "range-apollo8.json": {
+      "name": "range-apollo8",
+      "pass": false,
+      "data": {
+        "error": "HTTP Error 400: Bad Request"
+      }
+    },
+    "jets-live-range.json": {
+      "http": 206,
+      "range": "bytes 821279-825374/825375",
+      "mime": "video/mp4",
+      "exact_tail": true,
+      "pass": true
+    },
+    "full-boat.json": {
+      "name": "full-boat",
+      "pass": true,
+      "data": {
+        "http": 200,
+        "mime": "video/mp4",
+        "bytes": 11219441,
+        "sha256": "32aed6052fda93ccabc8bfefab85cbe139860cf599f2d7816bdd216a5ae24c76",
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 1280,
+              "height": 720,
+              "avg_frame_rate": "30/1",
+              "duration": "18.400000",
+              "nb_frames": "552"
+            }
+          ],
+          "format": {
+            "duration": "18.400000"
+          }
+        },
+        "source": {
+          "id": "boat",
+          "url": "https://usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/video/boat_near_sacramento.mp4",
+          "sha256": "32aed6052fda93ccabc8bfefab85cbe139860cf599f2d7816bdd216a5ae24c76",
+          "mime": "video/mp4"
+        }
+      }
+    },
+    "full-tich1900.json": {
+      "name": "full-tich1900",
+      "pass": false,
+      "data": {
+        "error": "HTTP Error 400: Bad Request"
+      }
+    },
+    "full-magic1900.json": {
+      "name": "full-magic1900",
+      "pass": false,
+      "data": {
+        "error": "HTTP Error 400: Bad Request"
+      }
+    },
+    "range-impact1984.json": {
+      "name": "range-impact1984",
+      "pass": false,
+      "data": {
+        "error": "HTTP Error 400: Bad Request"
+      }
+    },
+    "range-tich1900.json": {
+      "name": "range-tich1900",
+      "pass": false,
+      "data": {
+        "error": "HTTP Error 400: Bad Request"
+      }
+    },
+    "full-impact1984.json": {
+      "name": "full-impact1984",
+      "pass": false,
+      "data": {
+        "error": "HTTP Error 400: Bad Request"
+      }
+    },
+    "aurora-source.json": {
+      "id": "aurora",
+      "url": "https://assets.science.nasa.gov/content/dam/science/missions/hubble/releases/2016/06/STScI-01EVSGTFYCRMVKN1QV11K6Y3SC.mp4",
+      "reference": "https://science.nasa.gov/asset/hubble/hubble-time-lapse-of-aurora-on-jupiter-june-2-2016/",
+      "sha256": "2759ef0ccdd82b473ef2ee01bf7ec8637444ad704b66e58080535321f45f1e49",
+      "bytes": 11649596,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "width": 1280,
+            "height": 720,
+            "avg_frame_rate": "25/1",
+            "duration": "10.680000",
+            "nb_frames": "268"
+          }
+        ],
+        "format": {
+          "duration": "10.680000"
+        }
+      },
+      "credit": "NASA, ESA, and J. Nichols (University of Leicester)",
+      "publisher_download": true
+    },
+    "range-fair1939.json": {
+      "name": "range-fair1939",
+      "pass": false,
+      "data": {
+        "error": "HTTP Error 400: Bad Request"
+      }
+    },
+    "jets-source.json": {
+      "id": "jets",
+      "url": "https://assets.science.nasa.gov/content/dam/science/missions/hubble/releases/2011/08/STScI-01EVSKTX4WTB0KWFS6YEVB82EV.mp4",
+      "reference": "https://science.nasa.gov/asset/hubble/time-lapse-of-hh-2-jets/",
+      "sha256": "74cf0ccb47cc9925d6f62ebe8c8fe3ef92a86826605294b28aca7608a7d3bf88",
+      "bytes": 825375,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "width": 1280,
+            "height": 720,
+            "avg_frame_rate": "743/25",
+            "duration": "4.003365",
+            "nb_frames": "119"
+          }
+        ],
+        "format": {
+          "duration": "4.003365"
+        }
+      },
+      "credit": "NASA, ESA, P. Hartigan (Rice University), and G. Bacon (STScI)",
+      "publisher_download": true
+    },
+    "range-boat.json": {
+      "name": "range-boat",
+      "pass": true,
+      "data": {
+        "http": 206,
+        "mime": "video/mp4",
+        "range": "bytes 11215345-11219440/11219441",
+        "exact_tail": true
+      }
+    },
+    "aurora-live-range.json": {
+      "http": 206,
+      "range": "bytes 11645500-11649595/11649596",
+      "mime": "video/mp4",
+      "exact_tail": true,
+      "pass": true
+    },
+    "full-apollo8.json": {
+      "name": "full-apollo8",
+      "pass": false,
+      "data": {
+        "error": "HTTP Error 400: Bad Request"
+      }
+    },
+    "full-fair1939.json": {
+      "name": "full-fair1939",
+      "pass": false,
+      "data": {
+        "error": "HTTP Error 400: Bad Request"
+      }
+    },
+    "range-magic1900.json": {
+      "name": "range-magic1900",
+      "pass": false,
+      "data": {
+        "error": "HTTP Error 400: Bad Request"
+      }
+    },
+    "full-nasa.json": {
+      "name": "full-nasa",
+      "pass": true,
+      "data": {
+        "http": 200,
+        "mime": "video/mp4",
+        "bytes": 4189758,
+        "sha256": "8a547a7a6f81f30070a5b86f7d1cb20259ac7ef3d890a881916d0b4af0c6e19c",
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 1280,
+              "height": 720,
+              "avg_frame_rate": "30000/1001",
+              "duration": "12.178833",
+              "nb_frames": "365"
+            }
+          ],
+          "format": {
+            "duration": "12.178833"
+          }
+        },
+        "source": {
+          "id": "nasa",
+          "url": "https://assets.science.nasa.gov/content/dam/science/missions/hubble/releases/2020/10/STScI-01EVS1ECHP2BTC1EMVJQ12QXHE.mp4",
+          "sha256": "8a547a7a6f81f30070a5b86f7d1cb20259ac7ef3d890a881916d0b4af0c6e19c",
+          "mime": "video/mp4"
+        }
+      }
+    }
+  }
+}
