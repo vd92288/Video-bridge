@@ -1,0 +1,354 @@
+{
+  "scheduled": "2026-12-31 17:30 ET",
+  "revision": "d6e01acf7843e54e4a7d96f5f4c44674354761e2",
+  "tree": "0c145c206ac5b2a3451a4900297e22df7f3b74be",
+  "production_main": "79d4702993549fbc41df290c314ab2ebec50440d",
+  "source": {
+    "id": "webborbit",
+    "page": "https://science.nasa.gov/asset/webb/james-webb-space-telescope-orbit/",
+    "source": "https://assets.science.nasa.gov/content/dam/science/missions/webb/outreach/migrated/2021/STScI-01F51C830AK9E5BJE0C3K99X1S.mp4",
+    "credit": "NASA-GSFC",
+    "size": 36232936,
+    "etag": "\"228dee8-63c5f6406f080\"",
+    "handlers": [
+      "vide"
+    ],
+    "box_types": [
+      "ftyp",
+      "moov",
+      "uuid",
+      "free",
+      "mdat"
+    ],
+    "silent": true,
+    "sha256": "df69857ec0b5feec5ae586b07acd88023915ae51469aac661b67e513f9c2581e",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080,
+          "duration": "19.450000",
+          "nb_frames": "1167"
+        }
+      ],
+      "format": {
+        "duration": "19.450000"
+      }
+    }
+  },
+  "code_regression": {
+    "passed": 233,
+    "total": 233
+  },
+  "provider_calls": 0,
+  "checks": [
+    {
+      "name": "S01-NASA-media-use-policy",
+      "pass": true,
+      "detail": {
+        "source": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "finding": "NASA generally permits educational and informational use of NASA material, acknowledges NASA attribution, does not grant reuse rights for third-party material."
+      }
+    },
+    {
+      "name": "S02-Apollo8-publisher-disclosure",
+      "pass": true,
+      "detail": {
+        "page": "https://science.nasa.gov/resource/apollo-8-airborne-tracking/",
+        "credit": "NASA/JSC",
+        "disclosure": "Silent video",
+        "download": "one official original MP4"
+      }
+    },
+    {
+      "name": "S03-Apollo8-track-preflight-exclusion",
+      "pass": true,
+      "detail": {
+        "id": "apollo8",
+        "page": "https://science.nasa.gov/resource/apollo-8-airborne-tracking/",
+        "source": "https://assets.science.nasa.gov/content/dam/science/psd/lunar-science/2023/09/T803064_APOLLO-08-AIRBORNE-TRACKING_orig.mp4",
+        "credit": "NASA/JSC",
+        "size": 90229076,
+        "etag": "\"560c954-624d5ac24f0c0\"",
+        "handlers": [
+          "vide",
+          "soun"
+        ],
+        "box_types": [
+          "ftyp",
+          "moov",
+          "uuid",
+          "free",
+          "mdat"
+        ],
+        "silent": false
+      }
+    },
+    {
+      "name": "S04-Apollo11-publisher-disclosure",
+      "pass": true,
+      "detail": {
+        "page": "https://science.nasa.gov/resource/apollo-11-launch/",
+        "credit": "NASA",
+        "disclosure": "Apollo 11 Launch (no audio) named download"
+      }
+    },
+    {
+      "name": "S05-Apollo11-track-preflight-exclusion",
+      "pass": true,
+      "detail": {
+        "id": "apollo11",
+        "page": "https://science.nasa.gov/resource/apollo-11-launch/",
+        "source": "https://assets.science.nasa.gov/content/dam/science/psd/lunar-science/2023/09/NHQ_07_16_1969_Apollo_11_Launch_HD__No_Audio__orig.mp4",
+        "credit": "NASA",
+        "size": 26407190,
+        "etag": "\"192f116-624d5ac066c40\"",
+        "handlers": [
+          "vide",
+          "soun"
+        ],
+        "box_types": [
+          "ftyp",
+          "moov",
+          "mdat"
+        ],
+        "silent": false
+      }
+    },
+    {
+      "name": "S06-Pluto-third-party-credit-exclusion",
+      "pass": true,
+      "detail": {
+        "page": "https://science.nasa.gov/resource/close-up-of-plutos-surface/",
+        "credit": "NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute",
+        "decision": "Not NASA-only; no file fetched"
+      }
+    },
+    {
+      "name": "S07-Curiosity-credit-and-variants-exclusion",
+      "pass": true,
+      "detail": {
+        "page": "https://science.nasa.gov/resource/curiosity-working-its-arm/",
+        "credit": "NULL in credit row, NASA/JPL-Caltech in description",
+        "decision": "Not NASA-only and several MP4 variants; no file fetched"
+      }
+    },
+    {
+      "name": "S08-Webb-orbit-publisher-disclosure",
+      "pass": true,
+      "detail": {
+        "page": "https://science.nasa.gov/asset/webb/james-webb-space-telescope-orbit/",
+        "credit": "Video: NASA-GSFC",
+        "disclosure": "Captions: No Audio, one Video: 1920 \u00d7 1080, 60 FPS MP4; separate audio-description rendition excluded"
+      }
+    },
+    {
+      "name": "S09-Webb-orbit-silent-structure",
+      "pass": true,
+      "detail": {
+        "id": "webborbit",
+        "page": "https://science.nasa.gov/asset/webb/james-webb-space-telescope-orbit/",
+        "source": "https://assets.science.nasa.gov/content/dam/science/missions/webb/outreach/migrated/2021/STScI-01F51C830AK9E5BJE0C3K99X1S.mp4",
+        "credit": "NASA-GSFC",
+        "size": 36232936,
+        "etag": "\"228dee8-63c5f6406f080\"",
+        "handlers": [
+          "vide"
+        ],
+        "box_types": [
+          "ftyp",
+          "moov",
+          "uuid",
+          "free",
+          "mdat"
+        ],
+        "silent": true
+      }
+    },
+    {
+      "name": "S10-Webb-orbit-independent-file",
+      "pass": true,
+      "detail": {
+        "id": "webborbit",
+        "page": "https://science.nasa.gov/asset/webb/james-webb-space-telescope-orbit/",
+        "source": "https://assets.science.nasa.gov/content/dam/science/missions/webb/outreach/migrated/2021/STScI-01F51C830AK9E5BJE0C3K99X1S.mp4",
+        "credit": "NASA-GSFC",
+        "size": 36232936,
+        "etag": "\"228dee8-63c5f6406f080\"",
+        "handlers": [
+          "vide"
+        ],
+        "box_types": [
+          "ftyp",
+          "moov",
+          "uuid",
+          "free",
+          "mdat"
+        ],
+        "silent": true,
+        "sha256": "df69857ec0b5feec5ae586b07acd88023915ae51469aac661b67e513f9c2581e",
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 1920,
+              "height": 1080,
+              "duration": "19.450000",
+              "nb_frames": "1167"
+            }
+          ],
+          "format": {
+            "duration": "19.450000"
+          }
+        }
+      }
+    },
+    {
+      "name": "S11-stage-fingerprint",
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "version": "1.5.65",
+        "youtubeModel": "gemini-3.5-flash-lite",
+        "revision": "d6e01acf7843e54e4a7d96f5f4c44674354761e2",
+        "features": [
+          "direct-video-url",
+          "usgs-publisher-original",
+          "usgs-streamed-original",
+          "usgs-original-playback",
+          "nasa-publisher-original",
+          "local-frame-analysis",
+          "supplied-frame-authenticity",
+          "public-embed-player",
+          "youtube-gemini-analysis",
+          "youtube-analysis-jobs",
+          "youtube-sampled-visual-frames",
+          "x-api-video-resolution",
+          "gemini-frame-interpretation"
+        ],
+        "geminiConfigured": true,
+        "xApiConfigured": false
+      }
+    },
+    {
+      "name": "S12-reject-external-page",
+      "pass": true,
+      "detail": {
+        "http": 400,
+        "response": "{\"error\":\"Enter a canonical public USGS or NASA video page.\"}"
+      }
+    },
+    {
+      "name": "S13-reject-publisher-silent-label-but-audio-track",
+      "pass": true,
+      "detail": {
+        "http": 400,
+        "response": "{\"error\":\"Expected one silent video track.\"}"
+      }
+    },
+    {
+      "name": "S14-reject-third-party-credit",
+      "pass": true,
+      "detail": {
+        "http": 400,
+        "response": "{\"error\":\"NASA-only video credit is required.\"}"
+      }
+    },
+    {
+      "name": "S15-reject-ambiguous-rendition",
+      "pass": true,
+      "detail": {
+        "http": 400,
+        "response": "{\"error\":\"NASA page has multiple or missing video renditions; select a single-source page.\"}"
+      }
+    },
+    {
+      "name": "S16-verified-dynamic-NASA-session",
+      "pass": true,
+      "detail": {
+        "http": 200,
+        "response": {
+          "size": 36232936,
+          "version": "ef9be66c68b4acffd6d4aead5b12a37c705c2b32c570e73132b6fb1f53767307",
+          "preview": false,
+          "playToken": "[ephemeral]",
+          "credit": "NASA-GSFC",
+          "provider": "NASA"
+        }
+      }
+    },
+    {
+      "name": "S17-NASA-exact-streaming-range",
+      "pass": true,
+      "detail": {
+        "http": 206,
+        "range": "bytes 10000000-10065535/36232936",
+        "bytes": 65536,
+        "sha256": "7c884ffe68eee2dbafa3b1bdae9b9d4cc2760d689f900d88d9e0fda9c870e61a",
+        "expected": "7c884ffe68eee2dbafa3b1bdae9b9d4cc2760d689f900d88d9e0fda9c870e61a"
+      }
+    },
+    {
+      "name": "S18-browser-NASA-link-credit-and-moving-playback",
+      "pass": true,
+      "detail": {
+        "page": "https://science.nasa.gov/asset/webb/james-webb-space-telescope-orbit/",
+        "credit": "NASA-GSFC",
+        "size": 36232936,
+        "initial_time": 0,
+        "played_to": 4.1024,
+        "duration": 19.45,
+        "width": 1920,
+        "height": 1080,
+        "observed": "actual Chrome showed changing rendered Webb orbit, then paused; no playback before explicit Watch and Play; verified source and media credit on page"
+      }
+    },
+    {
+      "name": "S19-browser-native-exact-NASA-download",
+      "pass": true,
+      "detail": {
+        "bytes": 36232936,
+        "sha256": "df69857ec0b5feec5ae586b07acd88023915ae51469aac661b67e513f9c2581e",
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 1920,
+              "height": 1080,
+              "duration": "19.450000",
+              "nb_frames": "1167"
+            }
+          ],
+          "format": {
+            "duration": "19.450000"
+          }
+        }
+      }
+    },
+    {
+      "name": "S20-browser-close-clears-NASA-session",
+      "pass": true,
+      "detail": {
+        "videoHidden": true,
+        "src": null,
+        "saveHidden": true,
+        "saveHref": null
+      }
+    }
+  ],
+  "result": {
+    "attempted": 20,
+    "passed": 20,
+    "failed": 0
+  }
+}
