@@ -23,12 +23,13 @@ export function parseUsgsDownload(pageHtml){
 // material; reject third-party attribution and any ambiguous rights.
 // https://www.nasa.gov/nasa-brand-center/images-and-media/
 const nasaCredit=/^(?:NASA|NASA\/(?:JSC|GSFC)|NASA-GSFC)$/i;
-const nasaDirect=raw=>{
+const nasaDirect=(raw,allowRendition=false)=>{
  const u=new URL(raw);
- if(u.protocol!=='https:'||u.hostname!=='assets.science.nasa.gov'||u.port||u.search||u.hash||u.username||u.password||raw!==u.href||!/^https:\/\/assets\.science\.nasa\.gov\/content\/dam\/science\/(?:missions|psd)\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+\.mp4$/.test(raw))throw Error('NASA download is not an approved direct MP4.');
+ if(u.protocol!=='https:'||u.hostname!=='assets.science.nasa.gov'||u.port||u.search||u.hash||u.username||u.password||raw!==u.href||!/^https:\/\/assets\.science\.nasa\.gov\/content\/dam\/science\/(?:missions|psd)\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+\.mp4(?:\/jcr:content\/renditions\/[A-Za-z0-9_.-]+\.mp4)?$/.test(raw))throw Error('NASA download is not an approved direct MP4.');
+ if(!allowRendition&&u.pathname.includes('/jcr:content/renditions/'))throw Error('NASA resource requires a direct original file.');
  return u.href;
 };
-export function parseNasaDownload(pageHtml,page){
+export function parseNasaDownload(pageHtml,page,selection=null,allowChoices=false){
  if(typeof pageHtml!=='string'||pageHtml.length>500_000||!canonicalNasaPage(page))throw Error('Invalid NASA publisher page.');
  const clean=pageHtml.replace(/<!--[^]*?-->/g,'').replace(/<script\b[^>]*>[^]*?<\/script>/gi,'').replace(/<style\b[^>]*>[^]*?<\/style>/gi,'');
  const resource=new URL(page).pathname.startsWith('/resource/');
@@ -37,7 +38,7 @@ export function parseNasaDownload(pageHtml,page){
  if(articles.length!==1||!articles[0][0].startsWith('<article')||!articles[0][0].split('>')[0].includes('type-'+type))throw Error('NASA page does not have one recognized media article.');
  const article=articles[0][1];
  if(/\b(?:copyright(?:ed)?|all rights reserved|used with permission|courtesy of|licensed under)\b/i.test(asText(article)))throw Error('NASA page contains an additional rights or attribution notice.');
- let credit,source;
+ let credit,source,variant=null,quality=null;
  if(resource){
   const credits=[...article.matchAll(/<span>Credit<\/span>\s*<\/th>\s*<td>\s*<span>([^<]+)<\/span>/gi)];
   if(credits.length!==1||!nasaCredit.test(asText(credits[0][1])))throw Error('NASA-only publisher credit is required.');
@@ -59,13 +60,28 @@ export function parseNasaDownload(pageHtml,page){
   if(!/<div class="padding-top-2 stma-download-name">Captions: No Audio<\/div>/i.test(list))throw Error('NASA page must explicitly identify this video as silent.');
   const rows=[...list.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map(x=>x[1]);
   const videoRows=rows.filter(x=>/<div class="padding-top-2 stma-download-name">Video: [^<]+<\/div>/i.test(x));
-  if(videoRows.length!==1)throw Error('NASA page has multiple or missing video renditions; select a single-source page.');
-  const mp4=[...videoRows[0].matchAll(/<a href="([^"]+\.mp4)"[^>]*>/gi)];
-  if(mp4.length!==1)throw Error('NASA page must identify one video MP4 download.');
-  source=nasaDirect(mp4[0][1]);
+  if(videoRows.length<1||videoRows.length>8)throw Error('NASA page has too many or missing video renditions.');
+  const options=videoRows.map(row=>{
+   const label=/<div class="padding-top-2 stma-download-name">Video: (\d{2,4} × \d{2,4}, \d{1,3}(?:\.\d{1,3})? FPS)<\/div>/i.exec(row)?.[1];
+   const mp4=[...row.matchAll(/<a href="([^"]+\.mp4)"[^>]*>/gi)];
+   if(!label||mp4.length!==1)throw Error('NASA video rendition is ambiguous.');
+   const src=nasaDirect(mp4[0][1],true);
+   return {source:src,label,id:createHash('sha256').update(JSON.stringify([page,label,src])).digest('hex')};
+  });
+  if(new Set(options.map(v=>v.source)).size!==options.length||new Set(options.map(v=>v.label)).size!==options.length)throw Error('NASA video renditions are ambiguous.');
+  if(options.length>1&&!selection){
+   if(!allowChoices)throw Error('NASA offers multiple video renditions. Verify and choose one explicitly.');
+   return {provider:'NASA',credit,choices:options.map(({id,label})=>({id,label}))};
+  }
+  const chosen=selection?options.find(v=>v.id===selection):options[0];
+  if(!chosen)throw Error('Publisher rendition changed. Verify and select again.');
+  source=chosen.source;
+  if(selection){variant=chosen.id;quality=chosen.label;}
  }
- return {source,credit,provider:'NASA'};
+ if(selection&&!variant)throw Error('Unexpected publisher rendition selection.');
+ return {source,credit,provider:'NASA',...(variant?{variant,quality}:{})};
 }
+
 function boxes(buf,start=0,end=buf.length){
  const result=[];let off=start;
  while(off<end){
@@ -101,7 +117,7 @@ export async function inspectUsgsOriginal(raw,request,signal,onError,max=MAX_PUB
  if(!canonicalUsgsPage(raw))throw Error('Enter a canonical public USGS video page.');
  return inspectPublisherOriginal(raw,request,signal,onError,max);
 }
-export async function inspectPublisherOriginal(raw,request,signal,onError,max=MAX_PUBLISHER_BYTES){
+export async function inspectPublisherOriginal(raw,request,signal,onError,max=MAX_PUBLISHER_BYTES,selection=null,allowChoices=false){
  const page=canonicalPublisherPage(raw);if(!page)throw Error('Enter a canonical public USGS or NASA video page.');
  const get=async(url,range=null,etag=null)=>{
   if(signal?.aborted)throw Error('Copy cancelled.');
@@ -113,7 +129,9 @@ export async function inspectPublisherOriginal(raw,request,signal,onError,max=MA
  const pageResponse=await get(page);
  if(!(pageResponse.headers['content-type']||'').toLowerCase().startsWith('text/html')){pageResponse.destroy();throw Error('Publisher page is not HTML.');}
  const html=(await boundedBody(pageResponse,500_000)).toString('utf8');
- const identity=canonicalUsgsPage(page)?{source:parseUsgsDownload(html),credit:'USGS',provider:'USGS'}:parseNasaDownload(html,page);
+ if(selection&&canonicalUsgsPage(page))throw Error('USGS does not accept rendition selection.');
+ const identity=canonicalUsgsPage(page)?{source:parseUsgsDownload(html),credit:'USGS',provider:'USGS'}:parseNasaDownload(html,page,selection,allowChoices);
+ if(identity.choices)return {...identity,page};
  const {source}=identity;
  let total=null,etag=null;
  const range=async(start,end)=>{
@@ -161,8 +179,8 @@ export async function fetchUsgsOriginal(raw,request,signal,onError){
  if(!canonicalUsgsPage(raw))throw Error('Enter a canonical public USGS video page.');
  return fetchPublisherOriginal(raw,request,signal,onError);
 }
-export async function fetchPublisherOriginal(raw,request,signal,onError){
- const info=await inspectPublisherOriginal(raw,request,signal,onError);
+export async function fetchPublisherOriginal(raw,request,signal,onError,selection=null){
+ const info=await inspectPublisherOriginal(raw,request,signal,onError,MAX_PUBLISHER_BYTES,selection);
  const full=await openUsgsOriginal(info,request,signal,onError);
  const bytes=await boundedBody(full,MAX_PUBLISHER_BYTES,info.total);
  return {source:info.source,page:info.page,provider:info.provider,credit:info.credit,bytes,sha256:createHash('sha256').update(bytes).digest('hex')};

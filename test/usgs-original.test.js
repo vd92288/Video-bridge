@@ -177,3 +177,46 @@ test('new publisher native link carries only verified version and playback token
  assert.equal(verifiedDownloadLink(nasaPage,{size:36000000,version}),'/api/publisher-download?'+new URLSearchParams({source:nasaPage,version}));
  assert.equal(verifiedPlaybackLink({provider:'NASA',playToken}),'/api/publisher-play?token='+playToken);
 });
+
+const secondSource=nasaSource+'/jcr:content/renditions/720.mp4';
+const secondRow='<li><div class="padding-top-2 stma-download-name">Video: 1280 × 720, 60 FPS</div><a href="'+secondSource+'">Download</a></li>';
+test('NASA publishes distinct resolutions, no implicit downgrade and no direct URL choice',()=>{
+ const html=nasaAsset('Video: NASA-GSFC',nasaSource,'Captions: No Audio',secondRow);
+ assert.throws(()=>parseNasaDownload(html,nasaPage),/choose one explicitly/);
+ const listed=parseNasaDownload(html,nasaPage,null,true);
+ assert.equal(listed.choices.length,2);
+ assert.deepEqual(listed.choices.map(x=>x.label),['1920 × 1080, 60 FPS','1280 × 720, 60 FPS']);
+ assert.ok(listed.choices.every(c=>/^[a-f0-9]{64}$/.test(c.id)&&!('source' in c)));
+ const chosen=parseNasaDownload(html,nasaPage,listed.choices[1].id,true);
+ assert.equal(chosen.source,secondSource);assert.equal(chosen.quality,listed.choices[1].label);
+ assert.throws(()=>parseNasaDownload(html,nasaPage,secondSource,true),/changed/);
+ assert.throws(()=>parseNasaDownload(html.replace('720.mp4','new.mp4'),nasaPage,listed.choices[1].id,true),/changed/);
+});
+test('NASA options discovery does not touch media, and an unknown selection cannot touch media',async()=>{
+ const html=nasaAsset('Video: NASA-GSFC',nasaSource,'Captions: No Audio',secondRow);
+ let reqs=0;const request=async(url)=>{assert.equal(url,nasaPage);reqs++;const r=Readable.from([Buffer.from(html)]);r.statusCode=200;r.headers={'content-type':'text/html'};return r;};
+ const info=await inspectPublisherOriginal(nasaPage,request,null,err,MAX_STREAM_BYTES,null,true);
+ assert.equal(reqs,1);assert.equal(info.choices.length,2);assert.equal(info.total,undefined);
+ await assert.rejects(inspectPublisherOriginal(nasaPage,request,null,err,MAX_STREAM_BYTES,'a'.repeat(64),true),/changed/);
+ assert.equal(reqs,2);
+});
+test('NASA chosen resolution only requests that exact source, checks silent metadata and binds the download link',async()=>{
+ const html=nasaAsset('Video: NASA-GSFC',nasaSource,'Captions: No Audio',secondRow);
+ const selected=parseNasaDownload(html,nasaPage,null,true).choices[1];
+ const request=async(url,range)=>{
+  if(url===nasaPage){const r=Readable.from([Buffer.from(html)]);r.statusCode=200;r.headers={'content-type':'text/html'};return r;}
+  assert.equal(url,secondSource);assert.ok(range);
+  const m=/bytes=(\d+)-(\d+)/.exec(range),a=+m[1],z=+m[2],r=Readable.from([bytes.subarray(a,z+1)]);
+  r.statusCode=206;r.headers={'content-type':'video/mp4',etag:'"stable"','content-range':`bytes ${a}-${z}/${bytes.length}`};return r;
+ };
+ const info=await inspectPublisherOriginal(nasaPage,request,null,err,MAX_STREAM_BYTES,selected.id,true);
+ assert.equal(info.variant,selected.id);
+ assert.equal(verifiedDownloadLink(nasaPage,{size:info.total,version:info.version,variant:info.variant}),'/api/publisher-download?'+new URLSearchParams({source:nasaPage,version:info.version,variant:info.variant}));
+ assert.throws(()=>verifiedDownloadLink(page,{size:info.total,version:info.version,variant:info.variant}),/rendition/);
+});
+test('NASA duplicate labels, unapproved rendition path and mixed-credit pages cannot offer selectable video',()=>{
+ for(const row of [secondRow.replace('1280 × 720','1920 × 1080'),secondRow.replace('jcr:content/renditions','evil'),secondRow.replace('720.mp4','Audio%20Description.mp4')]){
+  assert.throws(()=>parseNasaDownload(nasaAsset('Video: NASA-GSFC',nasaSource,'Captions: No Audio',row),nasaPage,null,true));
+ }
+ assert.throws(()=>parseNasaDownload(nasaAsset('Video: NASA, ESA',nasaSource,'Captions: No Audio',secondRow),nasaPage,null,true));
+});
