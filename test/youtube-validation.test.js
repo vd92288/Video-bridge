@@ -136,7 +136,7 @@ test('segment probe verifies exact ranges and results without generating time li
 });
 
 test('authenticity probe records qualitative result as ungraded, no model links',async()=>{
- const authenticityAssessment={assessment:'inconclusive',visualSummary:'Image is blurry.',cues:[],limitations:'Sparse visual samples.'};
+ const authenticityAssessment={assessment:'inconclusive',modelAssessment:'inconclusive',visualSummary:'Image is blurry.',cues:[],limitations:'Sparse visual samples.'};
  const m=mock([health,{jobId:'x'.repeat(32)},{...complete,result:{...complete.result,analysisMode:'sampled-visual-authenticity',authenticityReview:true,authenticityAssessment,provenanceStatus:'not_checked'}}]);
  const r=await validateYouTube({url,revision,durationSeconds:20,authenticityReview:true},m.dependencies);
  assert.equal(r.configurationMatched,true);assert.equal(r.content,'ungraded');assert.deepEqual(r.anchors,[]);
@@ -145,8 +145,17 @@ test('authenticity probe records qualitative result as ungraded, no model links'
 });
 test('authenticity probe rejects invalid or incompatible settings before calling server',async()=>{
  const m=mock([]);
- for(const args of [{durationSeconds:31,samplingFps:2},{durationSeconds:20,evidenceWindow:{startSeconds:0,endSeconds:4}},{durationSeconds:121},{durationSeconds:20,detail:'high'},{}]){
+ for(const args of [{durationSeconds:31,samplingFps:2},{durationSeconds:20,evidenceWindow:{startSeconds:0,endSeconds:4},evidenceClaim:'test claim'},{durationSeconds:121},{durationSeconds:20,detail:'high'},{}]){
    await assert.rejects(validateYouTube({url,revision,authenticityReview:true,...args},m.dependencies),/authenticity review/);
  }
  assert.equal(m.calls.length,0);
+});
+
+test('bounded authenticity window has an explicit scope and suppresses generated links',async()=>{
+ const evidenceWindow={startSeconds:10,endSeconds:14};
+ const authenticityAssessment={assessment:'inconclusive',modelAssessment:'inconclusive',visualSummary:'Image is blurry.',cues:[],limitations:'Sparse.'};
+ const m=mock([health,{jobId:'x'.repeat(32)},{...complete,result:{...complete.result,analysisMode:'sampled-visual-authenticity',evidenceWindow,authenticityReview:true,authenticityAssessment,provenanceStatus:'not_checked'}}]);
+ const r=await validateYouTube({url,revision,durationSeconds:180,authenticityReview:true,evidenceWindow},m.dependencies);
+ assert.equal(r.configurationMatched,true);assert.deepEqual(r.anchors,[]);assert.equal(r.content,'ungraded');
+ assert.deepEqual(JSON.parse(m.calls[1][2]).evidenceWindow,evidenceWindow);
 });

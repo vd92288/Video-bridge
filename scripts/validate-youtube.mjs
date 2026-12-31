@@ -38,7 +38,7 @@ export async function validateYouTube({ url, revision, durationSeconds = null, d
     if(durationSeconds===null)throw Error('Segment review requires a reference duration.');
     evidenceWindows=validateSegmentWindows(evidenceWindows,durationSeconds);
   }
-  if(typeof authenticityReview!=='boolean'||(authenticityReview&&(evidenceWindow!==null||evidenceClaim!==null||evidenceWindows!==null||detail!=='standard'||thinkingLevel!=='minimal'||durationSeconds===null||durationSeconds>120||(samplingFps===2&&durationSeconds>30))))throw Error('Visual authenticity review requires standard detail, minimal thinking and a reference duration of at most 120 seconds (30 seconds at 2 FPS); no other evidence mode.');
+  if(typeof authenticityReview!=='boolean'||(authenticityReview&&(evidenceClaim!==null||evidenceWindows!==null||detail!=='standard'||thinkingLevel!=='minimal'||durationSeconds===null||durationSeconds>(evidenceWindow===null?120:300)||(samplingFps===2&&durationSeconds>30))))throw Error('Visual authenticity review requires standard detail, minimal thinking and reference duration of at most 120 seconds (30 at 2 FPS or 300 for bounded 1 FPS window); no claim or multi-segment mode.');
   const expectedSegmentCoverage=evidenceWindows===null?null:segmentRequestCoverage(evidenceWindows,durationSeconds);
   const report = { requestedAuthenticityReview:authenticityReview, requestedSegmentCoverage:expectedSegmentCoverage, requestedEvidenceWindows:evidenceWindows, requestedEvidenceClaim:evidenceClaim, requestedEvidenceWindow:evidenceWindow, requestedThinkingLevel:thinkingLevel, requestedSamplingFps:samplingFps, requestedVisualDetail:detail, sourceUrl: source.href, expectedRevision: revision,
     checkedAt: new Date().toISOString(), referenceDurationSeconds: durationSeconds,
@@ -122,11 +122,11 @@ export async function validateYouTube({ url, revision, durationSeconds = null, d
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [flag, url, revision, duration, detail, fps, thinking, start, end, claim] = process.argv.slice(2);
   if (flag !== '--live' || !url || !revision) {
-    console.error('Usage: node scripts/validate-youtube.mjs --live <ordinary-public-youtube-url> <expected-staging-sha> [reference-duration-seconds] [standard|high] [1|2] [minimal|low] [window-start-seconds window-end-seconds [evidence-claim] | --segments JSON-array | --planned-segments | --authenticity]');
+    console.error('Usage: node scripts/validate-youtube.mjs --live <ordinary-public-youtube-url> <expected-staging-sha> [reference-duration-seconds] [standard|high] [1|2] [minimal|low] [window-start-seconds window-end-seconds [evidence-claim] | --segments JSON-array | --planned-segments | --authenticity | --authenticity-window start end]');
     process.exitCode = 2;
   } else {
     try {
-      const report = await validateYouTube({ url, revision, durationSeconds: duration === undefined ? null : Number(duration), detail:detail || 'standard', samplingFps:fps === undefined ? 1 : Number(fps), thinkingLevel:thinking || 'minimal', evidenceWindow:['--segments','--planned-segments','--authenticity'].includes(start)||(start===undefined&&end===undefined)?null:{startSeconds:Number(start),endSeconds:Number(end)}, evidenceClaim:claim??null,evidenceWindows:start==='--segments'?JSON.parse(end):start==='--planned-segments'?planSegmentWindows(Number(duration)):null,authenticityReview:start==='--authenticity' });
+      const report = await validateYouTube({ url, revision, durationSeconds: duration === undefined ? null : Number(duration), detail:detail || 'standard', samplingFps:fps === undefined ? 1 : Number(fps), thinkingLevel:thinking || 'minimal', evidenceWindow:start==='--authenticity-window'?{startSeconds:Number(end),endSeconds:Number(claim)}:['--segments','--planned-segments','--authenticity'].includes(start)||(start===undefined&&end===undefined)?null:{startSeconds:Number(start),endSeconds:Number(end)}, evidenceClaim:start==='--authenticity-window'?null:claim??null,evidenceWindows:start==='--segments'?JSON.parse(end):start==='--planned-segments'?planSegmentWindows(Number(duration)):null,authenticityReview:['--authenticity','--authenticity-window'].includes(start) });
       console.log(JSON.stringify(report, null, 2));
       if (report.transport !== 'complete' || !report.configurationMatched) process.exitCode = 1;
     } catch (error) { console.error(error.message); process.exitCode = 2; }

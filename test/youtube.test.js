@@ -286,7 +286,7 @@ test('missing, duplicated or malformed segment records fail without retry',async
 });
 
 test('experimental authenticity uses a distinct structured sample-only review, not a binary verdict',async()=>{
- const payload={assessment:'possible_visual_anomaly',visualSummary:'A visible object changes outline.',cues:[{category:'geometry_identity',observation:'Object boundary shifts relative to surrounding background.',alternativeExplanation:'Motion blur or camera angle could explain the shift.'}],limitations:'Sparse samples cannot establish its origin.'};
+ const payload={assessment:'possible_visual_anomaly',visualSummary:'A visible object changes outline.',cues:[{category:'geometry_identity',observation:'Object boundary shifts relative to surrounding background.',alternativeExplanation:'Motion blur or camera angle could explain the shift.',disposition:'unexplained_visually',distinguishingEvidence:'The solid boundary splits while surrounding objects remain sharp.'}],limitations:'Sparse samples cannot establish its origin.'};
  const r=await analyzeYouTubeWithGemini(url,'confirm AI',key,async(_,o)=>{
   const b=JSON.parse(o.body);
   assert.deepEqual(b.input[0].processing,{type:'static',fps:2,content_layers:['frames']});
@@ -296,7 +296,7 @@ test('experimental authenticity uses a distinct structured sample-only review, n
   assert.deepEqual(b.response_format.schema.properties.assessment.enum,['possible_visual_anomaly','no_strong_visual_cues','inconclusive']);
   return response(200,{status:'completed',output_text:JSON.stringify(payload)});
  },'standard',2,'minimal',null,null,null,null,true);
- assert.equal(r.analysisMode,'sampled-visual-authenticity');assert.deepEqual(r.authenticityAssessment,payload);
+ assert.equal(r.analysisMode,'sampled-visual-authenticity');assert.deepEqual(r.authenticityAssessment,{...payload,modelAssessment:payload.assessment});
  assert.equal(r.provenanceStatus,'not_checked');assert.match(r.outputText,/not proof of AI generation/);
  assert.match(r.outputText,/not an AI-generation detector verdict/);
 });
@@ -306,4 +306,11 @@ test('authenticity refuses fabricated certainty, unsupported or missing cues and
    await assert.rejects(analyzeYouTubeWithGemini(url,'',key,async()=>response(200,{output_text:JSON.stringify(payload)}),'standard',1,'minimal',null,null,null,null,true),/invalid visual authenticity assessment/);
  }
  await assert.rejects(analyzeYouTubeWithGemini(url,'',key,async()=>assert.fail('provider called'),'high',1,'minimal',null,null,null,null,true),/Visual authenticity review/);
+});
+
+test('conventional edit alone is guarded as inconclusive despite model anomaly proposal',async()=>{
+ const proposal={assessment:'possible_visual_anomaly',visualSummary:'A repeating bright image and cut to black.',cues:[{category:'temporal_continuity',observation:'Repeated cut to black.',alternativeExplanation:'Ordinary loop edit.',disposition:'ordinary_explanation_plausible',distinguishingEvidence:''}],limitations:'Sampled only.'};
+ const r=await analyzeYouTubeWithGemini(url,'',key,async()=>response(200,{output_text:JSON.stringify(proposal)}),'standard',1,'minimal',{startSeconds:10,endSeconds:14},null,null,null,true);
+ assert.equal(r.authenticityAssessment.modelAssessment,'possible_visual_anomaly');assert.equal(r.authenticityAssessment.assessment,'inconclusive');
+ assert.match(r.outputText,/downgraded it to inconclusive/);assert.match(r.outputText,/Requested interval: 10–14 seconds/);
 });

@@ -205,7 +205,7 @@ export async function analyzeYouTubeWithGemini(sourceUrl, prompt, apiKey, fetchI
     if(evidenceWindow!==null||evidenceClaim!==null||detail!=='standard'||samplingFps!==1||thinkingLevel!=='minimal')throw Error('Segment review cannot be combined with another evidence mode or experimental settings.');
     evidenceWindows=validateSegmentWindows(evidenceWindows,segmentReferenceDuration);
   }
-  if(typeof authenticityReview!=='boolean'||(authenticityReview&&(evidenceWindow!==null||evidenceClaim!==null||evidenceWindows!==null||detail!=='standard'||thinkingLevel!=='minimal')))throw Error('Visual authenticity review requires standard detail, minimal thinking and no other evidence mode.');
+  if(typeof authenticityReview!=='boolean'||(authenticityReview&&(evidenceClaim!==null||evidenceWindows!==null||detail!=='standard'||thinkingLevel!=='minimal')))throw Error('Visual authenticity review requires standard detail, minimal thinking and no claim or multi-segment evidence mode.');
   const segmentCoverage=evidenceWindows!==null&&segmentReferenceDuration!==null?segmentRequestCoverage(evidenceWindows,segmentReferenceDuration):null;
   const videoInput = {type:'video',uri:videoUrl,processing:{type:'static',fps:samplingFps,content_layers:['frames']}};
   if (detail === 'high') videoInput.resolution = 'high';
@@ -443,7 +443,7 @@ const server = http.createServer(async (req, res) => {
   try { url = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400); return res.end('Bad request.'); }
   if (req.method === 'GET' && url.pathname === '/api/health') {
     res.writeHead(200, { 'content-type':'application/json', 'cache-control':'no-store' });
-    return res.end(JSON.stringify({ ok:true, version:'1.5.20', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','local-frame-analysis','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
+    return res.end(JSON.stringify({ ok:true, version:'1.5.21', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','local-frame-analysis','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
   }
   if (req.method === 'POST' && url.pathname === '/api/platform') {
     try {
@@ -515,8 +515,8 @@ const server = http.createServer(async (req, res) => {
         evidenceWindows=validateSegmentWindows(evidenceWindows,body.referenceDurationSeconds);
       }
       const authenticityReview=body.authenticityReview??false;
-      if(typeof authenticityReview!=='boolean'||(authenticityReview&&(evidenceWindow!==null||evidenceClaim!==null||evidenceWindows!==null||detail!=='standard'||thinkingLevel!=='minimal')))throw Error('Visual authenticity review requires standard detail, minimal thinking and no other evidence mode.');
-      if(authenticityReview&&(!Number.isFinite(body.referenceDurationSeconds)||body.referenceDurationSeconds<=0||body.referenceDurationSeconds>120||(samplingFps===2&&body.referenceDurationSeconds>30)))throw Error('Visual authenticity review requires a positive reference duration of at most 120 seconds, or 30 seconds at 2 FPS.');
+      if(typeof authenticityReview!=='boolean'||(authenticityReview&&(evidenceClaim!==null||evidenceWindows!==null||detail!=='standard'||thinkingLevel!=='minimal')))throw Error('Visual authenticity review requires standard detail, minimal thinking and no claim or multi-segment evidence mode.');
+      if(authenticityReview&&(!Number.isFinite(body.referenceDurationSeconds)||body.referenceDurationSeconds<=0||body.referenceDurationSeconds>(evidenceWindow===null?120:300)||(samplingFps===2&&body.referenceDurationSeconds>30)))throw Error('Visual authenticity review requires a positive reference duration of at most 120 seconds, 30 seconds at 2 FPS, or 300 seconds for a 1 FPS bounded window.');
       if (!process.env.GEMINI_API_KEY) return sendJson(res, 503, { error:'Gemini is not configured on this server.' });
       trimYouTubeJobs();
       const active = [...youtubeJobs.values()].filter(job => job.state === 'pending').length;

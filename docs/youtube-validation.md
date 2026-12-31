@@ -857,3 +857,76 @@ known USGS field-camera polar bear, NOAA squid, NASA Hubble
 edited timelapse/scientific visualization and short 1FPS vs
 2FPS if provider supports it. Do not count no-strong-cues as
 proof of authenticity; inconclusive is a legitimate outcome.
+
+## v1.5.20 first live visual-authenticity controls (Dec 30, 8:33 PM)
+
+Verified stage 17be3e964aee9e3967ec79e1526912e79ff9ebc0;
+four requests, actual primary, config matched, no model
+fallback or retries. All output explicitly marked sampled
+visual review, unknown provenance/audio and no real/fake
+verdict; no generated timestamp links.
+
+| Known source / requested FPS | Seconds | Proposed assessment |
+| --- | ---: | --- |
+| NASA Hubble fading supernova, 1FPS | 5.05 | possible visual anomaly |
+| Same edited time-lapse, 2FPS | 4.85 | possible visual anomaly |
+| USGS polar bear genuine camera, 1FPS | 6.17 | no strong visual cues |
+| NOAA squid genuine camera, 1FPS | 10.48 | no strong visual cues |
+
+Two genuine camera clips produced sensible ordinary-edit
+and camera context, with one unverified assertion about
+varying frame rates and an approximate overlay time; no
+strong-cue result is not proof of origin. The conventional
+edited scientific time-lapse was flagged in both sampling
+modes based entirely on repeating brightness/cuts. The
+actual NASA reference has visible repeating fades and black
+resets, so ordinary editing is plausible and the model's
+positive anomaly designation is overly sensitive. 2FPS
+transport now proven on this short fixture, but not actual
+every-frame processing or superiority; no AI-positive
+performance assessed. This is precisely why labels cannot
+be called a detector yet.
+
+Official YouTube API developer policies (section III.E.1)
+https://developers.google.com/youtube/terms/developer-policies
+distinguish embedded viewing from storing or offline
+playback copies without prior written approval. Official
+IFrame API https://developers.google.com/youtube/iframe_api_reference
+can control permitted embedded playback, not extract raw
+source frames. Frame-derived video is still a copy, not an
+authorization workaround; eventual own player/export from
+authorized camera/library/direct media, public embedded
+links where permitted, no account or access circumvention.
+User clarified account-free view, especially Facebook,
+as part of roadmap; analysis/detection development proceeds.
+
+## v1.5.21 conservative cue guard and bounded authenticity review
+
+Explicit cue disposition: ordinary_explanation_plausible,
+ambiguous, unexplained_visually, and distinguishingEvidence
+(a specific visible observation that materially weakens
+ordinary alternative). Server keeps proposed modelAssessment
+separate from screened assessment. If model proposes
+possible_visual_anomaly without a non-editing unexplained
+cue with distinguishing observation, downgrade to
+inconclusive; if it proposes no_strong_visual_cues with
+unresolved cue, downgrade to inconclusive. Still model
+interpretation; structural guard is not independent
+forensic validation. No deliberate fake positives.
+
+Allow 1FPS bounded 2–15s visual-authenticity window for
+reference lengths up to 300s, no evidenceClaim or combined
+multi-segment input; whole review existing limits remain.
+CLI --authenticity-window <start> <end>. This supports
+focused positive controls inside disclosed longer public
+compilations without processing whole video, though reserve
+whole source duration conservatively. Candidate:
+verified Google DeepMind Veo demo https://www.youtube.com/watch?v=KIRh5ZnWZ5o,
+publisher explicitly identifies all clips generated directly
+with Veo. Public visual link-only analysis; do not download
+original or audio; choose an interior excerpt based on
+published timecodes (e.g. 6–13 bird, 1:24–1:31 leopard).
+Verify displayed duration first, don't prompt model with
+ground-truth label. Positive origin label is creator
+disclosure, not frame-level annotation. No general accuracy
+claim from one example. 63 tests pass. Live retest pending.
