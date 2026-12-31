@@ -1,0 +1,173 @@
+{
+  "scheduled_attempts": 20,
+  "passed": 18,
+  "failed": 2,
+  "google_calls": 0,
+  "stage": "b08c3b37cfeaa90129806a13f2780c5e8acfb090",
+  "note": "First deployment fingerprint pending, follow-up package fix passed. API exact source check initially 429 from own four-per-minute limiter; waited full cooldown and browser exact file retrieval passed. Local sandbox DNS test not included as online. S09 stage-fingerprint in log is retest after initial deploy failure; S10-S15 denote six further API tests. Four browser tests consolidated. No source gate bypass, no music or charges.",
+  "results": {
+    "S11-reject-external-host.json": {
+      "name": "S11-reject-external-host",
+      "pass": true,
+      "detail": {
+        "http": 400,
+        "response": "{\"error\":\"Enter a canonical public USGS video page.\"}"
+      }
+    },
+    "S12-reject-altered-query.json": {
+      "name": "S12-reject-altered-query",
+      "pass": true,
+      "detail": {
+        "http": 400,
+        "response": "{\"error\":\"Enter a canonical public USGS video page.\"}"
+      }
+    },
+    "S14-reject-publisher-oversize.json": {
+      "name": "S14-reject-publisher-oversize",
+      "pass": true,
+      "detail": {
+        "http": 400,
+        "response": "{\"error\":\"Publisher file exceeds the 15 MB copy limit or changed.\"}"
+      }
+    },
+    "S10-duplicate-source.json": {
+      "name": "S10-duplicate-source",
+      "pass": true,
+      "detail": {
+        "http": 400,
+        "response": "{\"error\":\"Supply one public USGS video page.\"}"
+      }
+    },
+    "S09-stage-fingerprint.json": {
+      "name": "S09-stage-fingerprint",
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "version": "1.5.62",
+        "youtubeModel": "gemini-3.5-flash-lite",
+        "revision": "b08c3b37cfeaa90129806a13f2780c5e8acfb090",
+        "features": [
+          "direct-video-url",
+          "usgs-publisher-original",
+          "local-frame-analysis",
+          "supplied-frame-authenticity",
+          "public-embed-player",
+          "youtube-gemini-analysis",
+          "youtube-analysis-jobs",
+          "youtube-sampled-visual-frames",
+          "x-api-video-resolution",
+          "gemini-frame-interpretation"
+        ],
+        "geminiConfigured": true,
+        "xApiConfigured": false
+      }
+    },
+    "shoreline-source.json": {
+      "id": "shoreline",
+      "url": "https://usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/video/delta_shore_windmills.mp4",
+      "reference": "https://www.usgs.gov/media/videos/sf-bay-delta-shoreline",
+      "sha256": "3924f372b68626e0ab391431126cac790d416879ca7455bdbce7a563ffa2d9b0",
+      "bytes": 9783782,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "width": 1584,
+            "height": 848,
+            "avg_frame_rate": "30/1",
+            "duration": "32.733333",
+            "nb_frames": "982"
+          }
+        ],
+        "format": {
+          "duration": "32.733333"
+        }
+      },
+      "credit": "USGS, public domain",
+      "publisher_download": true
+    },
+    "S15-new-dynamic-exact-response.json": {
+      "name": "S15-new-dynamic-exact-response",
+      "pass": false,
+      "detail": {
+        "http": 429,
+        "bytes": 61,
+        "sha256": "5c661d8d3496e729b7aec25ff45605d95da8bcd7839d199cc639f3d1bd70d1f8",
+        "header_sha256": null,
+        "expected": "3924f372b68626e0ab391431126cac790d416879ca7455bdbce7a563ffa2d9b0",
+        "error": "{\"error\":\"Publisher copy requests are limited. Please wait.\"}"
+      }
+    },
+    "S13-reject-no-silence-disclosure.json": {
+      "name": "S13-reject-no-silence-disclosure",
+      "pass": true,
+      "detail": {
+        "http": 400,
+        "response": "{\"error\":\"Publisher page must explicitly identify this video as silent.\"}"
+      }
+    },
+    "S01-S04-publisher-pages": {
+      "pass": true,
+      "sources": [
+        "boat-near-sacramento",
+        "delta-shoreline-sunset",
+        "sf-bay-delta-shoreline",
+        "thermal-image-sequence-summit-lava-lake-motion"
+      ],
+      "note": "Four actual public publisher pages parsed; first 3 public domain + explicitly silent, thermal lacks explicit silence, excluded."
+    },
+    "S05-S07-metadata-ranges": {
+      "pass": true,
+      "sizes": {
+        "sunset": 129679423,
+        "shoreline": 9783782,
+        "thermal": 4372649
+      },
+      "note": "Publisher returned 206 header range; sunset >15MB, thermal no explicit silence; no full fetch for either."
+    },
+    "S08-independent-shoreline-source": {
+      "pass": true,
+      "sha256": "3924f372b68626e0ab391431126cac790d416879ca7455bdbce7a563ffa2d9b0",
+      "bytes": 9783782,
+      "frames": 982,
+      "duration": 32.733333,
+      "width": 1584,
+      "height": 848,
+      "tracks": "one video, no audio"
+    },
+    "S09-initial-deploy": {
+      "pass": false,
+      "note": "First candidate health stayed v1.5.61 through polling window; found Dockerfile lacked new root module. Fixed packaging and retested. No claim causal certainty beyond actual packaging issue."
+    },
+    "S17-slashless-known-source-route": {
+      "pass": true,
+      "note": "Actual viewer Option2 NASA HH2 slashless page routed to correct exact-only original player, no fetch."
+    },
+    "S18-dynamic-browser-exact-download": {
+      "pass": true,
+      "sha256": "3924f372b68626e0ab391431126cac790d416879ca7455bdbce7a563ffa2d9b0",
+      "bytes": 9783782,
+      "frames": 982,
+      "duration": 32.733333,
+      "width": 1584,
+      "height": 848,
+      "note": "Paste new USGS page, verify/load, downloaded actual file and independently compared hash to direct publisher source."
+    },
+    "S19-playback": {
+      "pass": true,
+      "times": [
+        0.2447,
+        3.5277
+      ],
+      "note": "Unpaused media time advanced and screenshot changed across frames, no seek."
+    },
+    "S20-close": {
+      "pass": true,
+      "downloadVisible": false,
+      "href": null
+    }
+  }
+}
