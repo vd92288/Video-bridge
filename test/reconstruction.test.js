@@ -71,3 +71,30 @@ test('corresponding frame timing rejects reordering, dropped duration and meanin
  for(const [time,duration,previous] of [[1.04,1/30,.97],[1,0,.97],[1,.09,.97],[1,1/30,1],[NaN,1/30,.97]])assert.throws(()=>compareFrameTiming(expected,time,duration,previous));
  assert.equal(sampledLumaDifference([0,100],[0,100]),0);assert.equal(sampledLumaDifference([0,100],[10,90]),10);assert.throws(()=>sampledLumaDifference([0],[0,1]));
 });
+
+import {pairedFrameIndices,measurePairedRGB,verifyFramePairs} from '../public/reconstruction.js';
+test('paired frame selection is bounded and picks first, middle and last native index on both sources',()=>{
+ assert.deepEqual(pairedFrameIndices(FIXTURES.boat),[0,275,551]);
+ assert.deepEqual(pairedFrameIndices(FIXTURES.nasa),[0,182,364]);
+ assert.throws(()=>pairedFrameIndices({id:'boat',frames:999}),/Unsupported/);
+});
+const sample=(rgba,width=1,height=1)=>({data:new Uint8ClampedArray(rgba),width,height});
+test('paired RGB metric distinguishes identical RGB from alpha-only differences',()=>{
+ assert.deepEqual(measurePairedRGB(sample([10,20,30,0]),sample([10,20,30,255])),{mean:0,changedPercent:0,max:0});
+});
+test('paired RGB metric counts changed pixels, channel mean and maximum separately',()=>{
+ const a=sample([0,0,0,255,5,10,20,255],2,1),b=sample([0,0,0,255,8,19,17,255],2,1);
+ assert.deepEqual(measurePairedRGB(a,b),{mean:2.5,changedPercent:50,max:9});
+});
+test('paired metrics reject dimension mismatch and malformed pixel buffers',()=>{
+ for(const a of [null,sample([0,0,0,255],2,1),sample([],0,0),{width:1,height:1,data:new Uint8Array(4)}])assert.throws(()=>measurePairedRGB(a,sample([0,0,0,255])),/dimensions/);
+});
+test('verified pair list is index ordered regardless of insertion, rejects missing, wrong index or mismatched time',()=>{
+ const source=FIXTURES.boat;
+ const pixels={width:1280,height:720,data:new Uint8ClampedArray(1280*720*4)};
+ const frames=pairedFrameIndices(source).reverse().map(index=>[index,{index,original:pixels,rebuilt:pixels,sourceTime:index/30,outputTime:index/30+.001,metrics:{mean:0,changedPercent:0,max:0}}]);
+ const pairs=new Map(frames);assert.deepEqual(verifyFramePairs(source,pairs).map(x=>x.index),[0,275,551]);
+ const missing=new Map(pairs);missing.delete(275);assert.throws(()=>verifyFramePairs(source,missing),/Missing/);
+ const wrong=new Map(pairs);wrong.set(275,{...pairs.get(275),index:276});assert.throws(()=>verifyFramePairs(source,wrong),/incomplete/);
+ const drift=new Map(pairs);drift.set(275,{...pairs.get(275),outputTime:9.5});assert.throws(()=>verifyFramePairs(source,drift),/incomplete/);
+});
