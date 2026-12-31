@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {SOURCE,FIXTURES,pickFixture,MAX_BYTES,chooseMime,outputName,validateSource,validateOutput} from '../public/reconstruction.js';
+import {SOURCE,FIXTURES,pickFixture,MAX_BYTES,chooseMime,outputName,validateSource,validateOutput,measureFrame,verifyExactCounts} from '../public/reconstruction.js';
 test('reconstruction prototype selects the fixed publisher-direct silent source and supported video format',()=>{
  assert.equal(new URL(SOURCE).hostname,'assets.science.nasa.gov');
  assert.equal(chooseMime(x=>x==='video/mp4'),'video/mp4');
@@ -27,4 +27,27 @@ test('second publisher test source is distinct, explicitly bounded, and not a so
  assert.throws(()=>validateOutput(1_000_000,100,FIXTURES.boat));
  assert.doesNotThrow(()=>validateOutput(4_000_000,500,FIXTURES.boat));
  assert.equal(outputName('video/mp4','boat'),'VideoBridge-rebuilt-USGS-boat.mp4');
+});
+
+
+test('same-canvas pixel analysis and exact count checks reject dropped frames',()=>{
+ const black=measureFrame(new Uint8Array([0,0,0,255,0,0,0,255]));
+ const white=measureFrame(new Uint8Array([255,255,255,255,255,255,255,255]),black.values);
+ assert.equal(black.mean,0);assert.ok(Math.abs(white.mean-255)<.001);assert.ok(Math.abs(white.change-255)<.001);
+ const again=measureFrame(new Uint8Array([255,255,255,255,255,255,255,255]),white.values);assert.ok(again.change<.001);
+ assert.doesNotThrow(()=>verifyExactCounts(FIXTURES.boat,552,552,552,18.4));
+ assert.throws(()=>verifyExactCounts(FIXTURES.boat,552,551,551,18.4));
+ assert.throws(()=>verifyExactCounts(FIXTURES.boat,552,552,552,18.8));
+});
+
+test('pinned codec bundle is served safely; arbitrary dependency paths remain inaccessible',async t=>{
+ const {server}=await import('../server.js');
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ t.after(()=>new Promise(r=>server.close(r)));
+ const origin='http://127.0.0.1:'+server.address().port;
+ const bundle=await fetch(origin+'/vendor/mediabunny-1.66.8.mjs');
+ assert.equal(bundle.status,200);assert.match(bundle.headers.get('content-type'),/javascript/);
+ assert.match((await bundle.text()).slice(0,250),/Mozilla Public/);
+ assert.equal((await fetch(origin+'/vendor/mediabunny-unknown.mjs')).status,404);
+ assert.equal((await fetch(origin+'/node_modules/mediabunny/package.json')).status,404);
 });

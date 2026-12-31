@@ -20,67 +20,130 @@ export function validateOutput(bytes,frames,fixture=null){
  if(!Number.isInteger(bytes)||bytes<=0||bytes>MAX_BYTES)throw Error('The rebuilt video was empty or exceeded 5 MB. No export created.');
  if(!Number.isInteger(frames)||frames<(fixture?Math.ceil(fixture.frames*.75):60))throw Error('Too few presented video frames were captured. No export created.');
 }
+
+// Exact per-frame diagnostic. The luma data is sampled only from the same
+// canvas we encode; it is not an AI-authenticity classifier.
+export function measureFrame(rgba,previous=null){
+ if(!rgba.length||rgba.length%4!==0)throw Error('Invalid frame pixels.');
+ const size=rgba.length/4,values=new Float32Array(size);
+ if(previous&&previous.length!==size)throw Error('Mismatched frame sample.');
+ let sum=0,diff=0;
+ for(let i=0,j=0;i<rgba.length;i+=4,j++){
+  const luma=.2126*rgba[i]+.7152*rgba[i+1]+.0722*rgba[i+2];
+  values[j]=luma;sum+=luma;if(previous)diff+=Math.abs(luma-previous[j]);
+ }
+ return {values,mean:sum/size,change:previous?diff/size:0};
+}
+export function verifyExactCounts(fixture,decoded,encoded,verified,duration){
+ if(decoded!==fixture.frames||encoded!==fixture.frames||verified!==fixture.frames)
+  throw Error('Frame-count verification failed ('+decoded+' decoded, '+encoded+' encoded, '+verified+' verified; expected '+fixture.frames+').');
+ if(!Number.isFinite(duration)||Math.abs(duration-fixture.duration)>.06)
+  throw Error('Output duration did not match the authorized source.');
+}
+const MAX_SOURCE_BYTES=15_000_000;
+async function fetchBounded(fixture,signal){
+ const resp=await fetch('/api/video?'+new URLSearchParams({url:fixture.url}),{signal});
+ if(!resp.ok||!(resp.headers.get('content-type')||'').startsWith('video/'))throw Error('Could not load the approved source video.');
+ const declared=Number(resp.headers.get('content-length')||0);
+ if(declared>MAX_SOURCE_BYTES)throw Error('Source exceeded the prototype input limit.');
+ const reader=resp.body?.getReader();if(!reader)throw Error('No readable source.');
+ const pieces=[];let total=0;
+ try{for(;;){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>MAX_SOURCE_BYTES)throw Error('Source exceeded the prototype input limit.');pieces.push(value);}}
+ catch(e){await reader.cancel().catch(()=>{});throw e;}
+ const bytes=new Uint8Array(total);let offset=0;
+ for(const part of pieces){bytes.set(part,offset);offset+=part.byteLength;}
+ return bytes;
+}
+async function inspectInput(input,fixture){
+ const videoTracks=await input.getVideoTracks(),audioTracks=await input.getAudioTracks();
+ if(videoTracks.length!==1||audioTracks.length!==0)throw Error('Expected exactly one silent video track.');
+ const track=videoTracks[0];
+ validateSource({duration:await input.computeDuration(),videoWidth:await track.getDisplayWidth(),videoHeight:await track.getDisplayHeight()},fixture);
+ if(!await track.canDecode())throw Error('This device cannot decode the test video.');
+ return track;
+}
 if(typeof document!=='undefined'){
- const $=id=>document.getElementById(id),start=$('rebuildBtn'),cancel=$('cancelBtn'),status=$('rebuildStatus'),source=$('sourceVideo'),canvas=$('frameCanvas'),preview=$('rebuiltVideo'),download=$('downloadRebuilt'),stats=$('rebuildStats');
- let stopCurrent=null,outputUrl=null;
- const select=$('rebuildSource'),query=new URLSearchParams(location.search).getAll('source');
+ const $=id=>document.getElementById(id),start=$('rebuildBtn'),cancel=$('cancelBtn'),status=$('rebuildStatus'),canvas=$('frameCanvas'),preview=$('rebuiltVideo'),download=$('downloadRebuilt'),stats=$('rebuildStats'),select=$('rebuildSource');
+ let active=null,outputUrl=null;
+ const query=new URLSearchParams(location.search).getAll('source');
  if(query.length===1&&pickFixture(query[0]))select.value=query[0];
- function showSource(){const f=pickFixture(select.value);if(!f)return;$('sourceReference').href=f.reference;$('sourceReference').textContent=f.title;$('sourceDescription').textContent=' · 720p · '+f.duration.toFixed(1)+' seconds · silent';}
- showSource();select.addEventListener('change',()=>{showSource();clearOutput();$('sourceWrap').hidden=true;show('Ready. Press Rebuild to start.');});
  const show=(message,cls='')=>{status.textContent=message;status.className='status '+cls;};
+ function showSource(){const f=pickFixture(select.value);if(!f)return;$('sourceReference').href=f.reference;$('sourceReference').textContent=f.title;$('sourceDescription').textContent=' · 720p · '+f.duration.toFixed(1)+' seconds · silent';}
  function clearOutput(){if(outputUrl){URL.revokeObjectURL(outputUrl);outputUrl=null;}preview.pause();preview.removeAttribute('src');download.removeAttribute('href');$('rebuiltWrap').hidden=true;}
- cancel.addEventListener('click',()=>stopCurrent?.('Rebuild cancelled.'));
+ showSource();
+ select.addEventListener('change',()=>{showSource();clearOutput();$('sourceWrap').hidden=true;show('Ready. Press Rebuild to start.');});
+ cancel.addEventListener('click',()=>active?.abort());
  start.addEventListener('click',async()=>{
   if(start.disabled)return;
   const fixture=pickFixture(select.value);if(!fixture){show('Select a supported test source.','error');return;}
-  clearOutput();
-  if(typeof MediaRecorder==='undefined'||typeof canvas.captureStream!=='function'||typeof source.requestVideoFrameCallback!=='function'){
-   show('This browser does not support the frame reconstruction prototype. Try current Chrome.','error');return;
-  }
-  const mime=chooseMime(x=>MediaRecorder.isTypeSupported(x));
-  if(!mime){show('No supported recording format on this device.','error');return;}
-  start.disabled=true;select.disabled=true;cancel.hidden=false;$('sourceWrap').hidden=false;
-  let recorder,stream,callback,timer,aborted=false,frames=0,lastTime=-1,chunks=[],rejectRun;
-  const ctx=canvas.getContext('2d',{alpha:false});
-  function stop(reason){if(aborted)return;aborted=true;source.pause();if(callback!==undefined)source.cancelVideoFrameCallback(callback);if(recorder?.state==='recording')recorder.stop();rejectRun?.(Error(reason));}
-  stopCurrent=stop;
-  const visibility=()=>{if(document.hidden)stop('Keep the tab visible during reconstruction. Please try again.');};
-  document.addEventListener('visibilitychange',visibility);
+  clearOutput();start.disabled=true;select.disabled=true;cancel.hidden=false;$('sourceWrap').hidden=false;
+  const controller=new AbortController();active=controller;
+  let input,verifiedInput,output,timer,abortListener;
+  let decoded=0,encoded=0,verified=0,first=null,previousTime=-Infinity,previousPixels=null,maxChange=0,meanSum=0,lastEnd=0;
+  const check=()=>{if(controller.signal.aborted)throw Error('Rebuild cancelled or exceeded the time limit.');};
   try{
-   show('Loading the authorized source…');
-   await new Promise((resolve,reject)=>{
-    rejectRun=reject;source.onloadeddata=()=>resolve();source.onerror=()=>reject(Error('Could not load the source video.'));
-    timer=setTimeout(()=>reject(Error('Source load timed out.')),20000);
-    source.src='/api/video?'+new URLSearchParams({url:fixture.url});source.load();
-   });clearTimeout(timer);rejectRun=null;source.onloadeddata=null;source.onerror=null;
-   if(aborted)throw Error('Rebuild cancelled.');
-   validateSource(source,fixture);canvas.width=1280;canvas.height=720;if(!ctx)throw Error('Canvas unavailable.');
-   ctx.drawImage(source,0,0,1280,720);
-   stream=canvas.captureStream(30);
-   if(stream.getAudioTracks().length||stream.getVideoTracks().length!==1)throw Error('Expected one canvas video track and no audio.');
-   recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:fixture.bitrate});
-   const result=await new Promise((resolve,reject)=>{
-    rejectRun=reject;
-    recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);if(chunks.reduce((n,c)=>n+c.size,0)>MAX_BYTES)stop('Rebuilt output exceeded the 5 MB limit.');};
-    recorder.onerror=()=>stop('Recording failed.');
-    recorder.onstop=()=>{if(!aborted)resolve(new Blob(chunks,{type:recorder.mimeType||mime}));};
-    source.onerror=()=>stop('Source stopped decoding.');
-    source.onended=()=>{if(!aborted&&recorder.state==='recording')recorder.stop();};
-    timer=setTimeout(()=>stop('Reconstruction timed out.'),35000);
-    const onFrame=(_now,m)=>{
-     if(aborted)return;
-     if(m.mediaTime>lastTime){ctx.drawImage(source,0,0,1280,720);frames++;lastTime=m.mediaTime;show('Rebuilding frame '+frames+' · '+source.currentTime.toFixed(1)+' / '+source.duration.toFixed(1)+' seconds');}
-     callback=source.requestVideoFrameCallback(onFrame);
-    };
-    show('Rebuilding decoded frames…');recorder.start(1000);callback=source.requestVideoFrameCallback(onFrame);
-    source.play().catch(()=>stop('Playback did not start. Try again in an active tab.'));
-   });
-   validateOutput(result.size,frames,fixture);
-   outputUrl=URL.createObjectURL(result);preview.src=outputUrl;download.href=outputUrl;download.download=outputName(result.type,fixture.id);
-   stats.textContent=frames+' distinct presentation callbacks captured · 1280×720 · '+(result.size/1e6).toFixed(2)+' MB · silent canvas recording. Exact original frame count and output timing are not guaranteed.';
-   $('rebuiltWrap').hidden=false;show('Rebuilt video ready. Preview or download below.','good');
-  }catch(e){if(!aborted)show(e.message||'Reconstruction failed.','error');else show(e.message||'Rebuild cancelled.','error');clearOutput();}
-  finally{clearTimeout(timer);source.pause();if(callback!==undefined)source.cancelVideoFrameCallback(callback);source.onloadeddata=null;source.onerror=null;source.onended=null;if(recorder?.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());document.removeEventListener('visibilitychange',visibility);stopCurrent=null;start.disabled=false;select.disabled=false;cancel.hidden=true;}
+   timer=setTimeout(()=>controller.abort(),180000);
+   show('Loading frame codec and approved video…');
+   const [lib,bytes]=await Promise.all([import('/vendor/mediabunny-1.66.8.mjs'),fetchBounded(fixture,controller.signal)]);
+   check();
+   const {Input,BufferSource,MP4,WEBM,VideoSampleSink,CanvasSource,Output,BufferTarget,Mp4OutputFormat,WebMOutputFormat,canEncodeVideo}=lib;
+   input=new Input({source:new BufferSource(bytes),formats:[MP4]});
+   const track=await inspectInput(input,fixture);
+   check();
+   const options={width:1280,height:720,bitrate:fixture.bitrate,frameRate:30,latencyMode:'quality'};
+   let codec,format,mime;
+   // Prefer broadly compatible H.264. Quality mode and await backpressure rather
+   // than forcing a real-time deadline, which caused missed frames in v1.5.28.
+   if(await canEncodeVideo('avc',options)){codec='avc';format=new Mp4OutputFormat();mime='video/mp4';}
+   else if(await canEncodeVideo('vp9',options)){codec='vp9';format=new Mp4OutputFormat();mime='video/mp4';}
+   else if(await canEncodeVideo('vp8',options)){codec='vp8';format=new WebMOutputFormat();mime='video/webm';}
+   else throw Error('This device has no supported frame encoder.');
+   check();
+   canvas.width=1280;canvas.height=720;const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw Error('Canvas unavailable.');
+   const analysis=document.createElement('canvas');analysis.width=32;analysis.height=18;const ac=analysis.getContext('2d',{willReadFrequently:true});if(!ac)throw Error('Frame analysis canvas unavailable.');
+   const target=new BufferTarget();
+   output=new Output({format,target});
+   const source=new CanvasSource(canvas,{codec,bitrate:fixture.bitrate,latencyMode:'quality',onEncodedPacket:()=>encoded++});
+   output.addVideoTrack(source);await output.start();
+   abortListener=()=>{input?.dispose();verifiedInput?.dispose();if(output?.state==='started')output.cancel().catch(()=>{});};
+   controller.signal.addEventListener('abort',abortListener,{once:true});
+   show('Analyzing and rebuilding every source frame…');
+   for await(const sample of new VideoSampleSink(track).samples()){
+    try{
+     check();
+     if(decoded>=fixture.frames||sample.displayWidth!==1280||sample.displayHeight!==720||!Number.isFinite(sample.timestamp)||!Number.isFinite(sample.duration)||sample.duration<=0||sample.timestamp<=previousTime)throw Error('Unexpected decoded frame or timestamp.');
+     if(first===null)first=sample.timestamp;
+     const time=sample.timestamp-first;
+     sample.draw(ctx,0,0,1280,720);
+     ac.drawImage(canvas,0,0,32,18);
+     const m=measureFrame(ac.getImageData(0,0,32,18).data,previousPixels);previousPixels=m.values;meanSum+=m.mean;maxChange=Math.max(maxChange,m.change);
+     // The CanvasSource snapshots the very canvas that was just analyzed.
+     await source.add(time,sample.duration);
+     decoded++;previousTime=sample.timestamp;lastEnd=time+sample.duration;
+     if(decoded%10===0||decoded===fixture.frames)show('Analyzed and rebuilt '+decoded+' / '+fixture.frames+' frames');
+    }finally{sample.close();}
+   }
+   check();
+   if(decoded!==fixture.frames||Math.abs(lastEnd-fixture.duration)>.06)throw Error('Source frame coverage did not match its verified reference.');
+   show('Finalizing the new video…');await output.finalize();check();
+   const buf=target.buffer;if(!buf)throw Error('No new output created.');
+   validateOutput(buf.byteLength,decoded,fixture);
+   show('Verifying the encoded video frame by frame…');
+   verifiedInput=new Input({source:new BufferSource(buf),formats:[MP4,WEBM]});
+   const verifiedTrack=await inspectInput(verifiedInput,fixture);
+   for await(const sample of new VideoSampleSink(verifiedTrack).samples()){try{check();verified++;if(verified>fixture.frames)throw Error('Extra output frames detected.');}finally{sample.close();}}
+   const duration=await verifiedInput.computeDuration();
+   verifyExactCounts(fixture,decoded,encoded,verified,duration);check();
+   const result=new Blob([buf],{type:mime});
+   outputUrl=URL.createObjectURL(result);preview.src=outputUrl;download.href=outputUrl;download.download=outputName(mime,fixture.id);
+   stats.textContent=decoded+' source frames analyzed · '+verified+' output frames independently decoded · 1280×720 · '+duration.toFixed(2)+'s · '+(result.size/1e6).toFixed(2)+' MB · '+codec.toUpperCase()+' · silent. Mean luma '+(meanSum/decoded).toFixed(1)+'/255; maximum frame-to-frame luma change '+maxChange.toFixed(1)+'/255 (basic visual metric, not AI detection).';
+   $('rebuiltWrap').hidden=false;show('Rebuilt video verified. Preview or download below.','good');
+  }catch(e){show(controller.signal.aborted?'Rebuild cancelled or timed out.':(e.message||'Reconstruction failed.'),'error');clearOutput();}
+  finally{
+   clearTimeout(timer);if(abortListener)controller.signal.removeEventListener('abort',abortListener);
+   input?.dispose();verifiedInput?.dispose();if(output?.state==='started')await output.cancel().catch(()=>{});
+   active=null;start.disabled=false;select.disabled=false;cancel.hidden=true;
+  }
  });
- addEventListener('pagehide',()=>{stopCurrent?.('Page closed.');if(outputUrl)URL.revokeObjectURL(outputUrl);});
+ addEventListener('pagehide',()=>{active?.abort();if(outputUrl)URL.revokeObjectURL(outputUrl);});
 }
