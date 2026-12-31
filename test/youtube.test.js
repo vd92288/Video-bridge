@@ -261,7 +261,10 @@ test('multi-segment provider request sends named separate frames-only clips and 
  const windows=[{startSeconds:10,endSeconds:14},{startSeconds:22,endSeconds:26}];
  const result=await analyzeYouTubeWithGemini(url,'',key,async(_,o)=>{
   const body=JSON.parse(o.body);const vids=body.input.filter(x=>x.type==='video');
-  assert.deepEqual(vids.map(x=>x.name),['segment-1','segment-2']);
+  // Live provider rejects setting display_name on static video inputs.
+  assert.ok(vids.every(x=>!('name' in x)&&!('display_name' in x)));
+  assert.match(body.input[0].text,/segment-1/);assert.equal(body.input[1].type,'video');
+  assert.match(body.input[2].text,/segment-2/);assert.equal(body.input[3].type,'video');
   assert.deepEqual(vids.map(x=>x.processing),windows.map(w=>({type:'static',fps:1,content_layers:['frames'],start_offset:w.startSeconds+'s',end_offset:w.endSeconds+'s'})));
   assert.equal(body.response_format.mime_type,'application/json');
   return response(200,{status:'completed',output_text:JSON.stringify({segments:[{segmentId:'segment-2',observations:'Map.',limitations:'Sampled.'},{segmentId:'segment-1',observations:'Title.',limitations:'Sampled.'}]})});

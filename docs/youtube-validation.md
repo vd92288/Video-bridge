@@ -585,3 +585,21 @@ Conservatively account for complete reference duration times
 the number of video inputs, including any fallback.
 53 offline tests pass. Live provider support and distinct
 scene attribution still pending; not a general accuracy claim.
+
+## v1.5.14 manual live test and v1.5.15 compatibility fix
+
+Dec 30, 7:35 PM ET: Vince requested immediate validation rather
+than waiting for the next scheduled pass. Verified exact staging
+0ab39437bc7717be907e84a3850fc69f3146fdd6. Multi-segment
+Kīlauea (10–14, 22–26, 63–66) failed after 5.60s with explicit
+provider invalid-input error: "display_name cannot be set when
+media_processing is STATIC." The API documents VideoContent
+name, but this combination rejects it; no analysis/quality result.
+No repeat of the rejected request. v1.5.15 removes VideoContent
+name entirely, retains ordered adjacent text labels and structured
+segment IDs. Mock checks verify neither name nor display_name is
+sent, only labeled text before each bounded visual input. No
+other processing, UI/default or model change. 53 tests pass.
+Retest only after deployment of the corrected revision; if the
+provider rejects multiple URL inputs, document limitation rather
+than keep changing unrelated parameters.
