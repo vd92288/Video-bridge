@@ -1,14 +1,22 @@
 // Shared authorized source and frame preparation for separate viewer and detector surfaces.
 export const SOURCE='https://assets.science.nasa.gov/content/dam/science/missions/hubble/releases/2020/10/STScI-01EVS1ECHP2BTC1EMVJQ12QXHE.mp4';
 export const FIXTURES=Object.freeze({
- nasa:Object.freeze({id:'nasa',url:SOURCE,reference:'https://science.nasa.gov/asset/hubble/time-lapse-of-fading-supernova-in-ngc-2525/',title:'NASA Hubble time-lapse',duration:12.178833,frames:365,bitrate:1_650_000}),
- boat:Object.freeze({id:'boat',url:'https://usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/video/boat_near_sacramento.mp4',reference:'https://www.usgs.gov/media/videos/boat-near-sacramento',title:'USGS boat near Sacramento',duration:18.4,frames:552,bitrate:1_400_000})
+ nasa:Object.freeze({id:'nasa',url:SOURCE,reference:'https://science.nasa.gov/asset/hubble/time-lapse-of-fading-supernova-in-ngc-2525/',title:'NASA Hubble time-lapse',duration:12.178833,frames:365,sha256:'8a547a7a6f81f30070a5b86f7d1cb20259ac7ef3d890a881916d0b4af0c6e19c',bitrate:1_650_000}),
+ boat:Object.freeze({id:'boat',url:'https://usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/video/boat_near_sacramento.mp4',reference:'https://www.usgs.gov/media/videos/boat-near-sacramento',title:'USGS boat near Sacramento',duration:18.4,frames:552,sha256:'32aed6052fda93ccabc8bfefab85cbe139860cf599f2d7816bdd216a5ae24c76',bitrate:1_400_000})
 });
 export function pickFixture(id){return Object.hasOwn(FIXTURES,id)?FIXTURES[id]:null;}
 export function validateSource(video,fixture=FIXTURES.nasa){
  if(!Number.isFinite(video.duration)||Math.abs(video.duration-fixture.duration)>.5||video.videoWidth!==1280||video.videoHeight!==720)throw Error('Unexpected test-source metadata. No export created.');
 }
 const MAX_SOURCE_BYTES=15_000_000;
+export async function verifySourceHash(bytes,expected){
+ if(!(bytes instanceof Uint8Array)||bytes.byteLength===0||!(/^[a-f0-9]{64}$/).test(expected))throw Error('Invalid source integrity check.');
+ if(!globalThis.crypto?.subtle)throw Error('This browser cannot verify the test source.');
+ const digest=await globalThis.crypto.subtle.digest('SHA-256',bytes);
+ const actual=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+ if(actual!==expected)throw Error('The publisher test file has changed; no analysis or export created.');
+ return actual;
+}
 export async function fetchBounded(fixture,signal){
  if(pickFixture(fixture?.id)!==fixture)throw Error('Select a verified publisher source.');
  const resp=await fetch('/api/video?'+new URLSearchParams({url:fixture.url}),{signal});
@@ -21,6 +29,7 @@ export async function fetchBounded(fixture,signal){
  catch(e){await reader.cancel().catch(()=>{});throw e;}
  const bytes=new Uint8Array(total);let offset=0;
  for(const part of pieces){bytes.set(part,offset);offset+=part.byteLength;}
+ await verifySourceHash(bytes,fixture.sha256);
  return bytes;
 }
 export async function inspectInput(input,fixture){

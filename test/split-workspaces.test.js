@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {FIXTURES,nativeSampleIndices} from '../public/frame-core.js';
+import {FIXTURES,nativeSampleIndices,verifySourceHash,fetchBounded} from '../public/frame-core.js';
 import {buildYoutubeScreening,buildFrameScreening,validatedResult} from '../public/detector.js';
 import {server} from '../server.js';
 test('shared frame engine chooses eight distinct native indices within the review duration limit',()=>{
@@ -21,4 +21,16 @@ test('two separate staging entry points share the same server; viewing entry poi
  const viewer=await (await fetch(base+'/viewer.html')).text();assert.match(viewer,/public-player\.html/);assert.match(viewer,/reconstruction\.html/);assert.doesNotMatch(viewer,/<script/);
  const detector=await (await fetch(base+'/detector.html')).text();assert.match(detector,/Prepare 8 frames/);assert.match(detector,/Review with Gemini/);assert.match(detector,/detector\.js/);assert.match(detector,/has missed known AI-generated clips/);
  const reconstruction=await (await fetch(base+'/reconstruction.js')).text();const detectorJS=await (await fetch(base+'/detector.js')).text();assert.match(reconstruction,/frame-core\.js/);assert.match(detectorJS,/frame-core\.js/);
+});
+
+test('shared fixture integrity rejects changed bytes before reconstruction or analysis',async t=>{
+ const bytes=new TextEncoder().encode('abc');
+ assert.equal(await verifySourceHash(bytes,'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'),'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+ await assert.rejects(verifySourceHash(bytes,'0'.repeat(64)),/publisher test file has changed/);
+ await assert.rejects(verifySourceHash(new Uint8Array(),'0'.repeat(64)),/Invalid source integrity/);
+ for(const f of Object.values(FIXTURES))assert.match(f.sha256,/^[a-f0-9]{64}$/);
+ const original=globalThis.fetch;t.after(()=>{globalThis.fetch=original;});
+ globalThis.fetch=async()=>new Response(bytes,{headers:{'content-type':'video/mp4'}});
+ await assert.rejects(fetchBounded(FIXTURES.boat),/publisher test file has changed/);
+ await assert.rejects(fetchBounded({...FIXTURES.boat}),/verified publisher source/);
 });
