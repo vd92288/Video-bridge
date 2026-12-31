@@ -1,0 +1,257 @@
+{
+  "scheduled": "2026-12-31 16:30 ET",
+  "revision": "20c0addbda50eba31fffbbdc44a1065bc47297c2",
+  "tree": "66e83369941043184911112723f9dd49bde5180b",
+  "production_main": "79d4702993549fbc41df290c314ab2ebec50440d",
+  "source": {
+    "page": "https://www.usgs.gov/media/videos/delta-shoreline-sunset",
+    "source": "https://usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/video/delta_shoreline_at_sunset.mp4",
+    "bytes": 129679423,
+    "etag": "\"dc14f27b7aac28d36fd604911d55852c\"",
+    "sha256": "1a09fe1e12595573501213cef366a835faf51030d5d14c02ca1e58b9a622ba59",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1582,
+          "height": 868,
+          "duration": "51.933333",
+          "nb_frames": "1558"
+        }
+      ],
+      "format": {
+        "duration": "51.933333"
+      }
+    }
+  },
+  "code_regression": {
+    "passed": 223,
+    "total": 223
+  },
+  "memory_probe": {
+    "total": 129679423,
+    "count": 129679423,
+    "sha256": "1a09fe1e12595573501213cef366a835faf51030d5d14c02ca1e58b9a622ba59",
+    "initialMiB": 37.19140625,
+    "peakMiB": 69.44140625,
+    "maxRssMiB": 69.56640625
+  },
+  "checks": [
+    {
+      "name": "S01-publisher-rights-and-silence",
+      "pass": true,
+      "detail": "https://www.usgs.gov/media/videos/delta-shoreline-sunset"
+    },
+    {
+      "name": "S02-versioned-large-size",
+      "pass": true,
+      "detail": {
+        "etag": "\"dc14f27b7aac28d36fd604911d55852c\"",
+        "bytes": 129679423
+      }
+    },
+    {
+      "name": "S03-silent-mp4-metadata",
+      "pass": true,
+      "detail": "exact one video track; verified before full source fetch"
+    },
+    {
+      "name": "S04-independent-original",
+      "pass": true,
+      "detail": {
+        "page": "https://www.usgs.gov/media/videos/delta-shoreline-sunset",
+        "source": "https://usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/video/delta_shoreline_at_sunset.mp4",
+        "bytes": 129679423,
+        "etag": "\"dc14f27b7aac28d36fd604911d55852c\"",
+        "sha256": "1a09fe1e12595573501213cef366a835faf51030d5d14c02ca1e58b9a622ba59",
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 1582,
+              "height": 868,
+              "duration": "51.933333",
+              "nb_frames": "1558"
+            }
+          ],
+          "format": {
+            "duration": "51.933333"
+          }
+        }
+      }
+    },
+    {
+      "name": "S05-stage-fingerprint",
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "version": "1.5.63",
+        "youtubeModel": "gemini-3.5-flash-lite",
+        "revision": "20c0addbda50eba31fffbbdc44a1065bc47297c2",
+        "features": [
+          "direct-video-url",
+          "usgs-publisher-original",
+          "usgs-streamed-original",
+          "local-frame-analysis",
+          "supplied-frame-authenticity",
+          "public-embed-player",
+          "youtube-gemini-analysis",
+          "youtube-analysis-jobs",
+          "youtube-sampled-visual-frames",
+          "x-api-video-resolution",
+          "gemini-frame-interpretation"
+        ],
+        "geminiConfigured": true,
+        "xApiConfigured": false
+      }
+    },
+    {
+      "name": "S06-inspect-duplicate",
+      "pass": true,
+      "detail": {
+        "http": 400,
+        "response": "{\"error\":\"Supply one public USGS video page and, for download, one verified version.\"}"
+      }
+    },
+    {
+      "name": "S07-download-missing-version",
+      "pass": true,
+      "detail": {
+        "http": 400,
+        "response": "{\"error\":\"Supply one public USGS video page and, for download, one verified version.\"}"
+      }
+    },
+    {
+      "name": "S08-download-malformed-version",
+      "pass": true,
+      "detail": {
+        "http": 400,
+        "response": "{\"error\":\"Supply one public USGS video page and, for download, one verified version.\"}"
+      }
+    },
+    {
+      "name": "S09-download-partial-range",
+      "pass": true,
+      "detail": {
+        "http": 416,
+        "response": "Restart the verified original download. Partial downloads are not supported."
+      }
+    },
+    {
+      "name": "S10-external-page",
+      "pass": true,
+      "detail": {
+        "http": 400,
+        "response": "{\"error\":\"Enter a canonical public USGS video page.\"}"
+      }
+    },
+    {
+      "name": "S11-altered-query",
+      "pass": true,
+      "detail": {
+        "http": 400,
+        "response": "{\"error\":\"Enter a canonical public USGS video page.\"}"
+      }
+    },
+    {
+      "name": "S12-no-silence-disclosure",
+      "pass": true,
+      "detail": {
+        "http": 400,
+        "response": "{\"error\":\"Publisher page must explicitly identify this video as silent.\"}"
+      }
+    },
+    {
+      "name": "S13-large-inspection-exact-version",
+      "pass": true,
+      "detail": {
+        "http": 200,
+        "response": {
+          "size": 129679423,
+          "version": "2ca068f78748ff9537cfc2fe120dfd6f2d5998489dab1554516700ef3c8dce37",
+          "preview": false
+        }
+      }
+    },
+    {
+      "name": "S14-changed-version",
+      "pass": true,
+      "detail": {
+        "http": 409,
+        "response": "{\"error\":\"Publisher original changed. Verify the link again.\"}"
+      }
+    },
+    {
+      "name": "S15-large-preview-cap",
+      "pass": true,
+      "detail": {
+        "http": 400,
+        "response": "{\"error\":\"Publisher file exceeds the 15 MB copy limit or changed.\"}"
+      }
+    },
+    {
+      "name": "S16-small-existing-exact-path",
+      "pass": true,
+      "detail": {
+        "http": 200,
+        "bytes": 9783782,
+        "sha256": "3924f372b68626e0ab391431126cac790d416879ca7455bdbce7a563ffa2d9b0",
+        "header_sha256": "3924f372b68626e0ab391431126cac790d416879ca7455bdbce7a563ffa2d9b0",
+        "expected": "3924f372b68626e0ab391431126cac790d416879ca7455bdbce7a563ffa2d9b0",
+        "error": null
+      }
+    },
+    {
+      "name": "S17-browser-option2-link-routing",
+      "pass": true,
+      "detail": "Real browser pasted official sunset link, entered new publisher page, showed no request before explicit verify; displayed 15MB preview and 150MB download options"
+    },
+    {
+      "name": "S18-browser-version-check",
+      "pass": true,
+      "detail": "Real UI displayed verified 129,679,423 bytes and exact version 2ca068f78748ff9537cfc2fe120dfd6f2d5998489dab1554516700ef3c8dce37; no in-page checksum or preview claimed"
+    },
+    {
+      "name": "S19-browser-native-full-download",
+      "pass": true,
+      "detail": {
+        "bytes": 129679423,
+        "sha256": "1a09fe1e12595573501213cef366a835faf51030d5d14c02ca1e58b9a622ba59",
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 1582,
+              "height": 868,
+              "duration": "51.933333",
+              "nb_frames": "1558"
+            }
+          ],
+          "format": {
+            "duration": "51.933333"
+          }
+        }
+      }
+    },
+    {
+      "name": "S20-browser-close-invalidation",
+      "pass": true,
+      "detail": "Close removed href and hid verified download link"
+    }
+  ],
+  "provider_calls": 0,
+  "result": {
+    "attempted": 20,
+    "passed": 20,
+    "failed": 0
+  }
+}
