@@ -1,0 +1,454 @@
+{
+  "status": "partial",
+  "observedResults": 8,
+  "expectedResults": 20,
+  "protocol": "Exact same 20 public benchmark IDs, author labels and 8 sample indices; 240px short side H264 ultrafast CRF34 native FPS video-only, 448 center crop JPEG q95, pinned original GPTTrace per-frame graph SHA ef347d40d026370900653ab707e1dd66087af5686593eecb0b19a6b1c5d90819, threshold 2.0797. Process interruption required reproduction; original clips same hash prefixes previously verified silent. No generalized accuracy claim.",
+  "counts": {
+    "ai_generated:False": 3,
+    "ai_generated:True": 2,
+    "camera_original:False": 1,
+    "conventional_edit_or_cgi:False": 2
+  },
+  "results": [
+    {
+      "id": "v0643b62c1cd1",
+      "label": "ai_generated",
+      "model": "fp16-compressed",
+      "median_logit": 0.3846017122268677,
+      "flagged": false,
+      "frame_logits": [
+        6.028235912322998,
+        0.6463662981987,
+        0.1228371262550354,
+        3.9931228160858154,
+        -1.1976360082626343,
+        -1.4538010358810425,
+        -0.4755104184150696,
+        3.137904167175293
+      ],
+      "threshold": 2.0797,
+      "seconds": 48.30994303,
+      "peak_rss_kib": 1938892,
+      "sample_sha256": [
+        "fee6967fb905cd4536c84c18c9ec79ce26ec80cea02dccb06e44fa6ce3812bb7",
+        "c1978d78e00acec07c5a5aa52b5841d100c125512c798bb75482201a880560bb",
+        "bae9de509e7d6510ed0259578d81d06318cf0dd02103212dc53937d3f1a61c42",
+        "ce7574f5fc84d7273d112961b3d34ba0f5a5049ae2b26e1f6a44d9e7feacdaff",
+        "3840ddbaa41958fd478f41bc6cc4a70cc3687855391c087f1b07ffe25eca56ce",
+        "ac65ed4ae06d53eecc28fafb9acb776b3cf2f0e65d4ae455a75e2f316271bc7a",
+        "c0ef8c38db88f443fc90e9d58198aed107fa78e39d78155738dd0079622cd17d",
+        "3d19b06ea620f9b0b0793cb9cb920aa0e9260f148612768a57f9c84672bcdc13"
+      ],
+      "metadata": {
+        "id": "v0643b62c1cd1",
+        "label": "ai_generated",
+        "license": "CC BY 4.0 (WasItAIGenerated)",
+        "author": "WasItAIGenerated",
+        "source_url": "",
+        "generator": "pixverse-v6",
+        "indices": [
+          0,
+          17,
+          34,
+          51,
+          69,
+          86,
+          103,
+          120
+        ],
+        "source_sha256": "0643b62c1cd180be6f23764a7aebeac4c3c403f600daa27b890a95d2f3e01e46",
+        "compressed_sha256": "100a35d9f44d4e34926e9aa68aef84d0c607d98670d4447b19c2632b59784688",
+        "dimensions": [
+          240,
+          426
+        ],
+        "compression": "H264 CRF34 ultrafast native fps short-side 240, 448 center crop JPEG q95 sampling"
+      }
+    },
+    {
+      "id": "v0cdff3403e5e",
+      "label": "ai_generated",
+      "model": "fp16-compressed",
+      "median_logit": 2.902677059173584,
+      "flagged": true,
+      "frame_logits": [
+        2.573103666305542,
+        1.403268814086914,
+        4.002010822296143,
+        3.0834107398986816,
+        2.7219433784484863,
+        3.1180851459503174,
+        3.7873425483703613,
+        2.462472438812256
+      ],
+      "threshold": 2.0797,
+      "seconds": 50.25322970600007,
+      "peak_rss_kib": 1938892,
+      "sample_sha256": [
+        "80e46c6ac45c78b68d3339e9420a6e22a793bb4a8b93a28aeba853254c233486",
+        "265400708c09fcbf98d88afa7f838f1a1d60a480e7e0f10082afe93900c949d2",
+        "ff8ea72b3e80800dffb91a1e52a527cee48b6ce75b7b534355197bec40b57415",
+        "28502321ebb5dc0f8ff37e71e930f4e8629a22e9d5157f6d93aae4bdf911b97e",
+        "e283483b825547e7396e424fd7433f89a9ab96c84cfa7ecf7f73af641f54e47d",
+        "a15fe60d8521ab489a9bdec2c6b61c05ad7cb2021b358e539e83d68829f35b88",
+        "076066c096b7241e4530ed8c8c37f5c7b3b1232fda523b7cbca5924170ed0e50",
+        "3aeadb1810f2cb5fc8291fb2d6210801eabc994457b1c3c423ec13eab6014d8d"
+      ],
+      "metadata": {
+        "id": "v0cdff3403e5e",
+        "label": "ai_generated",
+        "license": "CC BY 4.0 (WasItAIGenerated)",
+        "author": "WasItAIGenerated",
+        "source_url": "",
+        "generator": "hailuo-02",
+        "indices": [
+          0,
+          20,
+          40,
+          60,
+          80,
+          100,
+          120,
+          140
+        ],
+        "source_sha256": "0cdff3403e5ef93abea5df28eb9803cf18d09be401ade60c336b50cc56e26ef3",
+        "compressed_sha256": "62cffe2ced8056d3337f8147e4a1954a07bfcf987ffd80550e750f9b153201f6",
+        "dimensions": [
+          360,
+          240
+        ],
+        "compression": "H264 CRF34 ultrafast native fps short-side 240, 448 center crop JPEG q95 sampling"
+      }
+    },
+    {
+      "id": "v36e3c2d971d5",
+      "label": "ai_generated",
+      "model": "fp16-compressed",
+      "median_logit": -3.0379319190979004,
+      "flagged": false,
+      "frame_logits": [
+        -1.748986840248108,
+        -3.085766315460205,
+        -3.3090806007385254,
+        -3.2543489933013916,
+        -3.3301405906677246,
+        -2.916947841644287,
+        -2.9900975227355957,
+        -2.0891246795654297
+      ],
+      "threshold": 2.0797,
+      "seconds": 45.371978008999974,
+      "peak_rss_kib": 1938892,
+      "sample_sha256": [
+        "9c0d573ec1badb06a1923fd05d1ddbd46e7dd7dc964c6dae7ccbf74779732634",
+        "14eef99c446526c7214f8bc8a5faaca9c51fc61ac9187c0bda3bcff03233324d",
+        "dae3342ade1952323c2a90e3434dbea53f20633b049ef11bf551c661bdbb454e",
+        "3962dad5098d74a45ff93f0123687dfc77a9e7dec1a198163f7320ff67730c07",
+        "782cfcdc137c9e8b8ae2c890f314bcdd507d46a599cc68027a0abba4be9f933c",
+        "573cecd6c7216ab9126f522a163bd638c74ded38f3e15425e49620a5a956bcb2",
+        "a4274f045c6671f5d0e34a62dd8741dbca6bd41d703be44024d3f43fbb730e58",
+        "de79de76a61962851efaccdd8d12a8123cea399dcc54b1ce808b150368fd5b71"
+      ],
+      "metadata": {
+        "id": "v36e3c2d971d5",
+        "label": "ai_generated",
+        "license": "CC BY 4.0 (WasItAIGenerated)",
+        "author": "WasItAIGenerated",
+        "source_url": "",
+        "generator": "hailuo-02",
+        "indices": [
+          0,
+          20,
+          40,
+          60,
+          80,
+          100,
+          120,
+          140
+        ],
+        "source_sha256": "36e3c2d971d57cfe1e12323fd4afdaef013351995c1403d131bcb96d86c08789",
+        "compressed_sha256": "45d4d195102416a97b024e7a0cb57eb50a655156119fcef3e8facb15babfd1ee",
+        "dimensions": [
+          240,
+          320
+        ],
+        "compression": "H264 CRF34 ultrafast native fps short-side 240, 448 center crop JPEG q95 sampling"
+      }
+    },
+    {
+      "id": "v3c3f0ab2a4c9",
+      "label": "ai_generated",
+      "model": "fp16-compressed",
+      "median_logit": 3.322183132171631,
+      "flagged": true,
+      "frame_logits": [
+        3.420137643814087,
+        3.251516819000244,
+        3.3928494453430176,
+        1.8323091268539429,
+        3.664717197418213,
+        4.195273399353027,
+        2.678640842437744,
+        1.2563987970352173
+      ],
+      "threshold": 2.0797,
+      "seconds": 48.33231767299998,
+      "peak_rss_kib": 1938892,
+      "sample_sha256": [
+        "0060748a9f390b6f77581cc2fb432c232648aa4d97dff6147f88345f7cc87d53",
+        "4d91b3a3839620886abff06c1047756b55d9995ab8ca929b35aba516170c51cd",
+        "2ad150b14b2c02c038438eb80cf1c35d77bebd71394d4e172c6e4e1183770d92",
+        "fb6aed9398d2784b3be874b9ce187a14c55b171244dbab6252003b33349e95e2",
+        "cde5aca4bed082ea420af10291df6ff0bdd33636473861540c6db809667eefea",
+        "e0526dba4df464abc58345d5a20a9e336c7be67ca80a03005a9654905172607b",
+        "1faecc767840a9c5f9cbec977956854b9b54a7391caa042aa82f405505ddc2e0",
+        "125544af2782dc8a6eb31db2c88b99c2fef7b13764f716cd2baec2733104cfc6"
+      ],
+      "metadata": {
+        "id": "v3c3f0ab2a4c9",
+        "label": "ai_generated",
+        "license": "CC BY 4.0 (WasItAIGenerated)",
+        "author": "WasItAIGenerated",
+        "source_url": "",
+        "generator": "hunyuan-1.5",
+        "indices": [
+          0,
+          17,
+          34,
+          51,
+          69,
+          86,
+          103,
+          120
+        ],
+        "source_sha256": "3c3f0ab2a4c9099a3aa2549ae7b553624e5ef6543e39ae804d224d0977398658",
+        "compressed_sha256": "fe0e300ebbc2dfe669b19312fce289fbca596ac03720616b46a8b90016f3da63",
+        "dimensions": [
+          360,
+          240
+        ],
+        "compression": "H264 CRF34 ultrafast native fps short-side 240, 448 center crop JPEG q95 sampling"
+      }
+    },
+    {
+      "id": "v480eb6a7893c",
+      "label": "camera_original",
+      "model": "fp16-compressed",
+      "median_logit": -2.5515222549438477,
+      "flagged": false,
+      "frame_logits": [
+        -3.568084716796875,
+        -0.9551249146461487,
+        -2.6301369667053223,
+        -2.472907543182373,
+        -3.0221638679504395,
+        -0.7012431025505066,
+        -3.061875820159912,
+        0.38438868522644043
+      ],
+      "threshold": 2.0797,
+      "seconds": 46.69126064200009,
+      "peak_rss_kib": 1938892,
+      "sample_sha256": [
+        "2867cdcbe7ccaa8a4a4fa6dcb44e32e1747838b960d77791fc01375156acfadf",
+        "3d7b14090b2b345d3c7dc538c44766dc47a820158985fe1f10dfaf344e699f09",
+        "bdd853bf3297923e535c35bb608e414236689437d292a829dbb0314388097d32",
+        "f5bf55961f3162e1d164dfb506d07001d89726c2b9de01757077889553be32ce",
+        "6ced0f719eabe79038f36a601d814ee0c2a0aabac3ce61c74cba2e6f460661a1",
+        "ba0fb224f707517d4bb4c02a9fe66997b524607fc8754297185c98e7d438ecd7",
+        "e55011d77cc1ada38e72a4e00b5b1f5e1b81289fac0a1b0a1ac4c66677a656d7",
+        "9817fe226a20a10f6f84ba78ab6f7e7ed5a4d4bb170cc904d3902d078019e562"
+      ],
+      "metadata": {
+        "id": "v480eb6a7893c",
+        "label": "camera_original",
+        "license": "CC0",
+        "author": "NutzerAusBerlin",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Flughafen_BER_20260623_Abflug_Embraer_190_Helvetic_Airways.webm",
+        "generator": "",
+        "indices": [
+          0,
+          36,
+          71,
+          107,
+          142,
+          178,
+          213,
+          249
+        ],
+        "source_sha256": "480eb6a7893c27b0c575dba2d0379c07ba076c10b4e99275b73fe01ea08a112e",
+        "compressed_sha256": "19b362bf326a8f9eaefc48d016acbd402da413776897effd4af5ed9692cf1ac3",
+        "dimensions": [
+          426,
+          240
+        ],
+        "compression": "H264 CRF34 ultrafast native fps short-side 240, 448 center crop JPEG q95 sampling"
+      }
+    },
+    {
+      "id": "v486d509f7f5d",
+      "label": "ai_generated",
+      "model": "fp16-compressed",
+      "median_logit": -1.2219673991203308,
+      "flagged": false,
+      "frame_logits": [
+        -1.6202855110168457,
+        -1.0841518640518188,
+        -1.8061473369598389,
+        -0.7325990796089172,
+        -1.8352200984954834,
+        -0.7069942355155945,
+        -1.0038378238677979,
+        -1.3597829341888428
+      ],
+      "threshold": 2.0797,
+      "seconds": 45.62712321799995,
+      "peak_rss_kib": 1938892,
+      "sample_sha256": [
+        "ed8ce9eb796f5d6817e5e394daf6aba7aafa0c9f3bc3158824f4e92ad2132e05",
+        "c14c6b1edcd7da9b160bfb7f63ff72396d013f3737e517afc5dbba47bbe4672e",
+        "cf06c04aa30d84f50b406e2701a613d29ed37bd363a09d6576c5a326645d3e2e",
+        "09db15df7c8257e69b8bdfd7142f6aaa650603d882701ebe07fef751174454f5",
+        "87800873b80aadb51d7e3f8bb7c7118094b27a02870eb51458847465006ce1f2",
+        "96a2aab3a385025d5451d00aa2479e670b9c3e39ab8ec2e0c600afb74d94cf26",
+        "258cd768c1a5225e74f73444261523c1180e1e8c2be3b0e39bafd2c566b1c8f2",
+        "d283fadfd2ee5a0181f5fd60815fc40430690c84b78516b91bf4e55a90340713"
+      ],
+      "metadata": {
+        "id": "v486d509f7f5d",
+        "label": "ai_generated",
+        "license": "CC BY 4.0 (WasItAIGenerated)",
+        "author": "WasItAIGenerated",
+        "source_url": "",
+        "generator": "hailuo-02",
+        "indices": [
+          0,
+          20,
+          40,
+          60,
+          80,
+          100,
+          120,
+          140
+        ],
+        "source_sha256": "486d509f7f5d55ce5fef804255fcdb5df4f7d184ca979eddd5e4fdc3e64434c3",
+        "compressed_sha256": "7749d69f8aa824dea36476a5ff9a15de8ce9a7419cd9dd3ce5b088aa90385eeb",
+        "dimensions": [
+          412,
+          240
+        ],
+        "compression": "H264 CRF34 ultrafast native fps short-side 240, 448 center crop JPEG q95 sampling"
+      }
+    },
+    {
+      "id": "vd39cda96f08e",
+      "label": "conventional_edit_or_cgi",
+      "model": "fp16-compressed",
+      "median_logit": -0.877323180437088,
+      "flagged": false,
+      "frame_logits": [
+        -1.4937334060668945,
+        -1.9465292692184448,
+        -1.7657831907272339,
+        -1.6420387029647827,
+        -0.10543474555015564,
+        -0.2609129548072815,
+        1.724198818206787,
+        1.7995060682296753
+      ],
+      "threshold": 2.0797,
+      "seconds": 63.778315883999994,
+      "peak_rss_kib": 1938892,
+      "sample_sha256": [
+        "d6236e5545fb560e9d7c0d1603eaf7a63826e2c30fcd5014560a3a93c5b7c727",
+        "975c4452519a51c317e0f7c067a7490558c829583ea466a7167b970ca4c842ef",
+        "7a676256608888476068052c7610d03bb0623180b02460e404ff55e7fddd1f74",
+        "cdddb58b8c8957394e56f51f31e900c79bdcc744c12426f660493d09b1015801",
+        "63e803b04a6fb0ebe70e8c1ddaf48efc4eb86805232722d58514283a3fdd1ffe",
+        "84010194b6d51f7534602ac3932bd8ac29ec5c40933ef2020daa958685ca564f",
+        "43ca4f26e24c53fb04e85936dd25a9eaa6ccf6809ae42833e55eb27fd090a3b0",
+        "4d2e31e2ad3246d30ca87f2cee1ca74be7a173d51d825b242bb7ee6508b1be2e"
+      ],
+      "metadata": {
+        "id": "vd39cda96f08e",
+        "label": "conventional_edit_or_cgi",
+        "license": "CC BY 4.0",
+        "author": "Thomas Bresson",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Thomas_Bresson_-_nuages2_(footage).webm",
+        "generator": "",
+        "indices": [
+          0,
+          43,
+          85,
+          128,
+          171,
+          214,
+          256,
+          299
+        ],
+        "source_sha256": "d39cda96f08ec4d2c77ff2f06308054454c15dd55f21089de1e0ebf5ae6b188f",
+        "compressed_sha256": "92b7a5d8bb6195dfe6e1a980188aabb4307b63d23dca714536a24404b735d558",
+        "dimensions": [
+          426,
+          240
+        ],
+        "compression": "H264 CRF34 ultrafast native fps short-side 240, 448 center crop JPEG q95 sampling"
+      }
+    },
+    {
+      "id": "vfe2c2bc901c6",
+      "label": "conventional_edit_or_cgi",
+      "model": "fp16-compressed",
+      "median_logit": -2.1393887996673584,
+      "flagged": false,
+      "frame_logits": [
+        -1.811625361442566,
+        -2.181419849395752,
+        -2.0929553508758545,
+        -1.9735187292099,
+        -2.1781163215637207,
+        -2.1927976608276367,
+        -2.100661277770996,
+        -2.4102675914764404
+      ],
+      "threshold": 2.0797,
+      "seconds": 48.12638971000001,
+      "peak_rss_kib": 1938892,
+      "sample_sha256": [
+        "cc065b17824d06ff28fe27ef8b704f961650cfd64a7e6861cee188cb67b8064a",
+        "717beef521549f695f4232f796b774f08c1688688a15a73b3fe935125056cb25",
+        "bce132df3cd44ae248855dfcbbe84b631a64b902e501372df776790a6eec82c5",
+        "8024f2615ab53a3eb197a2f2c906b189962151dffef2f0eee1c1e3713e514485",
+        "2e43f92222037b4764f5b7d2ca00f4835ff64f05973d856d8faebda4241a52de",
+        "c63ea489c106eb968ca2f09fdae431e3a7c6352c1439c0c79789f76ed2c7564f",
+        "c236b3dfde2cbb4ab4253a348578df83eba50799e78c49da343ae9f928f6ac44",
+        "49a8baa96e01d333be55a28351ed1dd9cffc6890795ed3d6121ab7e995cd895a"
+      ],
+      "metadata": {
+        "id": "vfe2c2bc901c6",
+        "label": "conventional_edit_or_cgi",
+        "license": "Public domain",
+        "author": "semeion.photo",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Deimos_transit_-_Perseverance_Sol_1037_-_realtime_(53481468181).webm",
+        "generator": "",
+        "indices": [
+          0,
+          36,
+          71,
+          107,
+          142,
+          178,
+          213,
+          249
+        ],
+        "source_sha256": "fe2c2bc901c6959fb1a3029496a8c0085ba83d95548726c8ef4b918d777c8381",
+        "compressed_sha256": "a9bba0ffd19f3aef705abee4bc67521f25b0c8447b0188467f0ce7689e8aaab1",
+        "dimensions": [
+          240,
+          240
+        ],
+        "compression": "H264 CRF34 ultrafast native fps short-side 240, 448 center crop JPEG q95 sampling"
+      }
+    }
+  ]
+}
