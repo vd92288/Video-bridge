@@ -24,6 +24,31 @@ export const AUTHENTICITY_RESPONSE_FORMAT={type:'text',mime_type:'application/js
  },required:['category','observation','alternativeExplanation','disposition','distinguishingEvidence']}},
  limitations:{type:'string',description:'What cannot be assessed from the visual sampling.'}
 },required:['assessment','visualSummary','cues','limitations']}};
+// Numbered source samples are available only on the supplied-still route. The
+// provider-sampled YouTube route cannot honestly assign its own frame IDs.
+export function suppliedFrameResponseFormat(sampleCount) {
+ if(!Number.isInteger(sampleCount)||sampleCount<4||sampleCount>16)throw Error('Invalid supplied sample count.');
+ const format=JSON.parse(JSON.stringify(AUTHENTICITY_RESPONSE_FORMAT));
+ const cue=format.schema.properties.cues.items;
+ cue.properties.sampleNumbers={type:'array',items:{type:'integer'},description:'One-based sample numbers actually supporting this observation. Empty if none are identifiable. For temporal comparisons cite at least two actual supplied samples.'};
+ cue.required.push('sampleNumbers');
+ return format;
+}
+export function attachSampleEvidence(value,sampleCount){
+ if(!Number.isInteger(sampleCount)||sampleCount<4||sampleCount>16)throw Error('Invalid supplied sample count.');
+ const normalized=normalizeAuthenticityAssessment(value);
+ const temporal=new Set(['temporal_continuity','geometry_identity','motion_physics']);
+ const cues=normalized.cues.map((cue,i)=>{
+  const supplied=value.cues[i].sampleNumbers;
+  const valid=Array.isArray(supplied)&&supplied.length<=sampleCount&&supplied.every(n=>Number.isSafeInteger(n)&&n>=1&&n<=sampleCount)&&new Set(supplied).size===supplied.length;
+  const sampleNumbers=valid?[...supplied].sort((a,b)=>a-b):[];
+  const adequate=sampleNumbers.length>=(temporal.has(cue.category)?2:1);
+  return {...cue,sampleNumbers,...(cue.disposition==='unexplained_visually'&&!adequate?{disposition:'ambiguous',distinguishingEvidence:''}:{})};
+ });
+ // Reapply the evidence guard once citations have been validated.
+ const guarded=normalizeAuthenticityAssessment({...normalized,cues});
+ return {...guarded,cues:cues.map((cue,i)=>({...guarded.cues[i],sampleNumbers:cue.sampleNumbers}))};
+}
 const bounded=(value,max)=>typeof value==='string'&&value.trim().length>0&&value.length<=max;
 export function normalizeAuthenticityAssessment(value){
  const proposed=value?.modelAssessment??value?.assessment;
@@ -48,7 +73,7 @@ export function formatAuthenticityAssessment(value,samplingFps,frameEvidence=nul
   'Visual screening assessment: '+labels[value.assessment],
   ...(value.assessment!==value.modelAssessment?['The model suggested a stronger assessment; the evidence guard downgraded it to inconclusive.']:[]),
   'Visible content: '+value.visualSummary,
-  ...value.cues.map(cue=>cue.category.replaceAll('_',' ')+': '+cue.observation+'\nAlternative explanation: '+cue.alternativeExplanation+'\nCue status: '+cue.disposition.replaceAll('_',' ')+(cue.distinguishingEvidence?'\nDistinguishing observation: '+cue.distinguishingEvidence:'')),
+  ...value.cues.map(cue=>cue.category.replaceAll('_',' ')+': '+cue.observation+(frameEvidence&&Array.isArray(cue.sampleNumbers)&&cue.sampleNumbers.length?'\nModel-selected samples (not independently verified): '+cue.sampleNumbers.map(n=>'#'+n+' at '+frameEvidence.callerOffsetsSeconds[n-1]+' s').join(', '):'')+'\nAlternative explanation: '+cue.alternativeExplanation+'\nCue status: '+cue.disposition.replaceAll('_',' ')+(cue.distinguishingEvidence?'\nDistinguishing observation: '+cue.distinguishingEvidence:'')),
   'Limitations: '+value.limitations,
   'Provenance: not checked. No finding establishes AI-generated, manipulated, or camera-original media.',
   'Audio and dialogue were not analyzed; their presence or absence is unknown.',

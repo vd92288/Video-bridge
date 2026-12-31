@@ -1,5 +1,5 @@
-import {parsePublicEmbed} from './public-embed.js?v=1.5.58';
-import {pickFixture,prepareApprovedFrames} from './frame-core.js?v=1.5.58';
+import {parsePublicEmbed} from './public-embed.js?v=1.5.59';
+import {pickFixture,prepareApprovedFrames} from './frame-core.js?v=1.5.59';
 export function buildYoutubeScreening(raw,duration){
  const parsed=parsePublicEmbed(raw);
  if(parsed.provider!=='youtube'||parsed.shorts)throw Error('Use an ordinary YouTube video link for this review.');
@@ -72,7 +72,7 @@ if(typeof document!=='undefined'){
   busy(true);try{
    status('frameStatus','Decoding locally. Nothing sent to Gemini…');
    prepared=await prepareApprovedFrames(fixture,AbortSignal.timeout(90000),(done,total)=>status('frameStatus','Decoded '+done+' / '+total+' source frames locally'));
-   for(const f of prepared.frames){const figure=document.createElement('figure'),img=document.createElement('img'),caption=document.createElement('figcaption');img.src='data:image/jpeg;base64,'+f.data;img.alt='Selected visual frame '+(f.frameIndex+1);caption.textContent='Frame '+(f.frameIndex+1)+' · '+f.timeSeconds.toFixed(2)+' s';figure.append(img,caption);sampleGrid.append(figure);}
+   for(const [sampleIndex,f] of prepared.frames.entries()){const figure=document.createElement('figure'),img=document.createElement('img'),caption=document.createElement('figcaption');img.src='data:image/jpeg;base64,'+f.data;img.alt='Sample '+(sampleIndex+1)+', source frame '+(f.frameIndex+1);caption.textContent='Sample #'+(sampleIndex+1)+' · Frame '+(f.frameIndex+1)+' · '+f.timeSeconds.toFixed(2)+' s';figure.append(img,caption);sampleGrid.append(figure);}
    sampleGrid.hidden=false;show('frameScope',sampleCoverage(prepared));status('frameStatus','Eight actual frames ready. Nothing sent yet.','good');
   }catch(err){prepared=null;status('frameStatus',err.message||'Frame preparation failed.','error');}
   finally{busy(false);}
