@@ -5,6 +5,14 @@ export const FIXTURES=Object.freeze({
  boat:Object.freeze({id:'boat',url:'https://usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/video/boat_near_sacramento.mp4',reference:'https://www.usgs.gov/media/videos/boat-near-sacramento',title:'USGS boat near Sacramento',duration:18.4,frames:552,sha256:'32aed6052fda93ccabc8bfefab85cbe139860cf599f2d7816bdd216a5ae24c76',bitrate:1_400_000})
 });
 export function pickFixture(id){return Object.hasOwn(FIXTURES,id)?FIXTURES[id]:null;}
+// Exact fixed publisher URLs only. No permissive host matching, arbitrary
+// path forwarding, redirects or user-supplied query parameters.
+export function approvedOriginalDestination(raw){
+ if(typeof raw!=='string'||raw.length>2048)return null;
+ const source=raw.trim();
+ const match=Object.values(FIXTURES).find(f=>source===f.url||source===f.reference);
+ return match?'/original-player.html?'+new URLSearchParams({source:match.id}):null;
+}
 export function validateSource(video,fixture=FIXTURES.nasa){
  if(!Number.isFinite(video.duration)||Math.abs(video.duration-fixture.duration)>.5||video.videoWidth!==1280||video.videoHeight!==720)throw Error('Unexpected test-source metadata. No export created.');
 }

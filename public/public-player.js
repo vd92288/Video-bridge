@@ -1,5 +1,6 @@
-import {parsePublicEmbed,parsePlayerInput,publicPlayerPrefill,defaultPlayerLayout,playerSharePath} from './public-embed.js?v=1.5.42';
-import {initialTikTokPlayback,acceptTikTokMessage,updateTikTokPlayback,describeTikTokPlayback} from './tiktok-playback.js?v=1.5.42';
+import {approvedOriginalDestination} from './frame-core.js?v=1.5.43';
+import {parsePublicEmbed,parsePlayerInput,publicPlayerPrefill,defaultPlayerLayout,playerSharePath} from './public-embed.js?v=1.5.43';
+import {initialTikTokPlayback,acceptTikTokMessage,updateTikTokPlayback,describeTikTokPlayback} from './tiktok-playback.js?v=1.5.43';
 const $=id=>document.getElementById(id);
 const host=$('publicFrameHost'),form=$('publicPlayerForm'),input=$('publicVideoUrl'),load=$('publicLoadBtn'),status=$('publicPlayerStatus'),aspect=$('publicAspectBtn');
 let generation=0,controller=null,tiktokFrame=null,tiktokState=initialTikTokPlayback(),currentShare='';
@@ -39,6 +40,7 @@ function failed(text){show(text);status.className='status error';}
 $('publicCloseBtn').addEventListener('click',()=>{reset();show('Player closed.');status.className='status';});
 form.addEventListener('submit',async e=>{
  e.preventDefault();reset();const token=generation;
+ const approved=approvedOriginalDestination(input.value);if(approved){location.assign(approved);return;}
  let requested;try{requested=parsePlayerInput(input.value);}catch(err){failed(err.message);return;}
  load.disabled=true;status.className='status';show(requested.shareLink?'Resolving public '+requested.provider+' share link…':'Checking '+requested.provider+' public player…');
  controller=new AbortController();

@@ -26,3 +26,18 @@ test('current player link uses only a validated canonical post (or unresolved sh
  assert.equal(publicPlayerPrefill(next.search),next.searchParams.get('url'));
  assert.throws(()=>playerSharePath('https://evil.test/'));
 });
+
+import {FIXTURES,approvedOriginalDestination} from '../public/frame-core.js';
+test('only exact preverified publisher media and reference URLs use local original viewer',()=>{
+ for(const f of Object.values(FIXTURES)){
+  for(const url of [f.url,f.reference,' '+f.url+' ']){
+   const path=approvedOriginalDestination(url);assert.equal(path,'/original-player.html?source='+f.id);assert.equal(watchDestination(url),path);
+  }
+  for(const bad of [f.url+'?x=1',f.url+'#x',f.reference+'?x=1',f.url.replace('https://','http://'),f.url.replace('https://','https://user@')]){
+   assert.equal(approvedOriginalDestination(bad),null);assert.throws(()=>watchDestination(bad));
+  }
+ }
+ for(const arbitrary of ['https://example.com/test.mp4','https://science.nasa.gov/asset/other/','https://assets.science.nasa.gov/unapproved.mp4','https://usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com/unapproved.mp4']){
+   assert.equal(approvedOriginalDestination(arbitrary),null);assert.throws(()=>watchDestination(arbitrary));
+ }
+});

@@ -1,4 +1,4 @@
-import {pickFixture,fetchBounded,inspectInput,validateSource} from './frame-core.js?v=1.5.42';
+import {pickFixture,fetchBounded,inspectInput,validateSource} from './frame-core.js?v=1.5.43';
 
 // A seek or an initial decoded frame does not count as playback. Require
 // consecutive native presented-frame and media-time increases while playing.
@@ -13,7 +13,7 @@ if(typeof document!=='undefined'){
  let controller=null,objectUrl=null,callback=null,generation=0,previous=null,count=0,advance=0,lastShown=-1;
  const vals=new URLSearchParams(location.search).getAll('source');if(vals.length===1&&pickFixture(vals[0]))select.value=vals[0];
  function show(text,style=''){status.textContent=text;status.className='status '+style;}
- function describe(){const f=pickFixture(select.value);$('originalReference').href=f.reference;$('originalReference').textContent=f.title;$('originalRebuildLink').href='/reconstruction.html?source='+f.id;}
+ function describe(){const f=pickFixture(select.value);try{history.replaceState(null,'','/original-player.html?'+new URLSearchParams({source:f.id}));}catch{}$('originalReference').href=f.reference;$('originalReference').textContent=f.title;$('originalRebuildLink').href='/reconstruction.html?source='+f.id;}
  function stopCallback(){if(callback!==null&&typeof video.cancelVideoFrameCallback==='function')video.cancelVideoFrameCallback(callback);callback=null;previous=null;}
  function reset(){
   generation++;controller?.abort();controller=null;stopCallback();const old=objectUrl;objectUrl=null;video.pause();video.removeAttribute('src');video.load();if(old)URL.revokeObjectURL(old);
