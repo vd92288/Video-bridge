@@ -13,6 +13,11 @@ export function approvedOriginalDestination(raw){
  const match=Object.values(FIXTURES).find(f=>source===f.url||source===f.reference);
  return match?'/original-player.html?'+new URLSearchParams({source:match.id}):null;
 }
+export function approvedRebuildDestination(raw){
+ if(typeof raw!=='string'||raw.length>2048)return null;
+ const source=raw.trim(),match=Object.values(FIXTURES).find(f=>source===f.url||source===f.reference);
+ return match?'/reconstruction.html?'+new URLSearchParams({source:match.id}):null;
+}
 export function validateSource(video,fixture=FIXTURES.nasa){
  if(!Number.isFinite(video.duration)||Math.abs(video.duration-fixture.duration)>.5||video.videoWidth!==1280||video.videoHeight!==720)throw Error('Unexpected test-source metadata. No export created.');
 }
@@ -55,8 +60,20 @@ export function nativeSampleIndices(fixture,count=8,maxSpan=14.5){
  if(last<count-1)throw Error('Not enough distinct frames.');
  return Array.from({length:count},(_,i)=>Math.round(i*last/(count-1)));
 }
-export async function prepareApprovedFrames(fixture,signal,onProgress=()=>{}){
- const desired=new Set(nativeSampleIndices(fixture));
+// Three exact contiguous source-index ranges, with no gap or duplicate.
+// The eight samples per range remain sampling, not all-frame AI inference.
+export function wholeSourcePlan(fixture){
+ if(pickFixture(fixture?.id)!==fixture||fixture.frames<24||fixture.duration>45)throw Error('Whole-length review is not available for that source.');
+ return Array.from({length:3},(_,section)=>{
+  const first=Math.floor(section*fixture.frames/3),last=Math.floor((section+1)*fixture.frames/3)-1;
+  const indices=Array.from({length:8},(_,i)=>Math.round(first+(last-first)*i/7));
+  if(new Set(indices).size!==8)throw Error('Too few source frames per section.');
+  return {section:section+1,first,last,indices};
+ });
+}
+export async function prepareApprovedFrames(fixture,signal,onProgress=()=>{},whole=false){
+ const plan=whole?wholeSourcePlan(fixture):null;
+ const desired=new Set(plan?plan.flatMap(w=>w.indices):nativeSampleIndices(fixture));
  const check=()=>{if(signal?.aborted)throw Error('Frame preparation stopped.');};
  let input,decoded=0,first=null,previous=-Infinity,frames=[];
  try{
@@ -64,7 +81,7 @@ export async function prepareApprovedFrames(fixture,signal,onProgress=()=>{}){
   check();const {Input,BufferSource,MP4,VideoSampleSink}=lib;
   input=new Input({source:new BufferSource(bytes),formats:[MP4]});
   const track=await inspectInput(input,fixture);
-  const c=document.createElement('canvas');c.width=640;c.height=360;
+  const c=document.createElement('canvas');c.width=whole?960:640;c.height=whole?540:360;
   const ctx=c.getContext('2d',{alpha:false});if(!ctx)throw Error('Visual sample canvas unavailable.');
   for await(const sample of new VideoSampleSink(track).samples()){
    try{
@@ -72,8 +89,9 @@ export async function prepareApprovedFrames(fixture,signal,onProgress=()=>{}){
     if(decoded>=fixture.frames||!Number.isFinite(sample.timestamp)||sample.timestamp<=previous||sample.displayWidth!==1280||sample.displayHeight!==720)throw Error('Unexpected decoded source frame.');
     if(first===null)first=sample.timestamp;
     if(desired.has(decoded)){
-     sample.draw(ctx,0,0,640,360);
-     const data=c.toDataURL('image/jpeg',.85).split(',')[1];
+     sample.draw(ctx,0,0,c.width,c.height);
+     let data=c.toDataURL('image/jpeg',whole ? .95 : .85).split(',')[1];
+     if(whole&&data?.length>500000)data=c.toDataURL('image/jpeg',.89).split(',')[1];
      if(!data||data.length>500000)throw Error('Invalid captured frame.');
      frames.push({timeSeconds:Number((sample.timestamp-first).toFixed(6)),data,frameIndex:decoded});
     }
@@ -81,7 +99,10 @@ export async function prepareApprovedFrames(fixture,signal,onProgress=()=>{}){
     if(decoded%30===0||decoded===fixture.frames)onProgress(decoded,fixture.frames);
    }finally{sample.close();}
   }
-  if(decoded!==fixture.frames||frames.length!==8||frames.at(-1).timeSeconds-frames[0].timeSeconds>15)throw Error('Sample coverage could not be verified.');
-  return {frames,decoded,sourceFrames:fixture.frames};
+  if(decoded!==fixture.frames||frames.length!==desired.size)throw Error('Sample coverage could not be verified.');
+  if(!plan){if(frames.at(-1).timeSeconds-frames[0].timeSeconds>15)throw Error('Sample span exceeded limit.');return {frames,decoded,sourceFrames:fixture.frames};}
+  const sections=plan.map(w=>({...w,frames:frames.filter(f=>w.indices.includes(f.frameIndex))}));
+  if(sections.some(w=>w.frames.length!==8||w.frames.at(-1).timeSeconds-w.frames[0].timeSeconds>15))throw Error('Section coverage could not be verified.');
+  return {sections,decoded,sourceFrames:fixture.frames};
  }finally{input?.dispose();}
 }
