@@ -1,0 +1,190 @@
+{
+  "stage": "1.5.67",
+  "revision": "c17d142ce619b61a60fa549154c518deb5847005",
+  "tests": [
+    {
+      "id": "S01",
+      "test": "fog source eligibility",
+      "result": "fail",
+      "evidence": {
+        "name": "fog",
+        "credit": "NPS: Liam-Carey Rand",
+        "description": "<p>Fog near the mouth of the Klamath River. No audio.</p>\n",
+        "live_usage": "Multimedia made available by NPS should not be presumed to be public domain. Visit the following page for more information: <a href=\"https://www.doi.gov/copyright\" alt=\"DOI Copyright, Restrictions, and Permissions\" target=\"blank\">Copyright, Restrictions, and Permissions (doi.gov)</a>. Contact the host park or program to ascertain who owns the material.",
+        "result": "excluded; current NPS usage notice does not establish public-domain rights; no media retrieved"
+      }
+    },
+    {
+      "id": "S02",
+      "test": "bear source eligibility",
+      "result": "fail",
+      "evidence": {
+        "name": "bear",
+        "credit": "NPS: Liam Carey-Rand",
+        "description": "<p>A black bear walks through grass in the Bald Hills. No audio.</p>\n",
+        "live_usage": "Multimedia made available by NPS should not be presumed to be public domain. Visit the following page for more information: <a href=\"https://www.doi.gov/copyright\" alt=\"DOI Copyright, Restrictions, and Permissions\" target=\"blank\">Copyright, Restrictions, and Permissions (doi.gov)</a>. Contact the host park or program to ascertain who owns the material.",
+        "result": "excluded; current NPS usage notice does not establish public-domain rights; no media retrieved"
+      }
+    },
+    {
+      "id": "S03",
+      "test": "waterfall source eligibility",
+      "result": "fail",
+      "evidence": {
+        "name": "waterfall",
+        "credit": "NPS: Liam Carey-Rand",
+        "description": "<p>Small waterfalls. No audio</p>\n",
+        "live_usage": "Multimedia made available by NPS should not be presumed to be public domain. Visit the following page for more information: <a href=\"https://www.doi.gov/copyright\" alt=\"DOI Copyright, Restrictions, and Permissions\" target=\"blank\">Copyright, Restrictions, and Permissions (doi.gov)</a>. Contact the host park or program to ascertain who owns the material.",
+        "result": "excluded; current NPS usage notice does not establish public-domain rights; no media retrieved"
+      }
+    },
+    {
+      "id": "S04",
+      "test": "archive source eligibility",
+      "result": "fail",
+      "evidence": {
+        "name": "archive",
+        "credit": "Mount Rainier National Park Archives Footage (mora_24664, excerpt of \u201cBehind the Scenery\u201d, mora_24729).",
+        "description": "<p>Trails around Mount Rainier cross numerous rivers and streams, many of which have log bridges. This footage from the 1930s provides a glimpse into early bridge construction. Trail bridges are often washed out and replaced, but are still constructed out of logs in a similar style today. Do you have a favorite trail bridge? </p>\n<p>Mount Rainier National Park Archives Footage (mora_24664, excerpt of \u201cBehind the Scenery\u201d, mora_24729). No audio.</p>\n",
+        "live_usage": "Multimedia made available by NPS should not be presumed to be public domain. Visit the following page for more information: <a href=\"https://www.doi.gov/copyright\" alt=\"DOI Copyright, Restrictions, and Permissions\" target=\"blank\">Copyright, Restrictions, and Permissions (doi.gov)</a>. Contact the host park or program to ascertain who owns the material.",
+        "result": "excluded; current NPS usage notice does not establish public-domain rights; no media retrieved"
+      }
+    },
+    {
+      "id": "S05",
+      "test": "sf2 source eligibility",
+      "result": "fail",
+      "evidence": {
+        "name": "sf2",
+        "url": "https://www.loc.gov/item/00694428/",
+        "rights": [
+          "<p>The contents of the Library of Congress Before and After the Great Earthquake and Fire: Early Films of San Francisco, 1897 to 1916 Collection are in the public domain and are free to use and reuse.</p>\n<p>Credit Line: Library of Congress, Motion Picture, Broadcasting, and Recorded Sound Division, Before and After the Great Earthquake and Fire: Early Films of San Francisco, 1897 to 1916 Collection. </p>\n<p>More about <a href=\"/legal/\">Copyright and other Restrictions</a> </p>\n<p>For guidance about compiling full citations consult <a href=\"https://www.loc.gov/teachers/usingprimarysources/citing.html\">Citing Primary Sources</a>.</p>"
+        ],
+        "media": "https://tile.loc.gov/storage-services/service/mbrs/ntscrm/00045702/00045702.mp4",
+        "size": 178678251,
+        "download_allowed": true,
+        "result": "excluded; metadata size above 150MB"
+      }
+    },
+    {
+      "id": "S06",
+      "test": "sf1 source eligibility",
+      "result": "fail",
+      "evidence": {
+        "name": "sf1",
+        "url": "https://www.loc.gov/item/00694427/",
+        "rights": [
+          "<p>The contents of the Library of Congress Before and After the Great Earthquake and Fire: Early Films of San Francisco, 1897 to 1916 Collection are in the public domain and are free to use and reuse.</p>\n<p>Credit Line: Library of Congress, Motion Picture, Broadcasting, and Recorded Sound Division, Before and After the Great Earthquake and Fire: Early Films of San Francisco, 1897 to 1916 Collection. </p>\n<p>More about <a href=\"/legal/\">Copyright and other Restrictions</a> </p>\n<p>For guidance about compiling full citations consult <a href=\"https://www.loc.gov/teachers/usingprimarysources/citing.html\">Citing Primary Sources</a>.</p>"
+        ],
+        "media": "https://tile.loc.gov/storage-services/service/mbrs/ntscrm/00045692/00045692.mp4",
+        "size": 92646876,
+        "download_allowed": true,
+        "result": "excluded; strict range/version verification failed; no full file acquired",
+        "diagnosis": "HEAD HTTP 403; stopped further requests to media host"
+      }
+    },
+    {
+      "id": "S07",
+      "test": "sfdisaster source eligibility",
+      "result": "fail",
+      "evidence": {
+        "name": "sfdisaster",
+        "url": "https://www.loc.gov/item/00694432/",
+        "rights": [
+          "<p>The contents of the Library of Congress Before and After the Great Earthquake and Fire: Early Films of San Francisco, 1897 to 1916 Collection are in the public domain and are free to use and reuse.</p>\n<p>Credit Line: Library of Congress, Motion Picture, Broadcasting, and Recorded Sound Division, Before and After the Great Earthquake and Fire: Early Films of San Francisco, 1897 to 1916 Collection. </p>\n<p>More about <a href=\"/legal/\">Copyright and other Restrictions</a> </p>\n<p>For guidance about compiling full citations consult <a href=\"https://www.loc.gov/teachers/usingprimarysources/citing.html\">Citing Primary Sources</a>.</p>"
+        ],
+        "media": "https://tile.loc.gov/storage-services/service/mbrs/ntscrm/00045930/00045930.mp4",
+        "size": 98756526,
+        "download_allowed": true,
+        "result": "excluded; strict range/version verification failed; no full file acquired"
+      }
+    },
+    {
+      "id": "S08",
+      "test": "Staging fingerprint",
+      "result": "pass",
+      "evidence": "v1.5.67 c17d142ce619b61a60fa549154c518deb5847005 HTTP 200 after deployment; initial health check timed out while deploying"
+    },
+    {
+      "id": "S09",
+      "test": "Production branch unchanged",
+      "result": "pass",
+      "evidence": "GitHub main identical 79d4702993549fbc41df290c314ab2ebec50440d"
+    },
+    {
+      "id": "S10",
+      "test": "Revised live viewer UI and mobile link entry",
+      "result": "pass",
+      "evidence": "Actual Chrome shows Save the whole original; re-encode labeled test only; both URL inputs autocapitalize none, spellcheck false. Physical Fold4 not tested."
+    },
+    {
+      "id": "S11",
+      "test": "National Park Service unverified link refused",
+      "result": "pass",
+      "evidence": "Chrome Option 2 stays on viewer with clear unsupported-source error, no source fetched"
+    },
+    {
+      "id": "S12",
+      "test": "Library of Congress unverified link refused",
+      "result": "pass",
+      "evidence": "Chrome Option 2 stays on viewer with clear unsupported-source error, no source fetched"
+    },
+    {
+      "id": "S13",
+      "test": "Re-encode remains separate",
+      "result": "pass",
+      "evidence": "Chrome routes registered boat to reconstruction, notes both quality modes not pixel-identical, idle until explicit Rebuild"
+    },
+    {
+      "id": "S14",
+      "test": "Public watch independent",
+      "result": "pass",
+      "evidence": "Chrome routes exact canonical YouTube URL to public-player with Load button, status nothing opened yet, no AI or playback"
+    },
+    {
+      "id": "S15",
+      "test": "Registered source exact route",
+      "result": "pass",
+      "evidence": "Chrome routes boat to original-player source=boat, idle until explicit Load"
+    },
+    {
+      "id": "S16",
+      "test": "Dynamic publisher source route",
+      "result": "pass",
+      "evidence": "Chrome routes SF Bay Delta shoreline to publisher-original, no publisher request until Verify"
+    },
+    {
+      "id": "S17",
+      "test": "Real source preflight",
+      "result": "pass",
+      "evidence": "USGS shoreline verified source 9,783,782 bytes, version 0cc8940f5e5362f6ee4c4dde28c71718a91398dc2f2aeb8bc286fa347f2c664a"
+    },
+    {
+      "id": "S18",
+      "test": "Actual native video moves",
+      "result": "pass",
+      "evidence": "Chrome native playback advanced 4.0919 to 7.6962 seconds with visible moving landscape; 1584x848 32.733333s readyState 4"
+    },
+    {
+      "id": "S19",
+      "test": "Full exact native browser download",
+      "result": "pass",
+      "evidence": "9,783,782 bytes SHA256 3924f372b68626e0ab391431126cac790d416879ca7455bdbce7a563ffa2d9b0; matches independent publisher reference, 982 frames H264 single video track"
+    },
+    {
+      "id": "S20",
+      "test": "Close clears player and download",
+      "result": "pass",
+      "evidence": "Chrome stream hidden; src and download href null; status Original closed."
+    }
+  ],
+  "pass": 13,
+  "fail": 7,
+  "cumulative_attempted": 160,
+  "cumulative_pass": 137,
+  "cumulative_fail": 23,
+  "google_calls_this_round": 0,
+  "google_calls_since_1300": 74,
+  "local_regressions_passed": 238,
+  "google_cost": 0
+}
