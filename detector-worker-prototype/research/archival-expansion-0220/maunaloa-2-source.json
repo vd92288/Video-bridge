@@ -1,0 +1,37 @@
+{
+  "id": "maunaloa-2",
+  "page": "https://www.usgs.gov/media/videos/mauna-loa-volcano-hawaii-1930s-eruption-part-2-5",
+  "source": "https://usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/hawaii_1930_2.mp4",
+  "credit": "USGS Public Domain, silent historic film",
+  "size": 48632214,
+  "etag": "\"cc14e56c6370c76ac4f5853c0753477d-3\"",
+  "handlers": [
+    "vide"
+  ],
+  "box_types": [
+    "ftyp",
+    "moov",
+    "free",
+    "free",
+    "mdat"
+  ],
+  "silent": true,
+  "sha256": "925277ac9f97e9749663f5f5029a2d7af74ceffc6c003e6489bab034eaa54571",
+  "probe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 500,
+        "height": 333,
+        "duration": "979.766667",
+        "nb_frames": "29393"
+      }
+    ],
+    "format": {
+      "duration": "979.766667"
+    }
+  }
+}

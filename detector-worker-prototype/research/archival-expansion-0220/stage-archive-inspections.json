@@ -1,0 +1,34 @@
+[
+  {
+    "part": 2,
+    "status": 200,
+    "size": 48632214,
+    "version": "83abf8115b4213a8f2223314c081f183b608451db7d6d2f69c60a8bb2a1c4c71",
+    "play_token": true,
+    "result": "pass"
+  },
+  {
+    "part": 3,
+    "status": 200,
+    "size": 36782806,
+    "version": "78bd88ede8b30602428967c130ff8e1a39b1fb4d78837da8a2af5264f65d2a2b",
+    "play_token": true,
+    "result": "pass"
+  },
+  {
+    "part": 4,
+    "status": 200,
+    "size": 49164159,
+    "version": "db010a4afd1dca37b95401f90441e32dfeba1fec2d312c431b7e5e29b25ee7ac",
+    "play_token": true,
+    "result": "pass"
+  },
+  {
+    "part": 5,
+    "status": 200,
+    "size": 30866090,
+    "version": "73327a40796fdb47b8bd0b584e82d39602eff858648b897f96d7175143f83dc7",
+    "play_token": true,
+    "result": "pass"
+  }
+]

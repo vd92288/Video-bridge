@@ -1,0 +1,143 @@
+{
+  "stage": "1.5.71",
+  "revision": "eb08aa9a6e708bb52d79071f5b69e2dc9ff31985",
+  "tests": [
+    {
+      "test": "Staging v1.5.70 fingerprint",
+      "result": "pass",
+      "evidence": "HTTP200 fdef82c3b36b788e037346e9cbcd9f2e39f3e1bf",
+      "id": "M01"
+    },
+    {
+      "test": "Original production branch unchanged",
+      "result": "pass",
+      "evidence": "main identical 79d4702993549fbc41df290c314ab2ebec50440d",
+      "id": "M02"
+    },
+    {
+      "test": "Part 1 live publisher preflight",
+      "result": "pass",
+      "evidence": "56,808,651 bytes, verified silent source, version e3be0fd06115519b65ccf72ab41ccc51352a5ea30c3753c7d3e84bd2d6ed04a6",
+      "id": "M03"
+    },
+    {
+      "test": "Part 1 native metadata",
+      "result": "pass",
+      "evidence": "Chrome ready state 4, paused at 0, resolution 500\u00d7333, 931.333333s, title card from 1930s",
+      "id": "M04"
+    },
+    {
+      "test": "Part 1 actual native playback",
+      "result": "pass",
+      "evidence": "Chrome actual playback advance 0\u21923.0743s, correct status, visual historical title",
+      "id": "M05"
+    },
+    {
+      "test": "Native midpoint seeking",
+      "result": "pass",
+      "evidence": "Native scrubber 465.666666s, then advanced 468.7621 with visible eruption footage and readyState4",
+      "id": "M06"
+    },
+    {
+      "test": "Native late seek",
+      "result": "pass",
+      "evidence": "Seek to 890.001972s, then actual advancing 893.2521 readyState4, visible archival waterfall",
+      "id": "M07"
+    },
+    {
+      "test": "Native finish",
+      "result": "pass",
+      "evidence": "After late playback, ended true, time and duration 931.333333s, Finished status, last frame shown (not uninterrupted fifteen-minute viewing)",
+      "id": "M08"
+    },
+    {
+      "test": "Part 1 exact download",
+      "result": "pass",
+      "evidence": "Actual Chrome save 56,808,651 bytes cmp EXACT; independent source SHA256 6c6e79aa3ab6d3347ae5d5a53713677247312d29bbe52030888b8db61aa4b308; ffprobe 27,940 frames, 931.333333s one H264 video track",
+      "id": "M09"
+    },
+    {
+      "test": "Close clears stream and save",
+      "result": "pass",
+      "evidence": "Chrome src and save href null, correct status Publisher file closed",
+      "id": "M10"
+    },
+    {
+      "test": "Live staging preflight of archival part 2",
+      "result": "pass",
+      "evidence": {
+        "part": 2,
+        "status": 200,
+        "size": 48632214,
+        "version": "83abf8115b4213a8f2223314c081f183b608451db7d6d2f69c60a8bb2a1c4c71",
+        "play_token": true,
+        "result": "pass"
+      },
+      "id": "M11"
+    },
+    {
+      "test": "Live staging preflight of archival part 3",
+      "result": "pass",
+      "evidence": {
+        "part": 3,
+        "status": 200,
+        "size": 36782806,
+        "version": "78bd88ede8b30602428967c130ff8e1a39b1fb4d78837da8a2af5264f65d2a2b",
+        "play_token": true,
+        "result": "pass"
+      },
+      "id": "M12"
+    },
+    {
+      "test": "Live staging preflight of archival part 4",
+      "result": "pass",
+      "evidence": {
+        "part": 4,
+        "status": 200,
+        "size": 49164159,
+        "version": "db010a4afd1dca37b95401f90441e32dfeba1fec2d312c431b7e5e29b25ee7ac",
+        "play_token": true,
+        "result": "pass"
+      },
+      "id": "M13"
+    },
+    {
+      "test": "Live staging preflight of archival part 5",
+      "result": "pass",
+      "evidence": {
+        "part": 5,
+        "status": 200,
+        "size": 30866090,
+        "version": "73327a40796fdb47b8bd0b584e82d39602eff858648b897f96d7175143f83dc7",
+        "play_token": true,
+        "result": "pass"
+      },
+      "id": "M14"
+    },
+    {
+      "test": "Final v1.5.71 strict canonical path deployed",
+      "result": "pass",
+      "evidence": "HTTP200 eb08aa9a6e708bb52d79071f5b69e2dc9ff31985; stricter exact archive page regex and regression fixture",
+      "id": "M15"
+    },
+    {
+      "test": "Part 2 exact full download on final stage",
+      "result": "pass",
+      "evidence": {
+        "size": 48632214,
+        "sha256": "925277ac9f97e9749663f5f5029a2d7af74ceffc6c003e6489bab034eaa54571",
+        "match": true,
+        "duration": "979.766667",
+        "frames": "29393"
+      },
+      "id": "M16"
+    }
+  ],
+  "online_checks": 16,
+  "passed": 16,
+  "failed": 0,
+  "local_regression_passed": 247,
+  "google_calls": 0,
+  "paid_spending": 0,
+  "excluded_candidate": "Northridge public domain silent publisher film 239,604,245 bytes above 150MB limit, metadata only, no full transfer"
+}
