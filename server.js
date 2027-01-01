@@ -201,15 +201,62 @@ export async function analyzeYouTubeWithGemini(sourceUrl, prompt, apiKey, fetchI
 }
 
 
+// Official public embeds are playback-only; they do not expose analyzable video bytes.
+const TIKTOK_HOSTS = new Set(['tiktok.com','www.tiktok.com','m.tiktok.com','vm.tiktok.com','vt.tiktok.com']);
+const FACEBOOK_HOSTS = new Set(['facebook.com','www.facebook.com','m.facebook.com','web.facebook.com','mbasic.facebook.com','fb.watch','www.fb.watch']);
+function socialUrl(raw) {
+  let u;
+  try { u = new URL(raw); } catch { throw new Error('Enter a valid public video link.'); }
+  if (!['http:', 'https:'].includes(u.protocol) || u.username || u.password || u.port) throw new Error('Use a public video link without embedded credentials or a custom port.');
+  u.protocol = 'https:';
+  u.hash = '';
+  return u;
+}
+export async function resolvePublicEmbed(raw, fetchImpl = fetch) {
+  const u = socialUrl(raw);
+  const host = u.hostname.toLowerCase();
+  if (TIKTOK_HOSTS.has(host)) {
+    const long = /^\/@[A-Za-z0-9._-]+\/video\/(\d{10,22})\/?$/.exec(u.pathname);
+    const short = (['vm.tiktok.com','vt.tiktok.com'].includes(host) && /^\/[A-Za-z0-9_-]+\/?$/.test(u.pathname)) || /^\/t\/[A-Za-z0-9_-]+\/?$/.test(u.pathname);
+    let id = long?.[1];
+    if (!id && short) {
+      const endpoint = new URL('https://www.tiktok.com/oembed');
+      endpoint.searchParams.set('url', u.origin + u.pathname);
+      const response = await fetchImpl(endpoint, {redirect:'error',signal:AbortSignal.timeout(10000),headers:{accept:'application/json'}});
+      if (!response.ok) throw new Error('TikTok could not resolve this shared link. Try the full public video link.');
+      const data = await response.json();
+      if (data.embed_type !== 'video' || !/^\d{10,22}$/.test(String(data.embed_product_id))) throw new Error('TikTok did not identify a public video. Try the full video link.');
+      id = String(data.embed_product_id);
+    }
+    if (!id) throw new Error('Paste a TikTok video or video-share link, not a profile or photo.');
+    return {platform:'tiktok',mode:'embed_only',sourceUrl:u.origin+u.pathname,embedUrl:'https://www.tiktok.com/player/v1/'+id+'?autoplay=0&description=1',analysisAvailable:false};
+  }
+  if (FACEBOOK_HOSTS.has(host)) {
+    let sourceUrl;
+    const id = /^\/(?:[^/]+\/)?(?:videos|reel|reels)\/(\d{5,25})\/?$/.exec(u.pathname)?.[1]
+      || (['/watch','/watch/','/video.php'].includes(u.pathname) && /^\d{5,25}$/.test(u.searchParams.get('v')||'') ? u.searchParams.get('v') : null);
+    if (id) sourceUrl = 'https://www.facebook.com/video.php?v='+id;
+    else if ((['fb.watch','www.fb.watch'].includes(host) && /^\/[A-Za-z0-9_-]+\/?$/.test(u.pathname)) || /^\/share\/(?:v|r)\/[A-Za-z0-9_-]+\/?$/.test(u.pathname)) sourceUrl=u.origin+u.pathname;
+    else throw new Error('Paste a Facebook video, Reel, or video-share link, not a profile or general post.');
+    const embed = new URL('https://www.facebook.com/plugins/video.php');
+    embed.searchParams.set('href',sourceUrl);
+    embed.searchParams.set('show_text','false');
+    return {platform:'facebook',mode:'embed_only',sourceUrl,embedUrl:embed.href,analysisAvailable:false};
+  }
+  throw new Error('This platform does not have a public embed adapter.');
+}
+
 export function detectVideoPlatform(raw) {
   let u;
   try { u = new URL(raw); } catch { throw new Error('Enter a valid video URL.'); }
   if (!['http:', 'https:'].includes(u.protocol)) throw new Error('Only http and https URLs are supported.');
+  if (u.username || u.password) throw new Error('Links containing embedded credentials are not accepted.');
   const host = u.hostname.toLowerCase().replace(/^www\./, '');
   if (['youtube.com','m.youtube.com','music.youtube.com','youtu.be'].includes(host)) return { platform:'youtube', mode:'gemini_url', supported:true, note:'Public YouTube URLs can be submitted directly to Gemini.' };
   if (['x.com','mobile.x.com','twitter.com','mobile.twitter.com'].includes(host)) return { platform:'x', mode:'official_api', supported:true, note:'Requires an X developer bearer token with access to the post.' };
-  if (host === 'tiktok.com' || host.endsWith('.tiktok.com')) return { platform:'tiktok', mode:'authorized_or_direct_media', supported:false, note:'TikTok Display API provides authorized creator video metadata and embeds, not a general downloadable stream for arbitrary posts. Supply an authorized media file URL or use an approved creator workflow.' };
-  if (host === 'facebook.com' || host.endsWith('.facebook.com') || host === 'fb.watch') return { platform:'facebook', mode:'authorized_or_direct_media', supported:false, note:'Facebook page links require an authorized Meta video source permission or a direct publicly downloadable video-file URL. Arbitrary public page links are not guaranteed to expose media.' };
+  if (host === 'tiktok.com' || host.endsWith('.tiktok.com')) return { platform:'tiktok', mode:'authorized_or_direct_media', supported:false, embedAvailable:TIKTOK_HOSTS.has(u.hostname), note:'Public video embeds may be playable without an API key. Analysis still requires authorized video bytes.' };
+  if (host === 'facebook.com' || host.endsWith('.facebook.com') || host === 'fb.watch') return { platform:'facebook', mode:'authorized_or_direct_media', supported:false, embedAvailable:FACEBOOK_HOSTS.has(u.hostname), note:'Public video embeds may be playable without an API key. Analysis still requires authorized video bytes.' };
+  if (host === 'instagram.com' || host.endsWith('.instagram.com')) return {platform:'instagram',mode:'unsupported',supported:false,note:'Instagram is not a target platform for this build.'};
   return { platform:'direct', mode:'direct_media', supported:true, note:'A direct, publicly downloadable video-file URL is required.' };
 }
 export async function validatePublicUrl(raw) {
@@ -276,7 +323,7 @@ function setSecurityHeaders(res) {
   res.setHeader('referrer-policy', 'no-referrer');
   res.setHeader('x-frame-options', 'DENY');
   res.setHeader('permissions-policy', 'camera=(), microphone=(), display-capture=()');
-  res.setHeader('content-security-policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
+  res.setHeader('content-security-policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; frame-src https://www.tiktok.com https://www.facebook.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
 }
 
 function rateLimited(ip, limit = RATE_LIMIT) {
@@ -319,7 +366,7 @@ const server = http.createServer(async (req, res) => {
   try { url = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400); return res.end('Bad request.'); }
   if (req.method === 'GET' && url.pathname === '/api/health') {
     res.writeHead(200, { 'content-type':'application/json', 'cache-control':'no-store' });
-    return res.end(JSON.stringify({ ok:true, version:'1.5.0', features:['direct-video-url','local-frame-analysis','youtube-gemini-analysis','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
+    return res.end(JSON.stringify({ ok:true, version:'1.5.0', features:['direct-video-url','local-frame-analysis','youtube-gemini-analysis','x-api-video-resolution','gemini-frame-interpretation','tiktok-public-embed','facebook-public-embed'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
   }
   if (req.method === 'POST' && url.pathname === '/api/platform') {
     try {
@@ -330,6 +377,18 @@ const server = http.createServer(async (req, res) => {
     } catch (error) {
       res.writeHead(400, { 'content-type':'application/json', 'cache-control':'no-store' });
       return res.end(JSON.stringify({ error:error.message || 'Could not identify this video platform.' }));
+    }
+  }
+  if (req.method === 'POST' && url.pathname === '/api/public-embed') {
+    if (rateLimited(`embed:${req.socket.remoteAddress || 'unknown'}`, 30)) { res.writeHead(429, {'content-type':'application/json','retry-after':'60'}); return res.end(JSON.stringify({error:'Too many embed requests. Please wait one minute.'})); }
+    try {
+      const body = await readJsonBody(req, 8 * 1024);
+      const result = await resolvePublicEmbed(String(body.url || ''));
+      res.writeHead(200, {'content-type':'application/json','cache-control':'no-store'});
+      return res.end(JSON.stringify(result));
+    } catch (error) {
+      res.writeHead(400, {'content-type':'application/json','cache-control':'no-store'});
+      return res.end(JSON.stringify({error:error.message || 'Unable to prepare a public video preview.'}));
     }
   }
   if (req.method === 'POST' && url.pathname === '/api/analyze-frames') {

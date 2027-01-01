@@ -34,10 +34,18 @@ The X path performs browser-local frame sampling and visual-change triage. After
 3. The browser decodes and samples frames locally. It ranks visual changes and also includes evenly spaced coverage frames so the review is not limited to one burst of activity.
 4. Export timestamp/score JSON or a contact sheet. Optionally ask Gemini to interpret the selected still images, then create a temporary review link containing the frames and interpretation.
 
+## Public preview adapter (experimental)
+
+- TikTok canonical video links use the official embedded player. Recognized short share links are resolved via TikTok's public oEmbed endpoint; provider failures are reported rather than guessed.
+- Facebook video, Reel and recognized share links prepare the official embedded video player. Actual availability, especially short-share links, depends on Facebook and needs live mobile verification.
+- Preview mode requires no new API key and does not automatically play any content. The original platform receives the request when the embedded player opens. Preview-only results cannot access audio or video frames and do **not** count as successful video retrieval or AI analysis.
+- The existing YouTube, X and direct media paths remain in place. No paid API or new service is enabled.
+- References: [TikTok embedded player](https://developers.tiktok.com/docs/en/embed-player), [TikTok oEmbed](https://developers.tiktok.com/docs/en/embed-videos), [Meta embedded video player](https://developers.facebook.com/docs/plugins/embedded-video-player/).
+
 ## Current support boundary
 
 - **Supported:** public YouTube links through Gemini; X video posts when an app-only X API bearer token is configured; direct public video-file URLs when the origin allows server-side retrieval and the browser can decode the codec.
-- **Not yet supported as arbitrary page-URL video retrieval:** TikTok and Facebook *page URLs*. TikTok's documented Display API requires creator authorization and returns metadata/embed links, not an anonymous download endpoint for arbitrary public posts. Instagram oEmbed can embed public content but does not provide a general video-file stream. The app does not scrape pages, bypass logins, or defeat DRM.
+- **Playback preview only, not arbitrary page-URL video retrieval:** TikTok and Facebook *page URLs*. TikTok's documented Display API requires creator authorization and returns metadata/embed links, not an anonymous download endpoint for arbitrary public posts. Instagram oEmbed can embed public content but does not provide a general video-file stream. The app does not scrape pages, bypass logins, or defeat DRM.
 - YouTube URL analysis depends on Google's preview service. A public video may still fail if it is region/age restricted, unavailable to Google's processing service, or otherwise inaccessible. Private and unlisted videos are not supported by the YouTube URL input feature.
 - Gemini produces a model-generated analysis, not an authenticated record of truth. It can miss details or make mistakes; verify important claims against the original video. Frame interpretation sends only the sampled still images to Google and does not include the video's audio or events between frames; normal Gemini API quotas/pricing may apply.
 - X and direct-file pixel-change scores are triage signals only. Gemini can interpret selected still frames when explicitly requested, but it does not receive the original audio or events between frames. These paths do not authenticate footage or prove an event.
