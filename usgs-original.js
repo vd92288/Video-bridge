@@ -1,4 +1,4 @@
-import {canonicalUsgsPage,canonicalNasaPage,canonicalPublisherPage} from './public/usgs-link.js';
+import {canonicalUsgsPage,canonicalNasaPage,canonicalNasaLibraryPage,NASA_LIBRARY_EARTHRISE_ID,canonicalPublisherPage} from './public/usgs-link.js';
 import {createHash} from 'node:crypto';
 const HOST='usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com';
 export const MAX_PUBLISHER_BYTES=15_000_000;
@@ -30,7 +30,7 @@ const nasaDirect=(raw,allowRendition=false)=>{
  return u.href;
 };
 export function parseNasaDownload(pageHtml,page,selection=null,allowChoices=false){
- if(typeof pageHtml!=='string'||pageHtml.length>500_000||!canonicalNasaPage(page))throw Error('Invalid NASA publisher page.');
+ if(typeof pageHtml!=='string'||pageHtml.length>500_000||!canonicalNasaPage(page)||canonicalNasaLibraryPage(page))throw Error('Invalid NASA publisher page.');
  const clean=pageHtml.replace(/<!--[^]*?-->/g,'').replace(/<script\b[^>]*>[^]*?<\/script>/gi,'').replace(/<style\b[^>]*>[^]*?<\/style>/gi,'');
  const resource=new URL(page).pathname.startsWith('/resource/');
  const type=resource?'resource':'stma';
@@ -82,6 +82,35 @@ export function parseNasaDownload(pageHtml,page,selection=null,allowChoices=fals
  return {source,credit,provider:'NASA',...(variant?{variant,quality}:{})};
 }
 
+const EARTHRISE_ID=NASA_LIBRARY_EARTHRISE_ID;
+const EARTHRISE_ITEM='https://images-api.nasa.gov/search?'+new URLSearchParams({nasa_id:EARTHRISE_ID,media_type:'video'});
+const EARTHRISE_ASSETS='https://images-assets.nasa.gov/video/'+EARTHRISE_ID+'/collection.json';
+const EARTHRISE_SOURCE='https://images-assets.nasa.gov/video/'+EARTHRISE_ID+'/'+EARTHRISE_ID+'~large.mp4';
+const EARTHRISE_LABEL='1920 × 1080, 30 FPS (NASA Large rendition; not master)';
+const EARTHRISE_TAG='"0b09299b4edbca723c78366ceda55fdf-11"';
+const EARTHRISE_BYTES=88551448;
+const EARTHRISE_META={"center":"JSC","date_created":"2022-11-21T00:00:00Z","description":"art001m1203251305 Nov. 21, 2022 – Earth rises from behind the Moon in this video captured by a camera on one of Orion’s solar array wings. The video was taken at 8:05 a.m. EST on flight day six of the 25.5 day mission, shortly after the outbound powered flyby and six minutes after the spacecraft regained connection with NASA’s Deep Space Network.","description_508":"1 00:00:01,000 --> 00:00:30,000 [video with no audio content]","keywords":["Artemis Resource Reel","Moon","Earthrise","Orion","Artemis"],"media_type":"video","nasa_id":"ART-SAW4_2022_325_1305_SHARED_art001m1203251305","title":"Earth Rise as Seen from Orion Spacecraft"};
+function canonicalRecord(x){
+ if(Array.isArray(x))return x.map(canonicalRecord);
+ if(x&&typeof x==='object')return Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonicalRecord(x[k])]));
+ return x;
+}
+export function parseReviewedNasaLibrary(item,manifest,page,selection=null,allowChoices=false){
+ if(!canonicalNasaLibraryPage(page))throw Error('NASA library item has not been reviewed.');
+ const c=item?.collection;
+ if(c?.metadata?.total_hits!==1||c?.items?.length!==1||c.items[0].href!==EARTHRISE_ASSETS||c.items[0]?.data?.length!==1||
+    JSON.stringify(canonicalRecord(c.items[0].data[0]))!==JSON.stringify(canonicalRecord(EARTHRISE_META)))throw Error('NASA library metadata changed; source requires new review.');
+ if(!Array.isArray(manifest)||manifest.length>100||manifest.some(v=>typeof v!=='string')||
+    manifest.filter(v=>v===EARTHRISE_SOURCE||v===EARTHRISE_SOURCE.replace('https:','http:')).length!==1)throw Error('NASA reviewed rendition unavailable.');
+ const id=createHash('sha256').update(JSON.stringify([page,EARTHRISE_LABEL,EARTHRISE_SOURCE])).digest('hex'),credit='NASA / Johnson Space Center';
+ if(!selection){
+  if(!allowChoices)throw Error('Choose the NASA Large publisher rendition explicitly; it is not the original master.');
+  return {provider:'NASA',credit,choices:[{id,label:EARTHRISE_LABEL}]};
+ }
+ if(selection!==id)throw Error('Publisher rendition changed. Verify and select again.');
+ return {provider:'NASA',credit,source:EARTHRISE_SOURCE,variant:id,quality:EARTHRISE_LABEL,expectedTag:EARTHRISE_TAG,expectedBytes:EARTHRISE_BYTES};
+}
+
 function boxes(buf,start=0,end=buf.length){
  const result=[];let off=start;
  while(off<end){
@@ -126,11 +155,21 @@ export async function inspectPublisherOriginal(raw,request,signal,onError,max=MA
   if(r.statusCode!==expected){r.destroy();throw onError(r.statusCode,r.headers['retry-after']);}
   return r;
  };
- const pageResponse=await get(page);
- if(!(pageResponse.headers['content-type']||'').toLowerCase().startsWith('text/html')){pageResponse.destroy();throw Error('Publisher page is not HTML.');}
- const html=(await boundedBody(pageResponse,500_000)).toString('utf8');
- if(selection&&canonicalUsgsPage(page))throw Error('USGS does not accept rendition selection.');
- const identity=canonicalUsgsPage(page)?{source:parseUsgsDownload(html),credit:'USGS',provider:'USGS'}:parseNasaDownload(html,page,selection,allowChoices);
+ let identity;
+ if(canonicalNasaLibraryPage(page)){
+  const readJson=async url=>{
+   const r=await get(url);if(String(r.headers['content-type']||'').split(';')[0].trim().toLowerCase()!=='application/json'||!identityEncoding(r)){r.destroy();throw Error('NASA library metadata is unavailable.');}
+   return JSON.parse((await boundedBody(r,200_000)).toString('utf8'));
+  };
+  const record=await readJson(EARTHRISE_ITEM),manifest=await readJson(EARTHRISE_ASSETS);
+  identity=parseReviewedNasaLibrary(record,manifest,page,selection,allowChoices);
+ }else{
+  const pageResponse=await get(page);
+  if(!(pageResponse.headers['content-type']||'').toLowerCase().startsWith('text/html')){pageResponse.destroy();throw Error('Publisher page is not HTML.');}
+  const html=(await boundedBody(pageResponse,500_000)).toString('utf8');
+  if(selection&&canonicalUsgsPage(page))throw Error('USGS does not accept rendition selection.');
+  identity=canonicalUsgsPage(page)?{source:parseUsgsDownload(html),credit:'USGS',provider:'USGS'}:parseNasaDownload(html,page,selection,allowChoices);
+ }
  if(identity.choices)return {...identity,page};
  const {source}=identity;
  let total=null,etag=null;
@@ -142,6 +181,7 @@ export async function inspectPublisherOriginal(raw,request,signal,onError,max=MA
    r.destroy();throw Error('Publisher could not verify one unchanged MP4 version.');
   }
   const n=Number(match[3]);if(!Number.isSafeInteger(n)||n>max||n<24||(total!==null&&n!==total)){r.destroy();throw Error('Publisher file exceeds the '+(max/1_000_000)+' MB copy limit or changed.');}
+  if(identity.expectedTag&&(tag!==identity.expectedTag||n!==identity.expectedBytes)){r.destroy();throw Error('NASA reviewed source changed; new review required.');}
   total=n;etag=tag;return boundedBody(r,end-start+1,end-start+1);
  };
  let header=await range(0,15),off=0,moov=null,ftyp=false,mdat=false,count=0;

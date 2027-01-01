@@ -220,3 +220,48 @@ test('NASA duplicate labels, unapproved rendition path and mixed-credit pages ca
  }
  assert.throws(()=>parseNasaDownload(nasaAsset('Video: NASA, ESA',nasaSource,'Captions: No Audio',secondRow),nasaPage,null,true));
 });
+
+import {canonicalNasaLibraryPage,NASA_LIBRARY_EARTHRISE_PAGE} from '../public/usgs-link.js';
+import {parseReviewedNasaLibrary} from '../usgs-original.js';
+const earthPage=NASA_LIBRARY_EARTHRISE_PAGE;
+const earthRecord={"collection":{"metadata":{"total_hits":1},"items":[{"href":"https://images-assets.nasa.gov/video/ART-SAW4_2022_325_1305_SHARED_art001m1203251305/collection.json","data":[{"center":"JSC","date_created":"2022-11-21T00:00:00Z","description":"art001m1203251305 Nov. 21, 2022 – Earth rises from behind the Moon in this video captured by a camera on one of Orion’s solar array wings. The video was taken at 8:05 a.m. EST on flight day six of the 25.5 day mission, shortly after the outbound powered flyby and six minutes after the spacecraft regained connection with NASA’s Deep Space Network.","description_508":"1 00:00:01,000 --> 00:00:30,000 [video with no audio content]","keywords":["Artemis Resource Reel","Moon","Earthrise","Orion","Artemis"],"media_type":"video","nasa_id":"ART-SAW4_2022_325_1305_SHARED_art001m1203251305","title":"Earth Rise as Seen from Orion Spacecraft"}]}]}};
+const earthManifest=["https://images-assets.nasa.gov/video/ART-SAW4_2022_325_1305_SHARED_art001m1203251305/ART-SAW4_2022_325_1305_SHARED_art001m1203251305~large.mp4".replace('https:','http:')];
+const earthSource="https://images-assets.nasa.gov/video/ART-SAW4_2022_325_1305_SHARED_art001m1203251305/ART-SAW4_2022_325_1305_SHARED_art001m1203251305~large.mp4";
+test('one reviewed NASA library item only, never arbitrary IDs, credentials or direct files',()=>{
+ assert.equal(canonicalNasaLibraryPage(earthPage+'/'),earthPage);
+ assert.equal(canonicalNasaPage(earthPage),earthPage);
+ assert.equal(exactCopyDestination(earthPage),'/publisher-original.html?'+new URLSearchParams({source:earthPage}));
+ for(const bad of [earthPage+'?x=1',earthPage+'#test',earthPage.replace('ART-SAW4','arbitrary'),earthPage.replace('images.nasa.gov','images.nasa.gov.evil.test'),earthSource])assert.equal(canonicalNasaPage(bad),null);
+});
+test('NASA library always requires explicit choice, treats Large as a publisher rendition not master',()=>{
+ const data=parseReviewedNasaLibrary(earthRecord,earthManifest,earthPage,null,true);
+ assert.equal(data.choices.length,1);assert.match(data.choices[0].label,/not master/);
+ const r=parseReviewedNasaLibrary(earthRecord,earthManifest,earthPage,data.choices[0].id);
+ assert.equal(r.source,earthSource);assert.equal(r.expectedBytes,88551448);assert.equal(r.expectedTag,'"0b09299b4edbca723c78366ceda55fdf-11"');
+ assert.throws(()=>parseReviewedNasaLibrary(earthRecord,earthManifest,earthPage,null,false),/explicitly/);
+ assert.throws(()=>parseReviewedNasaLibrary(earthRecord,earthManifest,earthPage,earthSource,true),/changed/);
+});
+test('modified NASA metadata, altered source manifest and duplicate choices fail closed',()=>{
+ for(const changes of [o=>o.collection.items[0].data[0].description_508='Music',o=>o.collection.items[0].data[0].secondary_creator='Unknown',o=>o.collection.items[0].href='https://evil.test/collection.json',o=>o.collection.metadata.total_hits=2]){
+  const copy=structuredClone(earthRecord);changes(copy);assert.throws(()=>parseReviewedNasaLibrary(copy,earthManifest,earthPage,null,true));
+ }
+ for(const bad of [[],[earthSource+'?x=1'],[earthSource,earthSource],[earthSource.replace('large','orig')]])assert.throws(()=>parseReviewedNasaLibrary(earthRecord,bad,earthPage,null,true));
+});
+test('NASA library choice loads only exact metadata and manifest; altered ETag denied before any complete transfer',async()=>{
+ const calls=[];
+ const request=async(url,r)=>{
+  calls.push({url,r});
+  if(url==='https://images-api.nasa.gov/search?'+new URLSearchParams({nasa_id:"ART-SAW4_2022_325_1305_SHARED_art001m1203251305",media_type:'video'})){
+   const rs=Readable.from([Buffer.from(JSON.stringify(earthRecord))]);rs.statusCode=200;rs.headers={'content-type':'application/json'};return rs;
+  }
+  if(url===earthRecord.collection.items[0].href){
+   const rs=Readable.from([Buffer.from(JSON.stringify(earthManifest))]);rs.statusCode=200;rs.headers={'content-type':'application/json'};return rs;
+  }
+  assert.equal(url,earthSource);assert.equal(r,'bytes=0-15');
+  const rs=Readable.from([Buffer.alloc(16)]);rs.statusCode=206;rs.headers={'content-type':'video/mp4','content-range':'bytes 0-15/88551448',etag:'"modified"'};return rs;
+ };
+ const a=await inspectPublisherOriginal(earthPage,request,null,err,MAX_STREAM_BYTES,null,true);
+ assert.equal(calls.length,2);assert.ok(a.choices[0].id);
+ await assert.rejects(inspectPublisherOriginal(earthPage,request,null,err,MAX_STREAM_BYTES,a.choices[0].id,true),/source changed/);
+ assert.equal(calls.length,5);assert.equal(calls[4].r,'bytes=0-15');
+});

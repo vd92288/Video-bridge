@@ -10,9 +10,19 @@ export function canonicalUsgsPage(raw){
  }catch{return null;}
 }
 
-// NASA Science publisher pages only, not arbitrary nasa.gov URLs or file hosts.
+// One independently reviewed NASA Image and Video Library title. The approved
+// Large publisher rendition is not the original master; the user must select it.
+export const NASA_LIBRARY_EARTHRISE_ID='ART-SAW4_2022_325_1305_SHARED_art001m1203251305';
+export const NASA_LIBRARY_EARTHRISE_PAGE='https://images.nasa.gov/details/'+NASA_LIBRARY_EARTHRISE_ID;
+export function canonicalNasaLibraryPage(raw){
+ if(typeof raw!=='string')return null;
+ const s=raw.trim();
+ return s===NASA_LIBRARY_EARTHRISE_PAGE||s===NASA_LIBRARY_EARTHRISE_PAGE+'/'?NASA_LIBRARY_EARTHRISE_PAGE:null;
+}
+// NASA Science publisher pages and the one reviewed library item only.
 export function canonicalNasaPage(raw){
  if(typeof raw!=='string'||raw.length>240)return null;
+ const reviewed=canonicalNasaLibraryPage(raw);if(reviewed)return reviewed;
  const s=raw.trim();
  if(!/^https:\/\/science\.nasa\.gov\/(?:resource|asset\/(?:webb|hubble))\/[a-z0-9-]{1,180}\/?$/.test(s))return null;
  try{const u=new URL(s);if(u.protocol!=='https:'||u.hostname!=='science.nasa.gov'||u.username||u.password||u.port||u.search||u.hash)return null;return u.href.replace(/\/?$/,'/');}catch{return null;}
