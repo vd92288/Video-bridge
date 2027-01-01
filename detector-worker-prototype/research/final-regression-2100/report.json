@@ -1,0 +1,135 @@
+{
+  "stage": "1.5.69",
+  "revision": "cf1264ee7387afe7e163fb08cc99b67c53485222",
+  "tests": [
+    {
+      "id": "S01",
+      "test": "Final staging fingerprint",
+      "result": "pass",
+      "evidence": "HTTP200 v1.5.69 cf1264ee7387afe7e163fb08cc99b67c53485222"
+    },
+    {
+      "id": "S02",
+      "test": "Production unchanged",
+      "result": "pass",
+      "evidence": "GitHub main identical to 79d4702993549fbc41df290c314ab2ebec50440d"
+    },
+    {
+      "id": "S03",
+      "test": "Link-first Option 2 route",
+      "result": "pass",
+      "evidence": "Actual browser submitted USGS SF Bay-Delta shoreline through viewer Save exact original, correct publisher page and source"
+    },
+    {
+      "id": "S04",
+      "test": "Unambiguous changed heading",
+      "result": "pass",
+      "evidence": "Actual Chrome Watch or save the unchanged file; verified publisher file, not imply original master"
+    },
+    {
+      "id": "S05",
+      "test": "Idle source before verification",
+      "result": "pass",
+      "evidence": "Ready. No publisher request made; no player or save link displayed"
+    },
+    {
+      "id": "S06",
+      "test": "USGS source preflight",
+      "result": "pass",
+      "evidence": "9,783,782 bytes, verified silent source, version 0cc8940f5e5362f6ee4c4dde28c71718a91398dc2f2aeb8bc286fa347f2c664a"
+    },
+    {
+      "id": "S07",
+      "test": "Ready state label",
+      "result": "pass",
+      "evidence": "1584\u00d7848 \u00b7 32.73s \u00b7 verified publisher file. Press Play to watch. Browser time 0, paused true, readyState4"
+    },
+    {
+      "id": "S08",
+      "test": "Playing state label",
+      "result": "pass",
+      "evidence": "Visible moving landscape, Playing. Browser paused false, readyState4 time 0.1226 then 4.5244"
+    },
+    {
+      "id": "S09",
+      "test": "Pause label and timestamp",
+      "result": "pass",
+      "evidence": "Paused. Press Play to resume. Browser paused true 4.5244; held timestamp"
+    },
+    {
+      "id": "S10",
+      "test": "Resume label",
+      "result": "pass",
+      "evidence": "Playing. Browser paused false 4.6226 then 30.4489"
+    },
+    {
+      "id": "S11",
+      "test": "Finished label",
+      "result": "pass",
+      "evidence": "Finished. Replay or seek to watch again. Native ended true, time and duration 32.733333"
+    },
+    {
+      "id": "S12",
+      "test": "Native streamed download",
+      "result": "pass",
+      "evidence": "Chrome Save exact original file: 9,783,782 bytes, cmp STREAM_EXACT, SHA256 3924f372b68626e0ab391431126cac790d416879ca7455bdbce7a563ffa2d9b0 matches independent publisher file"
+    },
+    {
+      "id": "S13",
+      "test": "Full video track integrity",
+      "result": "pass",
+      "evidence": "Saved stream ffprobe H264 1584\u00d7848, 982 frames, 32.733333s, one video track no audio"
+    },
+    {
+      "id": "S14",
+      "test": "Stream close resets status and source",
+      "result": "pass",
+      "evidence": "Publisher file closed; src null; save href null; playback status empty"
+    },
+    {
+      "id": "S15",
+      "test": "Small checksum mode",
+      "result": "pass",
+      "evidence": "Actual browser SHA-256 transfer verified, 9,783,782 bytes, one video track no audio, correct dimensions/duration and SHA"
+    },
+    {
+      "id": "S16",
+      "test": "Small mode byte-identical save",
+      "result": "pass",
+      "evidence": "Actual browser blob save 9,783,782 bytes cmp SMALL_EXACT and identical SHA to independent reference"
+    },
+    {
+      "id": "S17",
+      "test": "Small copy close",
+      "result": "pass",
+      "evidence": "Publisher file closed; src and save href null; no stale download"
+    },
+    {
+      "id": "S18",
+      "test": "Switch USGS to NASA source",
+      "result": "pass",
+      "evidence": "Actual Chrome returns viewer and opens reviewed Earthrise source, correct NASA usage/credit context and no stale player/save/small-copy mode"
+    },
+    {
+      "id": "S19",
+      "test": "Explicit Earthrise choice",
+      "result": "pass",
+      "evidence": "Real metadata choice 1920\u00d71080 30FPS NASA Large rendition; not master; no alternate quality; selecting it reports Verify before watching or saving"
+    },
+    {
+      "id": "S20",
+      "test": "Clearing rendition selection",
+      "result": "pass",
+      "evidence": "Placeholder reports Choose a publisher version before verifying; stream false. No stale selected state"
+    }
+  ],
+  "pass": 20,
+  "fail": 0,
+  "cumulative_attempted": 240,
+  "cumulative_pass": 209,
+  "cumulative_fail": 31,
+  "google_calls_this_round": 0,
+  "google_calls_since_1300": 74,
+  "local_regressions_passed": 243,
+  "google_cost": 0
+}

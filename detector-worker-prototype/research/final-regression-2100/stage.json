@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "version": "1.5.69",
+  "youtubeModel": "gemini-3.5-flash-lite",
+  "revision": "cf1264ee7387afe7e163fb08cc99b67c53485222",
+  "features": [
+    "direct-video-url",
+    "usgs-publisher-original",
+    "usgs-streamed-original",
+    "usgs-original-playback",
+    "nasa-publisher-original",
+    "local-frame-analysis",
+    "supplied-frame-authenticity",
+    "public-embed-player",
+    "youtube-gemini-analysis",
+    "youtube-analysis-jobs",
+    "youtube-sampled-visual-frames",
+    "x-api-video-resolution",
+    "gemini-frame-interpretation"
+  ],
+  "geminiConfigured": true,
+  "xApiConfigured": false
+}
