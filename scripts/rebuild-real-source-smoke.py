@@ -84,6 +84,9 @@ with subprocess.Popen(['node', 'server.js'], env=env) as server:
             assert hashlib.sha256(output.read_bytes()).hexdigest()!=SOURCE_SHA
             rebuilt = inspect(output)
             s, t = original['streams'][0], rebuilt['streams'][0]
+            print('SOURCE metadata:', json.dumps({k:s.get(k) for k in ('width','height','sample_aspect_ratio','display_aspect_ratio','nb_read_frames','nb_frames','duration','start_time','avg_frame_rate','r_frame_rate','side_data_list')}), flush=True)
+            print('OUTPUT metadata:', json.dumps({k:t.get(k) for k in ('width','height','sample_aspect_ratio','display_aspect_ratio','nb_read_frames','nb_frames','duration','start_time','avg_frame_rate','r_frame_rate','side_data_list')}), flush=True)
+            print('Browser verification:', page.locator('#linkRebuildDetails').inner_text(), flush=True)
             assert len(rebuilt['streams'])==1 and t['codec_type']=='video'
             assert (s['width'],s['height'],s['nb_read_frames'])==(t['width'],t['height'],t['nb_read_frames'])
             assert abs(float(original['format']['duration'])-float(rebuilt['format']['duration']))<.06
