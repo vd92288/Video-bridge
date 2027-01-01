@@ -1,6 +1,6 @@
-import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.75';
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.75';
-import {readVerifiedCopy} from './verified-copy.js?v=1.5.75';
+import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.76';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.76';
+import {readVerifiedCopy} from './verified-copy.js?v=1.5.76';
 export const LIMITS=Object.freeze({bytes:15_000_000,output:25_000_000,seconds:30,frames:1800,pixels:1920*1080});
 export function rebuildSource(raw){
  const registered=approvedOriginalDestination(raw);

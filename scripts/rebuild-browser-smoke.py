@@ -1,5 +1,7 @@
 """Exercise real decoding and encoding of a synthetic, silent original."""
 import base64
+import hashlib
+import json
 import pathlib
 import subprocess
 import tempfile
@@ -24,4 +26,30 @@ with tempfile.TemporaryDirectory() as tmp:
         assert abs(result['duration']-2)<.06, result
         assert result['size']>0 and result['mime'] in ('video/mp4','video/webm'), result
         print(result)
+        # Exercise actual UI from authorized link through verification to local download.
+        raw=source.read_bytes()
+        def inspect(route):
+            route.fulfill(json={'size':len(raw),'version':'a'*64,'provider':'USGS'})
+        def original(route):
+            route.fulfill(status=200,headers={'content-type':'video/mp4','content-length':str(len(raw)),'x-video-sha256':hashlib.sha256(raw).hexdigest()},body=raw)
+        page.route('**/api/usgs-inspect?*',inspect)
+        page.route('**/api/usgs-original?*',original)
+        page.locator('#linkRebuildUrl').fill('https://www.usgs.gov/media/videos/synthetic-test-fixture')
+        page.locator('#linkRebuildStart').click()
+        page.locator('#linkRebuildSave').wait_for(state='visible',timeout=120000)
+        with page.expect_download() as info:
+            page.locator('#linkRebuildSave').click()
+        downloaded=pathlib.Path(tmp)/info.value.suggested_filename
+        info.value.save_as(str(downloaded))
+        assert downloaded.read_bytes()!=raw, 'must be a newly encoded file'
+        metadata=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(downloaded)]))
+        tracks=metadata['streams']
+        assert len(tracks)==1 and tracks[0]['codec_type']=='video',metadata
+        assert (tracks[0]['width'],tracks[0]['height'])==(320,180),metadata
+        assert abs(float(metadata['format']['duration'])-2)<.06,metadata
+        print('UI download verified:', downloaded.name, downloaded.stat().st_size, 'bytes; new video, not source')
+        page.locator('#linkRebuildUrl').fill('https://www.youtube.com/watch?v=jfmXknX3t_4')
+        page.locator('#linkRebuildStart').click()
+        page.wait_for_function("document.querySelector('#linkRebuildStatus').textContent.includes('does not expose')")
+        assert page.locator('#linkRebuildSave').is_hidden()
         browser.close()

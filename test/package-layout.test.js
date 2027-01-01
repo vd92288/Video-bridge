@@ -27,7 +27,7 @@ test('Docker COPY-only runtime package starts and serves health and playback pag
      try {
       const base='http://127.0.0.1:'+server.address().port;
       const health=await fetch(base+'/api/health'); assert.equal(health.status,200);assert.equal((await health.json()).ok,true);
-      for(const route of ['/viewer.html','/public-player.html','/publisher-original.html','/commons-original.html','/commons-link.js','/verified-copy.js']){
+      for(const route of ['/viewer.html','/public-player.html','/publisher-original.html','/commons-original.html','/commons-link.js','/verified-copy.js','/rebuild-link.html','/rebuild-link.js']){
        const response=await fetch(base+route); assert.equal(response.status,200,route); await response.text();
       }
      }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve))}
