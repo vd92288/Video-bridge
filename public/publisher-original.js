@@ -1,5 +1,5 @@
-import {canonicalPublisherPage,canonicalNasaPage,canonicalNasaLibraryPage,reviewedUsgsArchivePart} from './usgs-link.js?v=1.5.70';
-import {verifySourceHash} from './frame-core.js?v=1.5.70';
+import {canonicalPublisherPage,canonicalNasaPage,canonicalNasaLibraryPage,reviewedUsgsArchivePart} from './usgs-link.js?v=1.5.71';
+import {verifySourceHash} from './frame-core.js?v=1.5.71';
 export function validateCopyHeaders(resp){
  if(resp.status===429)throw Error('Publisher is limiting requests. Try later; no automatic retry.');
  if(!resp.ok||String(resp.headers.get('content-type')||'').split(';')[0]!=='video/mp4')throw Error('Could not obtain eligible publisher video.');

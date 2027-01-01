@@ -13,7 +13,7 @@ export function canonicalUsgsPage(raw){
 // Five reviewed public-domain silent historic USGS film pages only.
 export function reviewedUsgsArchivePart(raw){
  const page=canonicalUsgsPage(raw);
- const m=page&&/mauna-loa-volcano-hawaii-1930s-eruption-part-([1-5])-5$/.exec(page);
+ const m=page&&/^https:\/\/www\.usgs\.gov\/media\/videos\/mauna-loa-volcano-hawaii-1930s-eruption-part-([1-5])-5$/.exec(page);
  return m?Number(m[1]):null;
 }
 

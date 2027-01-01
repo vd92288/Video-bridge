@@ -277,7 +277,7 @@ test('exact reviewed USGS archive path and silence metadata only',()=>{
  const src='https://usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/hawaii_1930_1.mp4';
  const desc='Part 1 of 5 Remarkable silent film, 16mm Kodachrome movie film. Harold T. Stearns, a USGS Hydrologist-Volcanologist.';
  assert.equal(parseUsgsDownload(html('Public Domain.',desc,src),arc),src);
- for(const [payload,url] of [[html('Restricted',desc,src),arc],[html('Public Domain.',desc,src.replace('_1','_2')),arc],[html('Public Domain.','This video has no audio.',src),arc],[html('Public Domain.',desc,src),page],[html('Public Domain.',desc,src+'?x=1'),arc]])assert.throws(()=>parseUsgsDownload(payload,url));
+ for(const [payload,url] of [[html('Restricted',desc,src),arc],[html('Public Domain.',desc,src.replace('_1','_2')),arc],[html('Public Domain.','This video has no audio.',src),arc],[html('Public Domain.',desc,src),page],[html('Public Domain.',desc,src),arc.replace('/mauna-loa','/other-mauna-loa')],[html('Public Domain.',desc,src+'?x=1'),arc]])assert.throws(()=>parseUsgsDownload(payload,url));
 });
 test('version-pinned reviewed archive refuses a changed source before full transfer',async()=>{
  const arc='https://www.usgs.gov/media/videos/mauna-loa-volcano-hawaii-1930s-eruption-part-1-5';
