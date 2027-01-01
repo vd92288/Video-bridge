@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import subprocess
 import tempfile
 import time
@@ -90,6 +91,15 @@ with subprocess.Popen(['node', 'server.js'], env=env) as server:
             assert len(rebuilt['streams'])==1 and t['codec_type']=='video'
             assert (s['width'],s['height'],s['nb_read_frames'])==(t['width'],t['height'],t['nb_read_frames'])
             assert abs(float(original['format']['duration'])-float(rebuilt['format']['duration']))<.06
+            # Compare decoded presentation frames to the verified publisher file.
+            # This does not assert equivalence to the social-platform embed.
+            quality = subprocess.run(['ffmpeg','-hide_banner','-nostats','-i',str(source),'-i',str(output),
+                '-filter_complex','[0:v]settb=AVTB,setpts=PTS-STARTPTS,format=yuv420p[a];[1:v]settb=AVTB,setpts=PTS-STARTPTS,format=yuv420p[b];[a][b]ssim=shortest=1',
+                '-an','-f','null','-'],capture_output=True,text=True,check=True).stderr
+            score = re.search(r'All:([0-9.]+)',quality)
+            assert score, quality[-2000:]
+            print('Decoded source/output SSIM:', score.group(1), flush=True)
+            assert float(score.group(1))>=0.90, 'Reconstruction is visually below trial threshold'
             print('REAL PUBLISHER COUNTERPART, NOT PLATFORM FRAME MATCH:', page.locator('#linkRebuildDetails').inner_text(), output.name, output.stat().st_size, 'bytes', flush=True)
             print('Credit: NASA, ESA, and J. Nichols (University of Leicester)', flush=True)
             browser.close()

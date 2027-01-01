@@ -62,6 +62,46 @@ export async function fetchRebuildSource(raw,signal,variant=''){
  if(!resp.ok){let error='Publisher file is not eligible for reconstruction.';try{error=(await resp.json()).error||error;}catch{}throw Error(error);}
  return {...await readVerifiedCopy(resp),label:source.label};
 }
+// The demuxer can expose encoded samples outside a MOV/MP4 edit-list
+// presentation window. Read the independent movie header before encoding.
+// Support one normal-speed edit only; refuse complex edits rather than
+// claiming that decoded-but-hidden frames reflect native playback.
+export function mp4PresentationDuration(bytes){
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ const boxes=(start,end)=>{const out=[];for(let off=start;off<end;){
+  if(out.length>=128||off+8>end)throw Error('Invalid MP4 presentation metadata.');
+  let size=view.getUint32(off),head=8;const type=String.fromCharCode(...bytes.subarray(off+4,off+8));
+  if(size===1){if(off+16>end)throw Error('Invalid MP4 presentation box.');const n=view.getBigUint64(off+8);if(n>BigInt(end-off))throw Error('Invalid MP4 presentation box size.');size=Number(n);head=16;}
+  if(!size)size=end-off;if(size<head||off+size>end)throw Error('Invalid MP4 presentation box size.');out.push({type,start:off+head,end:off+size});off+=size;
+ }return out;};
+ const one=(list,type)=>{const found=list.filter(b=>b.type===type);if(found.length!==1)throw Error('Missing or ambiguous MP4 '+type+' metadata.');return found[0];};
+ const children=b=>boxes(b.start,b.end);
+ const moov=one(boxes(0,bytes.length),'moov'),movie=children(moov),mvhd=one(movie,'mvhd');
+ const version=bytes[mvhd.start];let scale,duration;
+ if(version===0&&mvhd.end-mvhd.start>=20){scale=view.getUint32(mvhd.start+12);duration=view.getUint32(mvhd.start+16);if(duration===0xffffffff)throw Error('Indeterminate MP4 duration.');}
+ else if(version===1&&mvhd.end-mvhd.start>=32){scale=view.getUint32(mvhd.start+20);duration=Number(view.getBigUint64(mvhd.start+24));}
+ else throw Error('Unsupported MP4 movie header.');
+ const seconds=duration/scale;if(!Number.isSafeInteger(duration)||!Number.isFinite(seconds)||seconds<=0||seconds>LIMITS.seconds)throw Error('MP4 presentation duration is outside the rebuild limit.');
+ const track=one(movie,'trak'),edits=children(track).filter(b=>b.type==='edts');
+ if(edits.length>1)throw Error('Ambiguous MP4 edit list.');
+ if(edits.length){const elst=one(children(edits[0]),'elst'),a=elst.start,v=bytes[a];
+  if(elst.end-a<8||view.getUint32(a+4)!==1)throw Error('Complex MP4 edit lists are not supported.');
+  let length,mediaTime,rate;
+  if(v===0&&elst.end-a===20){length=view.getUint32(a+8);mediaTime=view.getInt32(a+12);rate=view.getInt32(a+16);}
+  else if(v===1&&elst.end-a===28){length=Number(view.getBigUint64(a+8));mediaTime=Number(view.getBigInt64(a+16));rate=view.getInt32(a+24);}
+  else throw Error('Unsupported MP4 edit list.');
+  if(!Number.isSafeInteger(length)||!Number.isSafeInteger(mediaTime)||mediaTime<0||rate!==65536||Math.abs(length/scale-seconds)>0.001)throw Error('Unsupported MP4 presentation edit.');
+ }
+ return seconds;
+}
+export function presentationSample(time,duration,end){
+ if(!Number.isFinite(time)||!Number.isFinite(duration)||duration<=0)throw Error('Invalid source frame timing.');
+ // Mediabunny already shifts a single normal edit by media start. Only
+ // retain the part of each decoded sample within the native presentation.
+ const lo=Math.max(0,time),hi=Math.min(end,time+duration);
+ if(hi-lo<=0.000001)return null;
+ return {time:lo,duration:hi-lo};
+}
 export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{}){
  if(!(bytes instanceof Uint8Array)||bytes.length<24||bytes.length>LIMITS.bytes)throw Error('Invalid or oversized source file.');
  const check=()=>{if(signal?.aborted)throw Error('Rebuild cancelled.');};
@@ -71,7 +111,7 @@ export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{}){
   check();input=new Input({source:new BufferSource(bytes),formats:[MP4]});
   const videos=await input.getVideoTracks(),audio=await input.getAudioTracks();
   if(videos.length!==1||audio.length!==0)throw Error('Only verified silent single-video-track sources are supported.');
-  const track=videos[0],width=await track.getDisplayWidth(),height=await track.getDisplayHeight(),duration=await input.computeDuration();
+  const track=videos[0],width=await track.getDisplayWidth(),height=await track.getDisplayHeight(),duration=mp4PresentationDuration(bytes);
   validateGeometry(width,height,duration);if(!await track.canDecode())throw Error('Source cannot be decoded on this device.');check();
   const bitrate=Math.min(6_000_000,Math.max(1_000_000,Math.round(width*height*4)));
   const options={width,height,bitrate,frameRate:30,latencyMode:'quality'};
@@ -84,18 +124,20 @@ export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{}){
   const source=new CanvasSource(canvas,{codec,bitrate,latencyMode:'quality',onEncodedPacket:()=>encoded++});
   output.addVideoTrack(source);await output.start();
   abort=()=>{input?.dispose();verification?.dispose();if(output?.state==='started')output.cancel().catch(()=>{});};signal?.addEventListener('abort',abort,{once:true});
-  const times=[];let first=null,last=-Infinity,end=0;
+  const times=[];let first=null,last=-Infinity,end=0,decoded=0;
   for await(const sample of new VideoSampleSink(track).samples()){
    try{
-    check();if(times.length>=LIMITS.frames||sample.displayWidth!==width||sample.displayHeight!==height||!Number.isFinite(sample.timestamp)||sample.timestamp<=last||!Number.isFinite(sample.duration)||sample.duration<=0)throw Error('Invalid or excessive source frames.');
-    first??=sample.timestamp;const time=sample.timestamp-first;end=time+sample.duration;
+    check();if(++decoded>LIMITS.frames||sample.displayWidth!==width||sample.displayHeight!==height||sample.timestamp<=last)throw Error('Invalid source frames.');
+    last=sample.timestamp;const visible=presentationSample(sample.timestamp,sample.duration,duration);if(!visible)continue;
+    if(times.length>=LIMITS.frames)throw Error('Excessive source frames.');
+    first??=visible.time;const time=visible.time-first;end=time+visible.duration;
     if(end>LIMITS.seconds+.06)throw Error('Source exceeds duration limit.');
-    sample.draw(ctx,0,0,width,height);await source.add(time,sample.duration);
-    times.push({time,duration:sample.duration});last=sample.timestamp;
+    sample.draw(ctx,0,0,width,height);await source.add(time,visible.duration);
+    times.push({time,duration:visible.duration});
     if(times.length%10===0)onProgress('Rebuilt '+times.length+' source frames…');
    }finally{sample.close();}
   }
-  if(!times.length||Math.abs(end-duration)>.06)throw Error('Decoded source coverage is incomplete.');
+  if(!times.length||first>.06||Math.abs(first+end-duration)>.06)throw Error('Decoded source coverage is incomplete.');
   check();onProgress('Verifying the new video…');await output.finalize();check();
   const buf=target.buffer;if(!buf||buf.byteLength===0||buf.byteLength>LIMITS.output||encoded!==times.length)throw Error('Output size or encoded frame count failed verification.');
   verification=new Input({source:new BufferSource(buf),formats:[MP4,WEBM]});const vt=await verification.getVideoTracks(),at=await verification.getAudioTracks();
