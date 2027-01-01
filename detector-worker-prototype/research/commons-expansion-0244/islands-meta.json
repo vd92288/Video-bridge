@@ -1,0 +1,16 @@
+{
+  "id": "islands",
+  "page": "https://commons.wikimedia.org/wiki/File:Approaching_the_Garip_Islands_by_boat.webm",
+  "source": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Approaching_the_Garip_Islands_by_boat.webm",
+  "size": 14562410,
+  "etag": "2ae78fd6ab3be273dd107f0a7ced4e5b",
+  "sha1": "ee985a5e687e9a6aa796072974c5860f66d95268",
+  "tracks": [
+    {
+      "type": 1,
+      "codec": "V_AV1"
+    }
+  ],
+  "license": "CC0",
+  "duration": 12.36
+}

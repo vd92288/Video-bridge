@@ -1,0 +1,32 @@
+{
+  "id": "earthworm",
+  "page": "https://commons.wikimedia.org/wiki/File:Earthworm_video.webm",
+  "source": "https://upload.wikimedia.org/wikipedia/commons/4/41/Earthworm_video.webm",
+  "size": 9441690,
+  "etag": "8c13259418242f2922a34ac6ee9aa211",
+  "sha1": "d3d26f9406aa1236de02aae7410b1913705a1493",
+  "tracks": [
+    {
+      "type": 1,
+      "codec": "V_VP8"
+    }
+  ],
+  "license": "CC0",
+  "duration": 61.532000000000004,
+  "sha256": "7a3e7f7f88fa7385b2cd97228b08cb7f4476039c2291f1010d47075d96a11150",
+  "probe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "vp8",
+        "codec_type": "video",
+        "width": 434,
+        "height": 398
+      }
+    ],
+    "format": {
+      "duration": "61.532000"
+    }
+  }
+}
