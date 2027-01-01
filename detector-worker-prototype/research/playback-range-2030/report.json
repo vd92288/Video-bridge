@@ -1,0 +1,183 @@
+{
+  "stage": "1.5.68",
+  "revision": "b5172727f32019240b6cbb5102d46945fd7bb175",
+  "tests": [
+    {
+      "test": "Fresh selected source preflight for range contract",
+      "result": "pass",
+      "evidence": {
+        "status": 200,
+        "size": 88551448,
+        "correct_version": true
+      },
+      "id": "S01"
+    },
+    {
+      "test": "Header bytes",
+      "result": "pass",
+      "evidence": {
+        "status": 206,
+        "content_range": "bytes 0-63/88551448",
+        "length": 64,
+        "byte_match": true
+      },
+      "id": "S02"
+    },
+    {
+      "test": "Middle offset bytes",
+      "result": "pass",
+      "evidence": {
+        "status": 206,
+        "content_range": "bytes 44275724-44275851/88551448",
+        "length": 128,
+        "byte_match": true
+      },
+      "id": "S03"
+    },
+    {
+      "test": "Final bytes via suffix",
+      "result": "pass",
+      "evidence": {
+        "status": 206,
+        "content_range": "bytes 88551320-88551447/88551448",
+        "length": 128,
+        "byte_match": true
+      },
+      "id": "S04"
+    },
+    {
+      "test": "Final bytes via open end",
+      "result": "pass",
+      "evidence": {
+        "status": 206,
+        "content_range": "bytes 88551384-88551447/88551448",
+        "length": 64,
+        "byte_match": true
+      },
+      "id": "S05"
+    },
+    {
+      "test": "Upper bound clamps to file length",
+      "result": "pass",
+      "evidence": {
+        "status": 206,
+        "content_range": "bytes 88551416-88551447/88551448",
+        "length": 32,
+        "byte_match": true
+      },
+      "id": "S06"
+    },
+    {
+      "test": "Multiple ranges refused",
+      "result": "pass",
+      "evidence": {
+        "status": 416,
+        "content_range": "bytes */88551448"
+      },
+      "id": "S07"
+    },
+    {
+      "test": "Reversed range refused",
+      "result": "pass",
+      "evidence": {
+        "status": 416,
+        "content_range": "bytes */88551448"
+      },
+      "id": "S08"
+    },
+    {
+      "test": "Out-of-file range refused",
+      "result": "pass",
+      "evidence": {
+        "status": 416,
+        "content_range": "bytes */88551448"
+      },
+      "id": "S09"
+    },
+    {
+      "test": "Empty suffix refused",
+      "result": "pass",
+      "evidence": {
+        "status": 416,
+        "content_range": "bytes */88551448"
+      },
+      "id": "S10"
+    },
+    {
+      "test": "Stale version rejected before download",
+      "result": "pass",
+      "evidence": {
+        "status": 409,
+        "message": "{\"error\":\"Publisher original changed. Verify the link again.\"}"
+      },
+      "id": "S11"
+    },
+    {
+      "test": "Partial download cannot masquerade as complete original",
+      "result": "pass",
+      "evidence": {
+        "status": 416,
+        "message": "Restart the verified original download. Partial downloads are not supported."
+      },
+      "id": "S12"
+    },
+    {
+      "test": "Native forward seek",
+      "result": "pass",
+      "evidence": "Real Chrome native scrubber moved from 9.8437s to 71.016666s; readyState 4 and advancing 72.7062s",
+      "id": "S13"
+    },
+    {
+      "test": "Native fullscreen playback",
+      "result": "pass",
+      "evidence": "Fullscreen actual visual rendered Orion and Earth; time 84.2788\u219289.9582s; readyState 4",
+      "id": "S14"
+    },
+    {
+      "test": "Pause holds exact timestamp",
+      "result": "pass",
+      "evidence": "Native pause at 97.7794s, paused true, remained 97.7794 on next check",
+      "id": "S15"
+    },
+    {
+      "test": "Resume playback",
+      "result": "pass",
+      "evidence": "Native Play resumes at 98.0691s, paused false then 101s",
+      "id": "S16"
+    },
+    {
+      "test": "Exit fullscreen continuity",
+      "result": "pass",
+      "evidence": "Native exit fullscreen returns page, time 106.412s and continued 116.8351s",
+      "id": "S17"
+    },
+    {
+      "test": "End reaches complete duration",
+      "result": "pass",
+      "evidence": "Actual native player ended true, paused true, time and duration both 142.033333, readyState 4, last frame screenshot",
+      "id": "S18"
+    },
+    {
+      "test": "Backward seek and replay",
+      "result": "pass",
+      "evidence": "From ended 142.033333s native scrubber moved to 71.016666s, ended false. Play then advanced to 75.8497s readyState4",
+      "id": "S19"
+    },
+    {
+      "test": "Changing selected rendition clears prior playback and save",
+      "result": "pass",
+      "evidence": "Choose placeholder switched away from selected source: stream hidden, src null, save href null",
+      "id": "S20"
+    }
+  ],
+  "pass": 20,
+  "fail": 0,
+  "cumulative_attempted": 220,
+  "cumulative_pass": 189,
+  "cumulative_fail": 31,
+  "google_calls_this_round": 0,
+  "google_calls_since_1300": 74,
+  "local_regressions_passed": 242,
+  "google_cost": 0,
+  "prototype": "v1.5.69 clarifies publisher file labels and playback status; 243 tests, not deployed"
+}

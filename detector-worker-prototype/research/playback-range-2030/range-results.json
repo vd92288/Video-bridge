@@ -1,0 +1,109 @@
+[
+  {
+    "test": "Fresh selected source preflight for range contract",
+    "result": "pass",
+    "evidence": {
+      "status": 200,
+      "size": 88551448,
+      "correct_version": true
+    }
+  },
+  {
+    "test": "Header bytes",
+    "result": "pass",
+    "evidence": {
+      "status": 206,
+      "content_range": "bytes 0-63/88551448",
+      "length": 64,
+      "byte_match": true
+    }
+  },
+  {
+    "test": "Middle offset bytes",
+    "result": "pass",
+    "evidence": {
+      "status": 206,
+      "content_range": "bytes 44275724-44275851/88551448",
+      "length": 128,
+      "byte_match": true
+    }
+  },
+  {
+    "test": "Final bytes via suffix",
+    "result": "pass",
+    "evidence": {
+      "status": 206,
+      "content_range": "bytes 88551320-88551447/88551448",
+      "length": 128,
+      "byte_match": true
+    }
+  },
+  {
+    "test": "Final bytes via open end",
+    "result": "pass",
+    "evidence": {
+      "status": 206,
+      "content_range": "bytes 88551384-88551447/88551448",
+      "length": 64,
+      "byte_match": true
+    }
+  },
+  {
+    "test": "Upper bound clamps to file length",
+    "result": "pass",
+    "evidence": {
+      "status": 206,
+      "content_range": "bytes 88551416-88551447/88551448",
+      "length": 32,
+      "byte_match": true
+    }
+  },
+  {
+    "test": "Multiple ranges refused",
+    "result": "pass",
+    "evidence": {
+      "status": 416,
+      "content_range": "bytes */88551448"
+    }
+  },
+  {
+    "test": "Reversed range refused",
+    "result": "pass",
+    "evidence": {
+      "status": 416,
+      "content_range": "bytes */88551448"
+    }
+  },
+  {
+    "test": "Out-of-file range refused",
+    "result": "pass",
+    "evidence": {
+      "status": 416,
+      "content_range": "bytes */88551448"
+    }
+  },
+  {
+    "test": "Empty suffix refused",
+    "result": "pass",
+    "evidence": {
+      "status": 416,
+      "content_range": "bytes */88551448"
+    }
+  },
+  {
+    "test": "Stale version rejected before download",
+    "result": "pass",
+    "evidence": {
+      "status": 409,
+      "message": "{\"error\":\"Publisher original changed. Verify the link again.\"}"
+    }
+  },
+  {
+    "test": "Partial download cannot masquerade as complete original",
+    "result": "pass",
+    "evidence": {
+      "status": 416,
+      "message": "Restart the verified original download. Partial downloads are not supported."
+    }
+  }
+]
