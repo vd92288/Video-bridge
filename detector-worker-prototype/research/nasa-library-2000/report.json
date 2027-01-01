@@ -1,0 +1,150 @@
+{
+  "stage": "1.5.68",
+  "revision": "b5172727f32019240b6cbb5102d46945fd7bb175",
+  "tests": [
+    {
+      "id": "S01",
+      "test": "Stage version",
+      "result": "pass",
+      "evidence": "HTTP200 actual v1.5.68 revision b5172727f32019240b6cbb5102d46945fd7bb175"
+    },
+    {
+      "id": "S02",
+      "test": "Production unchanged",
+      "result": "pass",
+      "evidence": "GitHub main identical to 79d4702993549fbc41df290c314ab2ebec50440d"
+    },
+    {
+      "id": "S03",
+      "test": "Viewer link",
+      "result": "pass",
+      "evidence": "Real Chrome viewer exposes reviewed NASA Earthrise test and distinguishes 1080p rendition from original master"
+    },
+    {
+      "id": "S04",
+      "test": "Idle publisher route",
+      "result": "pass",
+      "evidence": "Real Chrome landing Ready. No publisher request made; no playback/download"
+    },
+    {
+      "id": "S05",
+      "test": "Hide incompatible small-copy mode",
+      "result": "pass",
+      "evidence": "88.6MB reviewed item only shows Verify selected publisher file; small-copy control hidden"
+    },
+    {
+      "id": "S06",
+      "test": "Publisher choices from live metadata",
+      "result": "pass",
+      "evidence": "Official exact item and manifest passed unmodified public-address validation on ordinary staging; exactly one explicit labeled 1920\u00d71080 30FPS Large rendition, not master"
+    },
+    {
+      "id": "S07",
+      "test": "Require explicit choice",
+      "result": "pass",
+      "evidence": "Verify with no choice says Choose a publisher version first; no media data requested"
+    },
+    {
+      "id": "S08",
+      "test": "Selected state still requires verification",
+      "result": "pass",
+      "evidence": "Select Large; status Selected publisher rendition. Verify before watching or saving"
+    },
+    {
+      "id": "S09",
+      "test": "Live selected file preflight",
+      "result": "pass",
+      "evidence": "88,551,448 bytes silent source, NASA JSC; version cd22199156a5a9c6b37da3203663ee033ed2fbc4c1e7ab02d91bb4a60d7c1ec6, selected variant 56f5a2ef27c4d154fea29c7691f79da040ca0e58eb8e27b624844da11e3bdf25"
+    },
+    {
+      "id": "S10",
+      "test": "Native playback metadata",
+      "result": "pass",
+      "evidence": "Real Chrome readyState 4, 1920\u00d71080, duration 142.033333s; paused until explicit Play"
+    },
+    {
+      "id": "S11",
+      "test": "Actual video advances",
+      "result": "pass",
+      "evidence": "Real Chrome visible Orion camera footage currentTime 2.2203\u21925.2799\u219221.7167s; no generated frames"
+    },
+    {
+      "id": "S12",
+      "test": "Native exact file download",
+      "result": "pass",
+      "evidence": "Complete Chrome native save size 88,551,448 bytes; cmp BYTE_IDENTICAL; SHA256 945a6c2fa32a72783c2f6c8fa56d3425caeb8bcffa69f82be23a4d5d72780a00 matched independently retrieved official NASA Large rendition"
+    },
+    {
+      "id": "S13",
+      "test": "Whole video frame/track confirmation",
+      "result": "pass",
+      "evidence": "ffprobe saved H264 1920\u00d71080 4,261 frames, 142.033333 seconds, single video track, no audio"
+    },
+    {
+      "id": "S14",
+      "test": "Close clears playback and download",
+      "result": "pass",
+      "evidence": "Real Chrome video hidden, src null, save href null, status Original closed"
+    },
+    {
+      "id": "S15",
+      "test": "Clear rendition selection",
+      "result": "pass",
+      "evidence": "Real Chrome choices hidden, save href null, Ready to check publisher versions again"
+    },
+    {
+      "id": "S16",
+      "test": "malformed publisher variant",
+      "result": "pass",
+      "evidence": {
+        "http": 400,
+        "body": "{\"error\":\"Supply one public USGS or NASA video page and, for download, one verified version.\"}"
+      }
+    },
+    {
+      "id": "S17",
+      "test": "duplicate source",
+      "result": "pass",
+      "evidence": {
+        "http": 400,
+        "body": "{\"error\":\"Supply one public USGS or NASA video page and, for download, one verified version.\"}"
+      }
+    },
+    {
+      "id": "S18",
+      "test": "missing download version",
+      "result": "pass",
+      "evidence": {
+        "http": 400,
+        "body": "{\"error\":\"Supply one public USGS or NASA video page and, for download, one verified version.\"}"
+      }
+    },
+    {
+      "id": "S19",
+      "test": "unissued playback token",
+      "result": "pass",
+      "evidence": {
+        "http": 404,
+        "body": "{\"error\":\"Playback session expired. Verify the source again.\"}"
+      }
+    },
+    {
+      "id": "S20",
+      "test": "unrecognized publisher rendition",
+      "result": "pass",
+      "evidence": {
+        "http": 400,
+        "body": "{\"error\":\"Publisher rendition changed. Verify and select again.\"}"
+      }
+    }
+  ],
+  "pass": 20,
+  "fail": 0,
+  "cumulative_attempted": 200,
+  "cumulative_pass": 169,
+  "cumulative_fail": 31,
+  "google_calls_this_round": 0,
+  "google_calls_since_1300": 74,
+  "local_regressions_passed": 242,
+  "google_cost": 0
+}

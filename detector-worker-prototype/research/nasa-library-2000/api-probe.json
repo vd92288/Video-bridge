@@ -1,0 +1,32 @@
+[
+  {
+    "test": "malformed publisher variant",
+    "status": 400,
+    "message": "{\"error\":\"Supply one public USGS or NASA video page and, for download, one verified version.\"}",
+    "result": "pass"
+  },
+  {
+    "test": "duplicate source",
+    "status": 400,
+    "message": "{\"error\":\"Supply one public USGS or NASA video page and, for download, one verified version.\"}",
+    "result": "pass"
+  },
+  {
+    "test": "missing download version",
+    "status": 400,
+    "message": "{\"error\":\"Supply one public USGS or NASA video page and, for download, one verified version.\"}",
+    "result": "pass"
+  },
+  {
+    "test": "unissued playback token",
+    "status": 404,
+    "message": "{\"error\":\"Playback session expired. Verify the source again.\"}",
+    "result": "pass"
+  },
+  {
+    "test": "unrecognized publisher rendition",
+    "status": 400,
+    "message": "{\"error\":\"Publisher rendition changed. Verify and select again.\"}",
+    "result": "pass"
+  }
+]
