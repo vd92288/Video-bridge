@@ -1,3 +1,5 @@
+import {fetchCommonsOriginal,COMMONS_USER_AGENT} from './commons-original.js';
+import {canonicalCommonsPage} from './public/commons-link.js';
 import {fetchUsgsOriginal,inspectUsgsOriginal,fetchPublisherOriginal,inspectPublisherOriginal,openUsgsOriginal,exactBodyChunks,MAX_STREAM_BYTES,MAX_PUBLISHER_BYTES,normalizePlaybackRange,openUsgsRange,PlaybackSessions} from './usgs-original.js';
 import {pipeline} from 'node:stream/promises';
 import {canonicalYouTubeSource} from './public/youtube-source.js';
@@ -379,7 +381,7 @@ export async function validatePublicUrl(raw) {
   return { url: u, records };
 }
 
-function pinnedRequest(url, records, range, signal, ifMatch=null) {
+function pinnedRequest(url, records, range, signal, ifMatch=null, userAgent=null) {
   return new Promise((resolve, reject) => {
     const transport = url.protocol === 'https:' ? https : http;
     const chosen = records[0];
@@ -390,7 +392,7 @@ function pinnedRequest(url, records, range, signal, ifMatch=null) {
     if (signal?.aborted) return reject(new Error('Client disconnected.'));
     const req = transport.request(url, {
       method: 'GET',
-      headers: { 'user-agent': 'VideoBridge/1.1 (+link-based video review)', ...(range ? { range } : {}), ...(ifMatch?{'if-match':ifMatch}:{}) },
+      headers: { 'user-agent': userAgent||'VideoBridge/1.1 (+link-based video review)', ...(range ? { range } : {}), ...(ifMatch?{'if-match':ifMatch}:{}) },
       lookup: pinnedLookup,
       servername: net.isIP(url.hostname) ? undefined : url.hostname,
       timeout: REQUEST_TIMEOUT_MS,
@@ -507,7 +509,7 @@ const server = http.createServer(async (req, res) => {
       const html='<blockquote class="instagram-media" data-instgrm-permalink="'+link+'" data-instgrm-version="14">'+anchor+'</blockquote>';
       const script='https://www.instagram.com/embed.js';
       res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-robots-tag':'noindex, nofollow, noarchive'});
-      return res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Platform viewer</title><link rel="stylesheet" href="/style.css?v=1.5.71"></head><body class="embed-widget-body '+embed.provider+'-widget"><div id="providerWidget">'+html+'</div><p class="hint">The provider controls embedding and playback eligibility.</p><script async defer src="'+script+'"></script></body></html>');
+      return res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Platform viewer</title><link rel="stylesheet" href="/style.css?v=1.5.72"></head><body class="embed-widget-body '+embed.provider+'-widget"><div id="providerWidget">'+html+'</div><p class="hint">The provider controls embedding and playback eligibility.</p><script async defer src="'+script+'"></script></body></html>');
     }catch(error){res.writeHead(400,{'content-type':'text/plain; charset=utf-8','cache-control':'no-store'});return res.end(error.message||'Invalid public widget.');}
   }
   if (req.method === 'POST' && url.pathname === '/api/public-embed') {
@@ -529,7 +531,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === 'GET' && url.pathname === '/api/health') {
     res.writeHead(200, { 'content-type':'application/json', 'cache-control':'no-store' });
-    return res.end(JSON.stringify({ ok:true, version:'1.5.71', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','usgs-publisher-original','usgs-streamed-original','usgs-original-playback','nasa-publisher-original','local-frame-analysis','supplied-frame-authenticity','public-embed-player','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
+    return res.end(JSON.stringify({ ok:true, version:'1.5.72', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','usgs-publisher-original','usgs-streamed-original','usgs-original-playback','nasa-publisher-original','local-frame-analysis','supplied-frame-authenticity','public-embed-player','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_BEARER_TOKEN) }));
   }
   if (req.method === 'POST' && url.pathname === '/api/platform') {
     try {
@@ -691,6 +693,29 @@ const server = http.createServer(async (req, res) => {
     if (!review || !/^[A-Za-z0-9_-]{32}$/.test(id)) { res.writeHead(404, { 'content-type':'text/plain; charset=utf-8', 'cache-control':'no-store' }); return res.end('This temporary review link has expired or does not exist.'); }
     res.writeHead(200, { 'content-type':'text/html; charset=utf-8', 'cache-control':'no-store', 'x-robots-tag':'noindex, nofollow, noarchive' });
     return res.end(renderReviewPage(review));
+  }
+  if (req.method==='GET' && url.pathname==='/api/commons-original'){
+    const source=url.searchParams.get('source');
+    if(url.searchParams.getAll('source').length!==1||[...url.searchParams.keys()].length!==1||!canonicalCommonsPage(source))return sendJson(res,400,{error:'Supply one public Wikimedia Commons video file page.'});
+    if(req.headers.range)return sendJson(res,416,{error:'Request the complete checksum-verified file.'});
+    if(rateLimited('usgs:'+String(req.socket.remoteAddress||'unknown'),4)){res.writeHead(429,{'content-type':'application/json','cache-control':'no-store','retry-after':'60'});return res.end(JSON.stringify({error:'Publisher copy requests are limited. Please wait.'}));}
+    if(usgsOriginalActive)return sendJson(res,503,{error:'Another publisher copy is being verified. Try later.'});
+    usgsOriginalActive=true;const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),75000);res.on('close',()=>{if(!res.writableEnded)controller.abort();});
+    const request=async(raw,range,tag,signal)=>{
+      const {url:upstream,records}=await validatePublicUrl(raw);
+      return pinnedRequest(upstream,records,range,signal,tag,COMMONS_USER_AGENT);
+    };
+    try{
+      const copy=await fetchCommonsOriginal(source,request,controller.signal,publisherVideoError);
+      if(controller.signal.aborted||res.destroyed)return;
+      res.writeHead(200,{'content-type':'video/webm','content-length':copy.bytes.length,'cache-control':'no-store','x-video-sha256':copy.sha256,'x-publisher-sha1':copy.sha1,'x-video-credit':copy.artist,'x-video-license':copy.license});
+      return res.end(copy.bytes);
+    }catch(e){
+      if(!res.destroyed&&!res.headersSent){res.writeHead(e.statusCode===429?429:400,{'content-type':'application/json','cache-control':'no-store',...(e.retryAfter?{'retry-after':e.retryAfter}:{})});return res.end(JSON.stringify({error:controller.signal.aborted?'Commons copy cancelled or timed out.':e.message}));}
+      if(!res.destroyed)res.destroy();
+    }finally{clearTimeout(timeout);usgsOriginalActive=false;}
+    return;
   }
   if (req.method === 'GET' && ['/api/usgs-original','/api/usgs-inspect','/api/usgs-download','/api/publisher-original','/api/publisher-inspect','/api/publisher-download'].includes(url.pathname)) {
     const mode=url.pathname.split('/').at(-1),legacy=mode.startsWith('usgs-'),download=mode.endsWith('-download'),inspect=mode.endsWith('-inspect');

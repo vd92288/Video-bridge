@@ -1,8 +1,8 @@
-import {canonicalPublisherPage,canonicalNasaPage,canonicalNasaLibraryPage,reviewedUsgsArchivePart} from './usgs-link.js?v=1.5.71';
-import {verifySourceHash} from './frame-core.js?v=1.5.71';
-export function validateCopyHeaders(resp){
+import {canonicalPublisherPage,canonicalNasaPage,canonicalNasaLibraryPage,reviewedUsgsArchivePart} from './usgs-link.js?v=1.5.72';
+import {verifySourceHash} from './frame-core.js?v=1.5.72';
+export function validateCopyHeaders(resp,expectedMime="video/mp4"){
  if(resp.status===429)throw Error('Publisher is limiting requests. Try later; no automatic retry.');
- if(!resp.ok||String(resp.headers.get('content-type')||'').split(';')[0]!=='video/mp4')throw Error('Could not obtain eligible publisher video.');
+ if(!resp.ok||String(resp.headers.get('content-type')||'').split(';')[0]!==expectedMime)throw Error('Could not obtain eligible publisher video.');
  const size=Number(resp.headers.get('content-length')),sha=resp.headers.get('x-video-sha256');
  if(!Number.isSafeInteger(size)||size<=0||size>15_000_000||!(/^[a-f0-9]{64}$/).test(sha||''))throw Error('Invalid copy size or checksum.');
  return {size,sha};
@@ -21,8 +21,8 @@ export function verifiedPlaybackLink(metadata){
  if(!/^[A-Za-z0-9_-]{32}$/.test(metadata?.playToken||''))return null;
  return (metadata.provider==='NASA'?'/api/publisher-play?':'/api/usgs-play?')+new URLSearchParams({token:metadata.playToken});
 }
-export async function readVerifiedCopy(resp){
- const {size,sha}=validateCopyHeaders(resp),reader=resp.body?.getReader();if(!reader)throw Error('No readable original.');
+export async function readVerifiedCopy(resp,expectedMime="video/mp4"){
+ const {size,sha}=validateCopyHeaders(resp,expectedMime),reader=resp.body?.getReader();if(!reader)throw Error('No readable original.');
  let received=0;const chunks=[];
  try{for(;;){const {value,done}=await reader.read();if(done)break;received+=value.byteLength;if(received>size)throw Error('Publisher copy exceeded verified length.');chunks.push(value);}}
  catch(e){await reader.cancel().catch(()=>{});throw e;}
