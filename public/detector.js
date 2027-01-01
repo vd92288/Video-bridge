@@ -1,5 +1,5 @@
-import {parsePublicEmbed} from './public-embed.js?v=1.5.74';
-import {pickFixture,prepareApprovedFrames} from './frame-core.js?v=1.5.74';
+import {parsePublicEmbed} from './public-embed.js?v=1.5.75';
+import {pickFixture,prepareApprovedFrames} from './frame-core.js?v=1.5.75';
 export function buildYoutubeScreening(raw,duration){
  const parsed=parsePublicEmbed(raw);
  if(parsed.provider!=='youtube'||parsed.shorts)throw Error('Use an ordinary YouTube video link for this review.');

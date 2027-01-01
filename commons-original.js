@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto';
 import {canonicalCommonsPage} from './public/commons-link.js';
 export const COMMONS_MAX_BYTES=15_000_000;
-export const COMMONS_USER_AGENT='VideoBridge/1.5.74 (https://video-bridge-test.onrender.com/; exact-copy source verification)';
+export const COMMONS_USER_AGENT='VideoBridge/1.5.75 (https://video-bridge-test.onrender.com/; exact-copy source verification)';
 const asText=s=>typeof s==='string'?s.replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/\s+/g,' ').trim():'';
 const identity=r=>!r.headers['content-encoding']||r.headers['content-encoding'].toLowerCase()==='identity';
 const contentType=r=>String(r.headers['content-type']||'').split(';')[0].trim().toLowerCase();

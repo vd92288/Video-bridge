@@ -1,7 +1,7 @@
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.74';
-import {approvedOriginalDestination} from './frame-core.js?v=1.5.74';
-import {parsePublicEmbed,parsePlayerInput,inspectPublicPlayerPrefill,defaultPlayerLayout,playerSharePath} from './public-embed.js?v=1.5.74';
-import {initialTikTokPlayback,acceptTikTokMessage,updateTikTokPlayback,describeTikTokPlayback} from './tiktok-playback.js?v=1.5.74';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.75';
+import {approvedOriginalDestination} from './frame-core.js?v=1.5.75';
+import {parsePublicEmbed,parsePlayerInput,inspectPublicPlayerPrefill,defaultPlayerLayout,playerSharePath,describeEmbedReady} from './public-embed.js?v=1.5.75';
+import {initialTikTokPlayback,acceptTikTokMessage,updateTikTokPlayback,describeTikTokPlayback} from './tiktok-playback.js?v=1.5.75';
 const $=id=>document.getElementById(id);
 const host=$('publicFrameHost'),form=$('publicPlayerForm'),input=$('publicVideoUrl'),load=$('publicLoadBtn'),status=$('publicPlayerStatus'),aspect=$('publicAspectBtn');
 let generation=0,controller=null,tiktokFrame=null,tiktokState=initialTikTokPlayback(),currentShare='';
@@ -77,7 +77,7 @@ form.addEventListener('submit',async e=>{
    frame.sandbox='allow-scripts allow-forms allow-popups allow-presentation';
    frame.src='/public-widget.html?'+new URLSearchParams({url:parsed.sourceUrl});
   }
-  frame.addEventListener('load',()=>{if(token===generation){clearTimeout(frameTimer);frameTimer=null;if(!showProviderStatus())show(data.eligibility==='embed_markup_available'?'The platform answered, but the video may still be blocked. Press Play if you see it. Playback is not confirmed.':'The player window opened. Press Play if you see it. Playback is not confirmed.');}},{once:true});
+  frame.addEventListener('load',()=>{if(token===generation){clearTimeout(frameTimer);frameTimer=null;if(!showProviderStatus())show(describeEmbedReady(parsed.provider,data.eligibility));}},{once:true});
   original.href=parsed.sourceUrl;
   const path=playerSharePath(parsed.sourceUrl);
   currentShare=new URL(path,location.origin).href;shareField.value=currentShare;copy.disabled=false;replacePlayerAddress(path);

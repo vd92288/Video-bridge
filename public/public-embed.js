@@ -186,6 +186,13 @@ export function defaultPlayerLayout(parsed){
  return parsed.provider==='tiktok'||parsed.shorts===true?'portrait':'landscape';
 }
 
+// A loaded provider document is not evidence of a playing video. Instagram
+// public oEmbed may return only a linked image even for a video/reel.
+export function describeEmbedReady(provider,eligibility){
+ if(provider==='instagram')return 'Instagram preview opened. If you see Play, try it. Some posts show only a picture; use Open original post to continue on Instagram. Playback is not confirmed.';
+ return eligibility==='embed_markup_available'?'The platform answered, but the video may still be blocked. Press Play if you see it. Playback is not confirmed.':'The player window opened. Press Play if you see it. Playback is not confirmed.';
+}
+
 // Only accepted public post URLs can be encoded into a shareable player URL.
 // This helper does not fetch or load the provider.
 export function playerSharePath(raw){
