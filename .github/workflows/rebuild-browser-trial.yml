@@ -25,3 +25,5 @@ jobs:
           PORT=8742 node server.js &
           for n in {1..20}; do curl -fsS http://127.0.0.1:8742/api/health && break; sleep 1; done
           python scripts/rebuild-browser-smoke.py
+      - name: Real publisher counterpart (isolated registration, no provider keys)
+        run: python scripts/rebuild-real-source-smoke.py
