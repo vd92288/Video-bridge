@@ -1,0 +1,24 @@
+{
+  "name": "aurora",
+  "size": 11649596,
+  "sha256": "2759ef0ccdd82b473ef2ee01bf7ec8637444ad704b66e58080535321f45f1e49",
+  "expected": "2759ef0ccdd82b473ef2ee01bf7ec8637444ad704b66e58080535321f45f1e49",
+  "match": true,
+  "probe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1280,
+        "height": 720,
+        "duration": "10.680000",
+        "nb_frames": "268"
+      }
+    ],
+    "format": {
+      "duration": "10.680000"
+    }
+  }
+}

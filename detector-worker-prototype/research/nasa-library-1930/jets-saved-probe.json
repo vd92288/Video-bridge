@@ -1,0 +1,24 @@
+{
+  "name": "jets",
+  "size": 825375,
+  "sha256": "74cf0ccb47cc9925d6f62ebe8c8fe3ef92a86826605294b28aca7608a7d3bf88",
+  "expected": "74cf0ccb47cc9925d6f62ebe8c8fe3ef92a86826605294b28aca7608a7d3bf88",
+  "match": true,
+  "probe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1280,
+        "height": 720,
+        "duration": "4.003365",
+        "nb_frames": "119"
+      }
+    ],
+    "format": {
+      "duration": "4.003365"
+    }
+  }
+}

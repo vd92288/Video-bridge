@@ -1,0 +1,204 @@
+--- a/usgs-original.js
++++ b/usgs-original.js
+@@ -1,4 +1,4 @@
+-import {canonicalUsgsPage,canonicalNasaPage,canonicalPublisherPage} from './public/usgs-link.js';
++import {canonicalUsgsPage,canonicalNasaPage,canonicalNasaLibraryPage,NASA_LIBRARY_EARTHRISE_ID,canonicalPublisherPage} from './public/usgs-link.js';
+ import {createHash} from 'node:crypto';
+ const HOST='usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com';
+ export const MAX_PUBLISHER_BYTES=15_000_000;
+@@ -30,7 +30,7 @@
+  return u.href;
+ };
+ export function parseNasaDownload(pageHtml,page,selection=null,allowChoices=false){
+- if(typeof pageHtml!=='string'||pageHtml.length>500_000||!canonicalNasaPage(page))throw Error('Invalid NASA publisher page.');
++ if(typeof pageHtml!=='string'||pageHtml.length>500_000||!canonicalNasaPage(page)||canonicalNasaLibraryPage(page))throw Error('Invalid NASA publisher page.');
+  const clean=pageHtml.replace(/<!--[^]*?-->/g,'').replace(/<script\b[^>]*>[^]*?<\/script>/gi,'').replace(/<style\b[^>]*>[^]*?<\/style>/gi,'');
+  const resource=new URL(page).pathname.startsWith('/resource/');
+  const type=resource?'resource':'stma';
+@@ -82,6 +82,35 @@
+  return {source,credit,provider:'NASA',...(variant?{variant,quality}:{})};
+ }
+ 
++const EARTHRISE_ID=NASA_LIBRARY_EARTHRISE_ID;
++const EARTHRISE_ITEM='https://images-api.nasa.gov/search?'+new URLSearchParams({nasa_id:EARTHRISE_ID,media_type:'video'});
++const EARTHRISE_ASSETS='https://images-assets.nasa.gov/video/'+EARTHRISE_ID+'/collection.json';
++const EARTHRISE_SOURCE='https://images-assets.nasa.gov/video/'+EARTHRISE_ID+'/'+EARTHRISE_ID+'~large.mp4';
++const EARTHRISE_LABEL='1920 × 1080, 30 FPS (NASA Large rendition; not master)';
++const EARTHRISE_TAG='"0b09299b4edbca723c78366ceda55fdf-11"';
++const EARTHRISE_BYTES=88551448;
++const EARTHRISE_META={"center":"JSC","date_created":"2022-11-21T00:00:00Z","description":"art001m1203251305 Nov. 21, 2022 – Earth rises from behind the Moon in this video captured by a camera on one of Orion’s solar array wings. The video was taken at 8:05 a.m. EST on flight day six of the 25.5 day mission, shortly after the outbound powered flyby and six minutes after the spacecraft regained connection with NASA’s Deep Space Network.","description_508":"1 00:00:01,000 --> 00:00:30,000 [video with no audio content]","keywords":["Artemis Resource Reel","Moon","Earthrise","Orion","Artemis"],"media_type":"video","nasa_id":"ART-SAW4_2022_325_1305_SHARED_art001m1203251305","title":"Earth Rise as Seen from Orion Spacecraft"};
++function canonicalRecord(x){
++ if(Array.isArray(x))return x.map(canonicalRecord);
++ if(x&&typeof x==='object')return Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonicalRecord(x[k])]));
++ return x;
++}
++export function parseReviewedNasaLibrary(item,manifest,page,selection=null,allowChoices=false){
++ if(!canonicalNasaLibraryPage(page))throw Error('NASA library item has not been reviewed.');
++ const c=item?.collection;
++ if(c?.metadata?.total_hits!==1||c?.items?.length!==1||c.items[0].href!==EARTHRISE_ASSETS||c.items[0]?.data?.length!==1||
++    JSON.stringify(canonicalRecord(c.items[0].data[0]))!==JSON.stringify(canonicalRecord(EARTHRISE_META)))throw Error('NASA library metadata changed; source requires new review.');
++ if(!Array.isArray(manifest)||manifest.length>100||manifest.some(v=>typeof v!=='string')||
++    manifest.filter(v=>v===EARTHRISE_SOURCE||v===EARTHRISE_SOURCE.replace('https:','http:')).length!==1)throw Error('NASA reviewed rendition unavailable.');
++ const id=createHash('sha256').update(JSON.stringify([page,EARTHRISE_LABEL,EARTHRISE_SOURCE])).digest('hex'),credit='NASA / Johnson Space Center';
++ if(!selection){
++  if(!allowChoices)throw Error('Choose the NASA Large publisher rendition explicitly; it is not the original master.');
++  return {provider:'NASA',credit,choices:[{id,label:EARTHRISE_LABEL}]};
++ }
++ if(selection!==id)throw Error('Publisher rendition changed. Verify and select again.');
++ return {provider:'NASA',credit,source:EARTHRISE_SOURCE,variant:id,quality:EARTHRISE_LABEL,expectedTag:EARTHRISE_TAG,expectedBytes:EARTHRISE_BYTES};
++}
++
+ function boxes(buf,start=0,end=buf.length){
+  const result=[];let off=start;
+  while(off<end){
+@@ -126,11 +155,21 @@
+   if(r.statusCode!==expected){r.destroy();throw onError(r.statusCode,r.headers['retry-after']);}
+   return r;
+  };
+- const pageResponse=await get(page);
+- if(!(pageResponse.headers['content-type']||'').toLowerCase().startsWith('text/html')){pageResponse.destroy();throw Error('Publisher page is not HTML.');}
+- const html=(await boundedBody(pageResponse,500_000)).toString('utf8');
+- if(selection&&canonicalUsgsPage(page))throw Error('USGS does not accept rendition selection.');
+- const identity=canonicalUsgsPage(page)?{source:parseUsgsDownload(html),credit:'USGS',provider:'USGS'}:parseNasaDownload(html,page,selection,allowChoices);
++ let identity;
++ if(canonicalNasaLibraryPage(page)){
++  const readJson=async url=>{
++   const r=await get(url);if(String(r.headers['content-type']||'').split(';')[0].trim().toLowerCase()!=='application/json'||!identityEncoding(r)){r.destroy();throw Error('NASA library metadata is unavailable.');}
++   return JSON.parse((await boundedBody(r,200_000)).toString('utf8'));
++  };
++  const record=await readJson(EARTHRISE_ITEM),manifest=await readJson(EARTHRISE_ASSETS);
++  identity=parseReviewedNasaLibrary(record,manifest,page,selection,allowChoices);
++ }else{
++  const pageResponse=await get(page);
++  if(!(pageResponse.headers['content-type']||'').toLowerCase().startsWith('text/html')){pageResponse.destroy();throw Error('Publisher page is not HTML.');}
++  const html=(await boundedBody(pageResponse,500_000)).toString('utf8');
++  if(selection&&canonicalUsgsPage(page))throw Error('USGS does not accept rendition selection.');
++  identity=canonicalUsgsPage(page)?{source:parseUsgsDownload(html),credit:'USGS',provider:'USGS'}:parseNasaDownload(html,page,selection,allowChoices);
++ }
+  if(identity.choices)return {...identity,page};
+  const {source}=identity;
+  let total=null,etag=null;
+@@ -142,6 +181,7 @@
+    r.destroy();throw Error('Publisher could not verify one unchanged MP4 version.');
+   }
+   const n=Number(match[3]);if(!Number.isSafeInteger(n)||n>max||n<24||(total!==null&&n!==total)){r.destroy();throw Error('Publisher file exceeds the '+(max/1_000_000)+' MB copy limit or changed.');}
++  if(identity.expectedTag&&(tag!==identity.expectedTag||n!==identity.expectedBytes)){r.destroy();throw Error('NASA reviewed source changed; new review required.');}
+   total=n;etag=tag;return boundedBody(r,end-start+1,end-start+1);
+  };
+  let header=await range(0,15),off=0,moov=null,ftyp=false,mdat=false,count=0;
+--- a/public/publisher-original.js
++++ b/public/publisher-original.js
+@@ -1,4 +1,4 @@
+-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.67';
++import {canonicalPublisherPage,canonicalNasaPage,canonicalNasaLibraryPage} from './usgs-link.js?v=1.5.67';
+ import {verifySourceHash} from './frame-core.js?v=1.5.67';
+ export function validateCopyHeaders(resp){
+  if(resp.status===429)throw Error('Publisher is limiting requests. Try later; no automatic retry.');
+@@ -61,9 +61,9 @@
+    const m=await r.json();if(!r.ok)throw Error(m.error||'Publisher verification failed.');
+    if(token!==gen||abort.signal.aborted)return;
+    if(Array.isArray(m.choices)){
+-    if(!nasa||m.choices.length<2||m.choices.length>8||m.choices.some(v=>!(/^[a-f0-9]{64}$/).test(v.id||'')||!(/^\d{2,4} × \d{2,4}, \d{1,3}(?:\.\d{1,3})? FPS$/i).test(v.label||'')))throw Error('Invalid publisher choices.');
++    if(!nasa||m.choices.length<(canonicalNasaLibraryPage(page)?1:2)||m.choices.length>8||m.choices.some(v=>!(/^[a-f0-9]{64}$/).test(v.id||'')||!((/^\d{2,4} × \d{2,4}, \d{1,3}(?:\.\d{1,3})? FPS$/i).test(v.label||'')||(canonicalNasaLibraryPage(page)&&v.label==='1920 × 1080, 30 FPS (NASA Large rendition; not master)'))))throw Error('Invalid publisher choices.');
+     choice.replaceChildren(new Option('Choose a publisher version',''),...m.choices.map(v=>new Option(v.label,v.id)));
+-    choiceBox.hidden=false;show('Choose the exact publisher resolution, then press Verify again. No video data fetched.');return;
++    choiceBox.hidden=false;show(canonicalNasaLibraryPage(page)?'Choose the verified Large publisher rendition, not the original master; then press Verify again. No video data fetched.':'Choose the exact publisher resolution, then press Verify again. No video data fetched.');return;
+    }
+    if(choice.value&&m.variant!==choice.value)throw Error('Publisher rendition verification mismatch.');
+    const href=verifiedDownloadLink(page,m);
+--- a/public/publisher-original.html
++++ b/public/publisher-original.html
+@@ -1,8 +1,8 @@
+ <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1220"><title>Video Bridge — Publisher original copy</title><link rel="stylesheet" href="/style.css?v=1.5.67"></head>
+ <body><header class="top"><a class="brand" href="/viewer.html"><span class="mark">VB</span><span>VIDEO BRIDGE</span></a><span class="privacy">VERIFIED PUBLISHER ORIGINAL · TEST</span></header><main>
+-<section class="hero"><p class="eyebrow">UNCHANGED VIDEO</p><h1>Watch or save<br><span>the exact original.</span></h1><p class="sub">First verify the source. Then watch or save the whole publisher MP4 unchanged. Supports qualifying silent USGS and NASA files up to 150 MB; the separate small-copy checksum mode supports up to 15 MB. No AI or re-encoding.</p></section>
++<section class="hero"><p class="eyebrow">UNCHANGED VIDEO</p><h1>Watch or save<br><span>the exact original.</span></h1><p class="sub">First verify the source. Then watch or save the whole publisher MP4 unchanged. Supports qualifying silent USGS and NASA files up to 150 MB, including a selected publisher rendition when clearly labeled; the separate small-copy checksum mode supports up to 15 MB. No AI or re-encoding.</p></section>
+ <section class="panel"><p id="nasaUsage" class="hint" hidden>NASA material is provided for informational and educational use. Credit the publisher; this site is not endorsed by NASA. <a href="https://www.nasa.gov/nasa-brand-center/images-and-media/" target="_blank" rel="noopener noreferrer">NASA media usage guidelines</a>.</p><p>Publisher page: <a id="publisherLink" target="_blank" rel="noopener noreferrer"></a></p>
+-<div id="publisherChoiceBox" hidden><label for="publisherChoice">PUBLISHER VIDEO VERSION</label><select id="publisherChoice"><option value="">Choose a publisher version</option></select><p class="hint">Only the selected publisher file is checked. We never substitute another quality.</p><button id="publisherRefreshChoices" class="secondary" type="button">Clear choice and check versions again</button></div><div class="publisher-actions"><button id="publisherInspect" type="button" disabled>Verify original (up to 150 MB)</button><button id="publisherLoad" class="secondary" type="button" disabled>Small copy with checksum (up to 15 MB)</button><button id="publisherCancel" class="secondary" type="button" hidden>Cancel</button></div>
++<div id="publisherChoiceBox" hidden><label for="publisherChoice">PUBLISHER VIDEO VERSION</label><select id="publisherChoice"><option value="">Choose a publisher version</option></select><p class="hint">Only the selected publisher file is checked. A publisher rendition is not its original master. We never substitute another quality.</p><button id="publisherRefreshChoices" class="secondary" type="button">Clear choice and check versions again</button></div><div class="publisher-actions"><button id="publisherInspect" type="button" disabled>Verify original (up to 150 MB)</button><button id="publisherLoad" class="secondary" type="button" disabled>Small copy with checksum (up to 15 MB)</button><button id="publisherCancel" class="secondary" type="button" hidden>Cancel</button></div>
+ <p id="publisherStatus" class="status" role="status" aria-live="polite">Checking link format. No request made.</p>
+ <div id="publisherStream" hidden><p id="publisherStreamDetails" class="hint"></p><div class="publisher-actions"><button id="publisherStreamWatch" type="button" hidden>Watch original</button><a id="publisherStreamSave" class="window-source-link" target="_blank" rel="noopener" download>Save exact original file</a><button id="publisherStreamClose" class="secondary" type="button">Close</button></div><video id="publisherStreamVideo" controls playsinline muted preload="metadata" class="rebuild-video" hidden></video><p id="publisherStreamStatus" class="hint" role="status"></p><p class="hint">The browser downloads the same publisher file without re-encoding. The source version and length are checked; this streaming path does not calculate a client-side checksum. Watching uses the verified original version with native playback and seeking. Check your browser downloads for completion.</p></div>
+ <div id="publisherWrap" hidden><video id="publisherVideo" controls playsinline preload="metadata" class="rebuild-video"></video>
+--- a/public/viewer.html
++++ b/public/viewer.html
+@@ -3,5 +3,5 @@
+ <section class="hero"><p class="eyebrow">VIEWING WORKSPACE</p><h1>Watch or save.<br><span>Keep every frame unchanged.</span></h1><p class="sub">Watch a public link, or save a verified publisher file exactly as provided. Neither option requires AI.</p></section>
+ <section class="panel branch-grid" aria-label="Choose video operation">
+ <article><p class="eyebrow">OPTION 1</p><h2>Watch a public video</h2><p class="hint">Paste an eligible Facebook, YouTube, Instagram, TikTok or X public link. The platform decides which content can play. The four verified publisher test links and qualifying USGS and NASA publisher video pages also work here.</p><form data-watch-entry action="/public-player.html"><label for="watchUrl">PUBLIC VIDEO OR POST URL</label><div class="urlrow"><input id="watchUrl" type="url" inputmode="url" required autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="Paste a video link"><button type="submit">Watch video →</button></div><p class="status error" role="status" data-watch-status hidden></p></form><p class="hint">Paste the link and press Watch video. Playback starts only when you choose to play.</p></article>
+-<article><p class="eyebrow">OPTION 2</p><h2>Save the whole original</h2><p class="hint">Paste an eligible publisher link. Verify it, then watch or save the whole file without changing any frame.</p><form data-rebuild-entry action="/reconstruction.html"><label for="rebuildUrl">VERIFIED PUBLISHER VIDEO URL</label><div class="urlrow"><input id="rebuildUrl" type="url" inputmode="url" required autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="Paste a verified video link"><button type="submit" value="copy">Save exact original →</button><button class="secondary" type="submit" value="rebuild">Re-encode (test only)</button></div><p class="status error" role="status" data-watch-status hidden></p></form><p class="hint">Four preverified sources can be saved unchanged; qualifying USGS and NASA silent publisher videos up to 150 MB can be watched or downloaded unchanged. Re-encoding is a separate two-source experiment that can change pixels; it is not an exact copy. Social links that only offer embedded playback cannot be copied here.</p><a class="branch-action" href="/original-player.html?source=boat">Watch or save exact original test videos</a><p><a class="window-source-link" href="/reconstruction.html?source=boat">Compare the experimental re-encode separately</a></p></article>
++<article><p class="eyebrow">OPTION 2</p><h2>Save the whole original</h2><p class="hint">Paste an eligible publisher link. Verify it, then watch or save the whole file without changing any frame.</p><form data-rebuild-entry action="/reconstruction.html"><label for="rebuildUrl">VERIFIED PUBLISHER VIDEO URL</label><div class="urlrow"><input id="rebuildUrl" type="url" inputmode="url" required autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="Paste a verified video link"><button type="submit" value="copy">Save exact original →</button><button class="secondary" type="submit" value="rebuild">Re-encode (test only)</button></div><p class="status error" role="status" data-watch-status hidden></p></form><p class="hint">Four preverified sources can be saved unchanged; qualifying USGS and NASA silent publisher videos up to 150 MB can be watched or downloaded unchanged. The NASA Library Earthrise test offers its selected 1080p publisher rendition, not the master. Re-encoding is a separate two-source experiment that can change pixels; it is not an exact copy. Social links that only offer embedded playback cannot be copied here.</p><a class="branch-action" href="/original-player.html?source=boat">Watch or save exact original test videos</a><p><a class="window-source-link" href="/publisher-original.html?source=https://images.nasa.gov/details/ART-SAW4_2022_325_1305_SHARED_art001m1203251305">NASA Earthrise: choose the verified publisher version</a></p><p><a class="window-source-link" href="/reconstruction.html?source=boat">Compare the experimental re-encode separately</a></p></article>
+ </section><section class="limits"><h2>Separate AI workspace</h2><p>Want to look for possible manipulation instead? That uses a separate review interface and does not need to generate a new video.</p><a class="window-source-link" href="/detector.html">Open AI visual screening</a></section></main><footer>VIDEO BRIDGE · VIEWING · NO AUTOMATIC AI CALLS · <span data-page-build="1.5.67">Page build 1.5.67</span></footer><script type="module" src="/watch-entry.js?v=1.5.67"></script></body></html>
+--- a/public/usgs-link.js
++++ b/public/usgs-link.js
+@@ -10,9 +10,19 @@
+  }catch{return null;}
+ }
+ 
+-// NASA Science publisher pages only, not arbitrary nasa.gov URLs or file hosts.
++// One independently reviewed NASA Image and Video Library title. The approved
++// Large publisher rendition is not the original master; the user must select it.
++export const NASA_LIBRARY_EARTHRISE_ID='ART-SAW4_2022_325_1305_SHARED_art001m1203251305';
++export const NASA_LIBRARY_EARTHRISE_PAGE='https://images.nasa.gov/details/'+NASA_LIBRARY_EARTHRISE_ID;
++export function canonicalNasaLibraryPage(raw){
++ if(typeof raw!=='string')return null;
++ const s=raw.trim();
++ return s===NASA_LIBRARY_EARTHRISE_PAGE||s===NASA_LIBRARY_EARTHRISE_PAGE+'/'?NASA_LIBRARY_EARTHRISE_PAGE:null;
++}
++// NASA Science publisher pages and the one reviewed library item only.
+ export function canonicalNasaPage(raw){
+  if(typeof raw!=='string'||raw.length>240)return null;
++ const reviewed=canonicalNasaLibraryPage(raw);if(reviewed)return reviewed;
+  const s=raw.trim();
+  if(!/^https:\/\/science\.nasa\.gov\/(?:resource|asset\/(?:webb|hubble))\/[a-z0-9-]{1,180}\/?$/.test(s))return null;
+  try{const u=new URL(s);if(u.protocol!=='https:'||u.hostname!=='science.nasa.gov'||u.username||u.password||u.port||u.search||u.hash)return null;return u.href.replace(/\/?$/,'/');}catch{return null;}
+--- a/test/usgs-original.test.js
++++ b/test/usgs-original.test.js
+@@ -220,3 +220,48 @@
+  }
+  assert.throws(()=>parseNasaDownload(nasaAsset('Video: NASA, ESA',nasaSource,'Captions: No Audio',secondRow),nasaPage,null,true));
+ });
++
++import {canonicalNasaLibraryPage,NASA_LIBRARY_EARTHRISE_PAGE} from '../public/usgs-link.js';
++import {parseReviewedNasaLibrary} from '../usgs-original.js';
++const earthPage=NASA_LIBRARY_EARTHRISE_PAGE;
++const earthRecord={"collection":{"metadata":{"total_hits":1},"items":[{"href":"https://images-assets.nasa.gov/video/ART-SAW4_2022_325_1305_SHARED_art001m1203251305/collection.json","data":[{"center":"JSC","date_created":"2022-11-21T00:00:00Z","description":"art001m1203251305 Nov. 21, 2022 – Earth rises from behind the Moon in this video captured by a camera on one of Orion’s solar array wings. The video was taken at 8:05 a.m. EST on flight day six of the 25.5 day mission, shortly after the outbound powered flyby and six minutes after the spacecraft regained connection with NASA’s Deep Space Network.","description_508":"1 00:00:01,000 --> 00:00:30,000 [video with no audio content]","keywords":["Artemis Resource Reel","Moon","Earthrise","Orion","Artemis"],"media_type":"video","nasa_id":"ART-SAW4_2022_325_1305_SHARED_art001m1203251305","title":"Earth Rise as Seen from Orion Spacecraft"}]}]}};
++const earthManifest=["https://images-assets.nasa.gov/video/ART-SAW4_2022_325_1305_SHARED_art001m1203251305/ART-SAW4_2022_325_1305_SHARED_art001m1203251305~large.mp4".replace('https:','http:')];
++const earthSource="https://images-assets.nasa.gov/video/ART-SAW4_2022_325_1305_SHARED_art001m1203251305/ART-SAW4_2022_325_1305_SHARED_art001m1203251305~large.mp4";
++test('one reviewed NASA library item only, never arbitrary IDs, credentials or direct files',()=>{
++ assert.equal(canonicalNasaLibraryPage(earthPage+'/'),earthPage);
++ assert.equal(canonicalNasaPage(earthPage),earthPage);
++ assert.equal(exactCopyDestination(earthPage),'/publisher-original.html?'+new URLSearchParams({source:earthPage}));
++ for(const bad of [earthPage+'?x=1',earthPage+'#test',earthPage.replace('ART-SAW4','arbitrary'),earthPage.replace('images.nasa.gov','images.nasa.gov.evil.test'),earthSource])assert.equal(canonicalNasaPage(bad),null);
++});
++test('NASA library always requires explicit choice, treats Large as a publisher rendition not master',()=>{
++ const data=parseReviewedNasaLibrary(earthRecord,earthManifest,earthPage,null,true);
++ assert.equal(data.choices.length,1);assert.match(data.choices[0].label,/not master/);
++ const r=parseReviewedNasaLibrary(earthRecord,earthManifest,earthPage,data.choices[0].id);
++ assert.equal(r.source,earthSource);assert.equal(r.expectedBytes,88551448);assert.equal(r.expectedTag,'"0b09299b4edbca723c78366ceda55fdf-11"');
++ assert.throws(()=>parseReviewedNasaLibrary(earthRecord,earthManifest,earthPage,null,false),/explicitly/);
++ assert.throws(()=>parseReviewedNasaLibrary(earthRecord,earthManifest,earthPage,earthSource,true),/changed/);
++});
++test('modified NASA metadata, altered source manifest and duplicate choices fail closed',()=>{
++ for(const changes of [o=>o.collection.items[0].data[0].description_508='Music',o=>o.collection.items[0].data[0].secondary_creator='Unknown',o=>o.collection.items[0].href='https://evil.test/collection.json',o=>o.collection.metadata.total_hits=2]){
++  const copy=structuredClone(earthRecord);changes(copy);assert.throws(()=>parseReviewedNasaLibrary(copy,earthManifest,earthPage,null,true));
++ }
++ for(const bad of [[],[earthSource+'?x=1'],[earthSource,earthSource],[earthSource.replace('large','orig')]])assert.throws(()=>parseReviewedNasaLibrary(earthRecord,bad,earthPage,null,true));
++});
++test('NASA library choice loads only exact metadata and manifest; altered ETag denied before any complete transfer',async()=>{
++ const calls=[];
++ const request=async(url,r)=>{
++  calls.push({url,r});
++  if(url==='https://images-api.nasa.gov/search?'+new URLSearchParams({nasa_id:"ART-SAW4_2022_325_1305_SHARED_art001m1203251305",media_type:'video'})){
++   const rs=Readable.from([Buffer.from(JSON.stringify(earthRecord))]);rs.statusCode=200;rs.headers={'content-type':'application/json'};return rs;
++  }
++  if(url===earthRecord.collection.items[0].href){
++   const rs=Readable.from([Buffer.from(JSON.stringify(earthManifest))]);rs.statusCode=200;rs.headers={'content-type':'application/json'};return rs;
++  }
++  assert.equal(url,earthSource);assert.equal(r,'bytes=0-15');
++  const rs=Readable.from([Buffer.alloc(16)]);rs.statusCode=206;rs.headers={'content-type':'video/mp4','content-range':'bytes 0-15/88551448',etag:'"modified"'};return rs;
++ };
++ const a=await inspectPublisherOriginal(earthPage,request,null,err,MAX_STREAM_BYTES,null,true);
++ assert.equal(calls.length,2);assert.ok(a.choices[0].id);
++ await assert.rejects(inspectPublisherOriginal(earthPage,request,null,err,MAX_STREAM_BYTES,a.choices[0].id,true),/source changed/);
++ assert.equal(calls.length,5);assert.equal(calls[4].r,'bytes=0-15');
++});

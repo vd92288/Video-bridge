@@ -1,0 +1,37 @@
+{
+  "id": "earthrise-large",
+  "page": "https://images.nasa.gov/details/ART-SAW4_2022_325_1305_SHARED_art001m1203251305",
+  "source": "https://images-assets.nasa.gov/video/ART-SAW4_2022_325_1305_SHARED_art001m1203251305/ART-SAW4_2022_325_1305_SHARED_art001m1203251305~large.mp4",
+  "credit": "NASA official public rendition, not original master",
+  "size": 88551448,
+  "etag": "\"0b09299b4edbca723c78366ceda55fdf-11\"",
+  "handlers": [
+    "vide"
+  ],
+  "box_types": [
+    "ftyp",
+    "moov",
+    "free",
+    "mdat"
+  ],
+  "silent": true,
+  "sha256": "945a6c2fa32a72783c2f6c8fa56d3425caeb8bcffa69f82be23a4d5d72780a00",
+  "probe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1920,
+        "height": 1080,
+        "duration": "142.033333",
+        "nb_frames": "4261"
+      }
+    ],
+    "format": {
+      "duration": "142.033333"
+    }
+  },
+  "note": "Exact selected publisher LARGE rendition, not original master; no substitution or re-encoding."
+}

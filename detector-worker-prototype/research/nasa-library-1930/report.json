@@ -1,0 +1,350 @@
+{
+  "stage": "1.5.67",
+  "revision": "c17d142ce619b61a60fa549154c518deb5847005",
+  "tests": [
+    {
+      "id": "S01",
+      "test": "NASA official viper manifest",
+      "result": "pass",
+      "evidence": {
+        "original": [
+          "http://images-assets.nasa.gov/video/ARC-20211021-AAV3374-VIPER-PathfinderBuild-Timelapse-NoTextNoAudio-NASAWeb-1080p/ARC-20211021-AAV3374-VIPER-PathfinderBuild-Timelapse-NoTextNoAudio-NASAWeb-1080p~orig.mp4"
+        ],
+        "large": [
+          "http://images-assets.nasa.gov/video/ARC-20211021-AAV3374-VIPER-PathfinderBuild-Timelapse-NoTextNoAudio-NASAWeb-1080p/ARC-20211021-AAV3374-VIPER-PathfinderBuild-Timelapse-NoTextNoAudio-NASAWeb-1080p~large.mp4"
+        ],
+        "source": "HTTP200 authoritative manifest; explicit silent item found in official public search API"
+      }
+    },
+    {
+      "id": "S02",
+      "test": "NASA official lcross manifest",
+      "result": "pass",
+      "evidence": {
+        "original": [
+          "http://images-assets.nasa.gov/video/ARC-20191007-AAV3225-LCROSS-10thAnniv-MisisonAnimation-NASAWeb/ARC-20191007-AAV3225-LCROSS-10thAnniv-MisisonAnimation-NASAWeb~orig.mp4"
+        ],
+        "large": [
+          "http://images-assets.nasa.gov/video/ARC-20191007-AAV3225-LCROSS-10thAnniv-MisisonAnimation-NASAWeb/ARC-20191007-AAV3225-LCROSS-10thAnniv-MisisonAnimation-NASAWeb~large.mp4"
+        ],
+        "source": "HTTP200 authoritative manifest; explicit silent item found in official public search API"
+      }
+    },
+    {
+      "id": "S03",
+      "test": "NASA official apollo-control manifest",
+      "result": "pass",
+      "evidence": {
+        "original": [
+          "http://images-assets.nasa.gov/video/KSC-19690716-MH-NAS01-0001-Apollo_11_Mission_Control_Center_Film_Rolls1/KSC-19690716-MH-NAS01-0001-Apollo_11_Mission_Control_Center_Film_Rolls1~orig.mp4"
+        ],
+        "large": [
+          "http://images-assets.nasa.gov/video/KSC-19690716-MH-NAS01-0001-Apollo_11_Mission_Control_Center_Film_Rolls1/KSC-19690716-MH-NAS01-0001-Apollo_11_Mission_Control_Center_Film_Rolls1~large.mp4"
+        ],
+        "source": "HTTP200 authoritative manifest; explicit silent item found in official public search API"
+      }
+    },
+    {
+      "id": "S04",
+      "test": "NASA official atd2 manifest",
+      "result": "pass",
+      "evidence": {
+        "original": [
+          "http://images-assets.nasa.gov/video/ARC-20211123-AAV3385-ATD2-Benefits-CO2-Trees-NASAWeb-1080p30/ARC-20211123-AAV3385-ATD2-Benefits-CO2-Trees-NASAWeb-1080p30~orig.mp4"
+        ],
+        "large": [
+          "http://images-assets.nasa.gov/video/ARC-20211123-AAV3385-ATD2-Benefits-CO2-Trees-NASAWeb-1080p30/ARC-20211123-AAV3385-ATD2-Benefits-CO2-Trees-NASAWeb-1080p30~large.mp4"
+        ],
+        "source": "HTTP200 authoritative manifest; explicit silent item found in official public search API"
+      }
+    },
+    {
+      "id": "S05",
+      "test": "NASA official earthrise manifest",
+      "result": "pass",
+      "evidence": {
+        "original": [
+          "http://images-assets.nasa.gov/video/ART-SAW4_2022_325_1305_SHARED_art001m1203251305/ART-SAW4_2022_325_1305_SHARED_art001m1203251305~orig.mp4"
+        ],
+        "large": [
+          "http://images-assets.nasa.gov/video/ART-SAW4_2022_325_1305_SHARED_art001m1203251305/ART-SAW4_2022_325_1305_SHARED_art001m1203251305~large.mp4"
+        ],
+        "source": "HTTP200 authoritative manifest; explicit silent item found in official public search API"
+      }
+    },
+    {
+      "id": "S06",
+      "test": "viper original master eligibility",
+      "result": "fail",
+      "evidence": {
+        "size": 1200060556,
+        "reason": "above 150MB; metadata-only range; no full file transfer"
+      }
+    },
+    {
+      "id": "S07",
+      "test": "apollo-control original master eligibility",
+      "result": "fail",
+      "evidence": {
+        "size": 1219446595,
+        "reason": "above 150MB; metadata-only range; no full file transfer"
+      }
+    },
+    {
+      "id": "S08",
+      "test": "atd2 original master eligibility",
+      "result": "fail",
+      "evidence": {
+        "size": 158295125,
+        "reason": "above 150MB; metadata-only range; no full file transfer"
+      }
+    },
+    {
+      "id": "S09",
+      "test": "earthrise original master eligibility",
+      "result": "fail",
+      "evidence": {
+        "size": 186164101,
+        "reason": "above 150MB; metadata-only range; no full file transfer"
+      }
+    },
+    {
+      "id": "S10",
+      "test": "LCROSS original silent track eligibility",
+      "result": "fail",
+      "evidence": {
+        "id": "lcross",
+        "page": "https://images.nasa.gov/details/ARC-20191007-AAV3225-LCROSS-10thAnniv-MisisonAnimation-NASAWeb",
+        "source": "https://images-assets.nasa.gov/video/ARC-20191007-AAV3225-LCROSS-10thAnniv-MisisonAnimation-NASAWeb/ARC-20191007-AAV3225-LCROSS-10thAnniv-MisisonAnimation-NASAWeb~orig.mp4",
+        "credit": "NASA Ames Research Center",
+        "size": 121113226,
+        "etag": "\"a7d17e84a7bfb58501a5abcf81ba060b-15\"",
+        "handlers": [
+          "vide",
+          "soun"
+        ],
+        "box_types": [
+          "ftyp",
+          "moov",
+          "uuid",
+          "free",
+          "mdat"
+        ],
+        "silent": false
+      }
+    },
+    {
+      "id": "S11",
+      "test": "VIPER Large publisher rendition eligibility",
+      "result": "fail",
+      "evidence": {
+        "size": 234803985,
+        "reason": "above 150MB"
+      }
+    },
+    {
+      "id": "S12",
+      "test": "lcross-large rendition track preflight",
+      "result": "fail",
+      "evidence": {
+        "id": "lcross-large",
+        "page": "https://images.nasa.gov/details/ARC-20191007-AAV3225-LCROSS-10thAnniv-MisisonAnimation-NASAWeb",
+        "source": "https://images-assets.nasa.gov/video/ARC-20191007-AAV3225-LCROSS-10thAnniv-MisisonAnimation-NASAWeb/ARC-20191007-AAV3225-LCROSS-10thAnniv-MisisonAnimation-NASAWeb~large.mp4",
+        "credit": "NASA official public rendition, not original master",
+        "size": 66266981,
+        "etag": "\"eb2fcc397b04b4eecf20b3991a56676a-8\"",
+        "handlers": [
+          "soun",
+          "vide"
+        ],
+        "box_types": [
+          "ftyp",
+          "moov",
+          "free",
+          "mdat"
+        ],
+        "silent": false
+      }
+    },
+    {
+      "id": "S13",
+      "test": "atd2-large rendition track preflight",
+      "result": "fail",
+      "evidence": {
+        "id": "atd2-large",
+        "page": "https://images.nasa.gov/details/ARC-20211123-AAV3385-ATD2-Benefits-CO2-Trees-NASAWeb-1080p30",
+        "source": "https://images-assets.nasa.gov/video/ARC-20211123-AAV3385-ATD2-Benefits-CO2-Trees-NASAWeb-1080p30/ARC-20211123-AAV3385-ATD2-Benefits-CO2-Trees-NASAWeb-1080p30~large.mp4",
+        "credit": "NASA official public rendition, not original master",
+        "size": 28889945,
+        "etag": "\"b88381bb3885ffb3fdb90bb6a6cf9e76-4\"",
+        "handlers": [
+          "soun",
+          "vide"
+        ],
+        "box_types": [
+          "ftyp",
+          "moov",
+          "free",
+          "mdat"
+        ],
+        "silent": false
+      }
+    },
+    {
+      "id": "S14",
+      "test": "earthrise-large rendition track preflight",
+      "result": "pass",
+      "evidence": {
+        "id": "earthrise-large",
+        "page": "https://images.nasa.gov/details/ART-SAW4_2022_325_1305_SHARED_art001m1203251305",
+        "source": "https://images-assets.nasa.gov/video/ART-SAW4_2022_325_1305_SHARED_art001m1203251305/ART-SAW4_2022_325_1305_SHARED_art001m1203251305~large.mp4",
+        "credit": "NASA official public rendition, not original master",
+        "size": 88551448,
+        "etag": "\"0b09299b4edbca723c78366ceda55fdf-11\"",
+        "handlers": [
+          "vide"
+        ],
+        "box_types": [
+          "ftyp",
+          "moov",
+          "free",
+          "mdat"
+        ],
+        "silent": true
+      }
+    },
+    {
+      "id": "S15",
+      "test": "Earthrise exact official item ID metadata",
+      "result": "pass",
+      "evidence": "HTTP200 application/json; exactly one match JSC Orion camera, explicit no audio content in description_508. Collection manifest official /video/<ID>/collection.json."
+    },
+    {
+      "id": "S16",
+      "test": "Earthrise selected Large publisher rendition full transfer",
+      "result": "pass",
+      "evidence": {
+        "id": "earthrise-large",
+        "page": "https://images.nasa.gov/details/ART-SAW4_2022_325_1305_SHARED_art001m1203251305",
+        "source": "https://images-assets.nasa.gov/video/ART-SAW4_2022_325_1305_SHARED_art001m1203251305/ART-SAW4_2022_325_1305_SHARED_art001m1203251305~large.mp4",
+        "credit": "NASA official public rendition, not original master",
+        "size": 88551448,
+        "etag": "\"0b09299b4edbca723c78366ceda55fdf-11\"",
+        "handlers": [
+          "vide"
+        ],
+        "box_types": [
+          "ftyp",
+          "moov",
+          "free",
+          "mdat"
+        ],
+        "silent": true,
+        "sha256": "945a6c2fa32a72783c2f6c8fa56d3425caeb8bcffa69f82be23a4d5d72780a00",
+        "probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 1920,
+              "height": 1080,
+              "duration": "142.033333",
+              "nb_frames": "4261"
+            }
+          ],
+          "format": {
+            "duration": "142.033333"
+          }
+        },
+        "note": "Exact selected publisher LARGE rendition, not original master; no substitution or re-encoding."
+      }
+    },
+    {
+      "id": "S17",
+      "test": "aurora registered original playback and exact native download",
+      "result": "pass",
+      "evidence": {
+        "observed": "Actual v67 Chrome advancing 0.3975\u21923.6151s; 71 advancing presented frames / 2.96s observed; browser downloaded exact SHA and 268 frames",
+        "saved": {
+          "name": "aurora",
+          "size": 11649596,
+          "sha256": "2759ef0ccdd82b473ef2ee01bf7ec8637444ad704b66e58080535321f45f1e49",
+          "expected": "2759ef0ccdd82b473ef2ee01bf7ec8637444ad704b66e58080535321f45f1e49",
+          "match": true,
+          "probe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "h264",
+                "codec_type": "video",
+                "width": 1280,
+                "height": 720,
+                "duration": "10.680000",
+                "nb_frames": "268"
+              }
+            ],
+            "format": {
+              "duration": "10.680000"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "S18",
+      "test": "jets registered original playback and exact native download",
+      "result": "pass",
+      "evidence": {
+        "observed": "Actual v67 Chrome advancing 0.3113\u21924.003365s; 111 advancing presented frames / 3.87s, ended; exact SHA and 119 frames",
+        "saved": {
+          "name": "jets",
+          "size": 825375,
+          "sha256": "74cf0ccb47cc9925d6f62ebe8c8fe3ef92a86826605294b28aca7608a7d3bf88",
+          "expected": "74cf0ccb47cc9925d6f62ebe8c8fe3ef92a86826605294b28aca7608a7d3bf88",
+          "match": true,
+          "probe": {
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "h264",
+                "codec_type": "video",
+                "width": 1280,
+                "height": 720,
+                "duration": "4.003365",
+                "nb_frames": "119"
+              }
+            ],
+            "format": {
+              "duration": "4.003365"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "S19",
+      "test": "Registered source switch clears old file",
+      "result": "pass",
+      "evidence": "Aurora\u2192Jets selected from dropdown, prior download hidden, prior video src null, status Source changed. Load the new verified original."
+    },
+    {
+      "id": "S20",
+      "test": "Close registered original after playback/download",
+      "result": "pass",
+      "evidence": "Old Save hidden and video src null."
+    }
+  ],
+  "pass": 12,
+  "fail": 8,
+  "cumulative_attempted": 180,
+  "cumulative_pass": 149,
+  "cumulative_fail": 31,
+  "actual_google_calls_this_round": 0,
+  "actual_google_calls_since_1300": 74,
+  "local_prototype_regressions_passed": 242,
+  "local_live_preflight": "Host resolver refused public-host validation locally; no upstream requests made; not deployed, do not evade resolver; use staging branch proper test deployment only after reviewing."
+}
