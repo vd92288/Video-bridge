@@ -1,0 +1,46 @@
+name: Video Bridge release verification
+on:
+  push:
+    branches:
+      - trial/current-release-verification
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Run current release's offline regression suite
+        run: npm test
+  public-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - provider: Railway
+            url: https://video-bridge-production-37d3b4af.up.railway.app/api/health
+          - provider: Render
+            url: https://video-bridge-c1sg.onrender.com/api/health
+    steps:
+      - name: Check deployed health (no video analysis or API credentials)
+        env:
+          HEALTH_URL: ${{ matrix.url }}
+        run: |
+          for attempt in 1 2 3 4; do
+            if curl --fail --silent --show-error --max-time 35 "$HEALTH_URL" -o health.json &&
+               python3 -c 'import json; d=json.load(open("health.json")); assert d.get("ok") is True; print(json.dumps({k:d.get(k) for k in ("ok","version","geminiConfigured","xApiConfigured")},indent=2))'; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Health endpoint not verified; see request errors above."
+          exit 1
