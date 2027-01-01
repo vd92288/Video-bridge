@@ -6,30 +6,42 @@ function formatTime(seconds){const s=Math.max(0,Math.floor(seconds));return `${M
 function proxyUrl(source){return `/api/video?url=${encodeURIComponent(source)}`;}
 function revokeFrames(){for(const f of frames) URL.revokeObjectURL(f.url);frames=[];selectedFrames=[];}
 function parseError(response){return response.json().then(x=>x.error||'Could not load this video.').catch(()=>`Could not load this video (HTTP ${response.status}).`);}
-function isYouTubeHost(host){const h=host.toLowerCase().replace(/^www\./,'');return ['youtube.com','m.youtube.com','music.youtube.com','youtu.be'].includes(h);}
-function isXHost(host){const h=host.toLowerCase().replace(/^www\./,'');return ['x.com','twitter.com','mobile.x.com','mobile.twitter.com'].includes(h);}
-function platformBlock(host){
- const h=host.toLowerCase().replace(/^www\./,'');
- if(h==='x.com'||h.endsWith('.x.com')||h==='twitter.com'||h.endsWith('.twitter.com'))return '';
- if(h==='tiktok.com'||h.endsWith('.tiktok.com'))return 'TikTok link detected. This build recognizes the platform, but its official Display API does not provide arbitrary public-post video downloads. An approved creator authorization flow or a direct publicly downloadable video-file URL is required. No video has been analyzed.';
- if(h==='facebook.com'||h.endsWith('.facebook.com')||h==='fb.watch')return 'Facebook link detected. This build requires an authorized Meta video source permission or a direct publicly downloadable video-file URL. Arbitrary page links do not guarantee media access. No video has been analyzed.';
- if(h==='instagram.com'||h.endsWith('.instagram.com'))return 'Instagram is not a target platform for this build.';
- return '';
+function isPreviewHost(host){const h=host.toLowerCase();return ['tiktok.com','www.tiktok.com','m.tiktok.com','vm.tiktok.com','vt.tiktok.com','facebook.com','www.facebook.com','m.facebook.com','web.facebook.com','mbasic.facebook.com','fb.watch','www.fb.watch'].includes(h);}
+async function loadPublicPreview(source){
+ setStatus('Preparing the official public video player…');
+ const response=await fetch('/api/public-embed',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:source})});
+ const data=await response.json().catch(()=>({error:'The preview service did not return a response.'}));
+ if(!response.ok)throw Error(data.error||'Unable to prepare this preview.');
+ const embed=new URL(data.embedUrl), original=new URL(data.sourceUrl);
+ if(embed.protocol!=='https:'||!['www.tiktok.com','www.facebook.com'].includes(embed.hostname)||original.protocol!=='https:'||!isPreviewHost(original.hostname)||data.analysisAvailable!==false)throw Error('Unexpected preview response.');
+ const frame=$('embedPlayer'); frame.title=(data.platform==='tiktok'?'TikTok':'Facebook')+' public video preview';
+ $('embedSource').href=original.href; frame.src=embed.href; $('embedWrap').hidden=false;
+ setStatus('Public player prepared (playback only). The platform controls availability; no video frames have been retrieved or analyzed.');
 }
 
 async function loadVideo(){
  const source=urlInput.value.trim(); if(!source){setStatus('Paste a YouTube, X, TikTok, Facebook, or direct video-file URL first.','error');return;}
- try{const u=new URL(source);if(!['http:','https:'].includes(u.protocol))throw Error();}catch{setStatus('Enter a valid http or https URL.','error');return;}
- loadBtn.disabled=true; $('shareStatus').textContent='';$('youtubeShareStatus').textContent=''; $('analysisControls').hidden=true;$('results').hidden=true;$('youtubeResult').hidden=true;$('playerWrap').hidden=true;youtubeAnalysis=null;sourceContext='';revokeFrames();player.pause();player.removeAttribute('src');player.load();currentSource=source;
- const host=new URL(source).hostname;const blocked=platformBlock(host);
- if(blocked){setStatus(blocked,'error');currentSource='';loadBtn.disabled=false;return;}
- if(isYouTubeHost(host)){
+ try{const u=new URL(source);if(!['http:','https:'].includes(u.protocol)||u.username||u.password)throw Error();}catch{setStatus('Enter a valid http or https URL.','error');return;}
+ loadBtn.disabled=true; $('shareStatus').textContent='';$('youtubeShareStatus').textContent=''; $('analysisControls').hidden=true;$('results').hidden=true;$('youtubeResult').hidden=true;$('playerWrap').hidden=true;youtubeAnalysis=null;sourceContext='';analysisMeta=null;$('embedWrap').hidden=true;$('embedPlayer').removeAttribute('src');$('embedSource').removeAttribute('href');revokeFrames();player.pause();player.removeAttribute('src');player.load();currentSource=source;
+ let platform;
+ try{
+  const response=await fetch('/api/platform',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:source})});
+  if(!response.ok)throw Error(await parseError(response));
+  platform=await response.json();
+ }catch(error){setStatus(error.message||'Unable to identify this link.','error');currentSource='';loadBtn.disabled=false;return;}
+ if(platform.embedAvailable){
+  try{await loadPublicPreview(source);}catch(error){setStatus(error.message||'Unable to prepare this public video preview.','error');}
+  finally{currentSource='';loadBtn.disabled=false;}
+  return;
+ }
+ if(platform.platform==='youtube'){
   try{await analyzeYouTube(source);}catch(error){setStatus(error.message||'YouTube analysis failed.','error');currentSource='';}
   finally{loadBtn.disabled=false;}
   return;
  }
+ if(!platform.supported){setStatus(platform.note||'This link is not supported for analysis.','error');currentSource='';loadBtn.disabled=false;return;}
  let playbackSource=source, sourceNote='';
- if(isXHost(host)){
+ if(platform.platform==='x'){
   try{
    setStatus('Resolving the X post through the official X API…');
    const lookup=await fetch('/api/resolve-x',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:source})});
