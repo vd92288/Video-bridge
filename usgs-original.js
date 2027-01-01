@@ -1,21 +1,37 @@
-import {canonicalUsgsPage,canonicalNasaPage,canonicalNasaLibraryPage,NASA_LIBRARY_EARTHRISE_ID,canonicalPublisherPage} from './public/usgs-link.js';
+import {canonicalUsgsPage,reviewedUsgsArchivePart,canonicalNasaPage,canonicalNasaLibraryPage,NASA_LIBRARY_EARTHRISE_ID,canonicalPublisherPage} from './public/usgs-link.js';
 import {createHash} from 'node:crypto';
 const HOST='usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com';
 export const MAX_PUBLISHER_BYTES=15_000_000;
 export const MAX_STREAM_BYTES=150_000_000;
 const identityEncoding=r=>!r.headers['content-encoding']||r.headers['content-encoding'].toLowerCase()==='identity';
 const asText=x=>x.replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/\s+/g,' ').trim();
-export function parseUsgsDownload(pageHtml){
+const archiveVersions=Object.freeze({
+ 1:{expectedBytes:56808651,expectedTag:'"a70fe5b8262a51be68d31dfa443a97b3-7"'},
+ 2:{expectedBytes:48632214,expectedTag:'"cc14e56c6370c76ac4f5853c0753477d-3"'},
+ 3:{expectedBytes:36782806,expectedTag:'"61f7f781deee7b4e3163d64f2c9fe8e4-5"'},
+ 4:{expectedBytes:49164159,expectedTag:'"c84ca781231e02ce47f93c9aa2b23566-3"'},
+ 5:{expectedBytes:30866090,expectedTag:'"adee7c427a0cdb245577736943cd90e8-2"'}
+});
+export function parseUsgsDownload(pageHtml,page=null){
  if(typeof pageHtml!=='string'||pageHtml.length>500_000)throw Error('Publisher page exceeds the inspection limit.');
  const html=pageHtml.replace(/<!--[^]*?-->/g,'').replace(/<script\b[^>]*>[^]*?<\/script>/gi,'').replace(/<style\b[^>]*>[^]*?<\/style>/gi,'');
  const section=cls=>[...html.matchAll(new RegExp('<section\\s+class=["\\\']'+cls+'["\\\'][^>]*>([\\s\\S]*?)<\\/section>','gi'))];
  const license=section('source'),description=section('description');
  if(license.length!==1||!/^Sources\/Usage Public Domain\.?$/i.test(asText(license[0][1])))throw Error('Publisher page must explicitly identify this video as public domain.');
- if(description.length!==1||!/(?:This video has no audio|No audio is associated with this video)\./i.test(asText(description[0][1])))throw Error('Publisher page must explicitly identify this video as silent.');
+ const archive=reviewedUsgsArchivePart(page),desc=description.length===1?asText(description[0][1]):'';
+ const archiveSilence=archive&&desc.includes('Part '+archive+' of 5 Remarkable silent film, 16mm Kodachrome movie film.')&&desc.includes('Harold T. Stearns, a USGS Hydrologist-Volcanologist.');
+ if(!desc||(archive?!archiveSilence:!/(?:This video has no audio|No audio is associated with this video)\./i.test(desc)))throw Error('Publisher page must explicitly identify this video as silent.');
  const links=[...html.matchAll(/<a\b[^>]*\bhref=["']([^"']+)["'][^>]*>\s*Download Video\s*<\/a>/gi)].map(m=>m[1]);
  const distinct=[...new Set(links)];
  if(distinct.length!==1)throw Error('Could not identify one original publisher download.');
  const s=distinct[0],u=new URL(s);
+ // Historic publisher uses a root MP4 layout. Allow only the five independently
+ // reviewed page-to-file mappings; all rights, range and track checks still apply.
+ if(archive){
+  const expected='https://'+HOST+'/assets/palladium/production/s3fs-public/hawaii_1930_'+archive+'.mp4';
+  if(s!==expected||s!==u.href)throw Error('Reviewed USGS archive download changed.');
+  return u.href;
+ }
  if(u.protocol!=='https:'||u.hostname!==HOST||u.port||u.search||u.hash||u.username||u.password||s!==u.href||!/^\/assets\/palladium\/production\/s3fs-public\/(?:atoms|media)\/video\/[A-Za-z0-9_.-]+\.mp4$/.test(u.pathname))throw Error('Publisher download is not an approved direct MP4 source.');
  return u.href;
 }
@@ -135,6 +151,19 @@ export function assertSilentMoov(buf){
  const h=boxes(buf,media[0].data,media[0].end).filter(x=>x.type==='hdlr');
  if(h.length!==1||h[0].data+12>h[0].end||buf.toString('latin1',h[0].data+8,h[0].data+12)!=='vide')throw Error('The publisher file is not one silent video track.');
 }
+// A bounded movie header gives playback lifetime for reviewed long archives.
+// Keep legacy behavior for files without a recognized duration.
+export function mp4MovieDuration(buf){
+ const root=boxes(buf);if(root.length!==1||root[0].type!=='moov')return null;
+ const headers=boxes(buf,root[0].data,root[0].end).filter(x=>x.type==='mvhd');
+ if(headers.length!==1)return null;
+ const {data,end}=headers[0];if(data+4>end)return null;
+ const v=buf[data];let duration,scale;
+ if(v===0&&data+20<=end){scale=buf.readUInt32BE(data+12);duration=buf.readUInt32BE(data+16);if(duration===0xffffffff)return null;}
+ else if(v===1&&data+32<=end){scale=buf.readUInt32BE(data+20);const n=buf.readBigUInt64BE(data+24);if(n>BigInt(Number.MAX_SAFE_INTEGER))return null;duration=Number(n);}
+ else return null;
+ const seconds=duration/scale;return Number.isFinite(seconds)&&seconds>0&&seconds<=24*3600?seconds:null;
+}
 async function boundedBody(response,max,expected=null){
  const parts=[];let size=0;
  try{for await(const c of response){size+=c.length;if(size>max)throw Error('Publisher response exceeds the copy limit.');parts.push(c);}}
@@ -168,7 +197,8 @@ export async function inspectPublisherOriginal(raw,request,signal,onError,max=MA
   if(!(pageResponse.headers['content-type']||'').toLowerCase().startsWith('text/html')){pageResponse.destroy();throw Error('Publisher page is not HTML.');}
   const html=(await boundedBody(pageResponse,500_000)).toString('utf8');
   if(selection&&canonicalUsgsPage(page))throw Error('USGS does not accept rendition selection.');
-  identity=canonicalUsgsPage(page)?{source:parseUsgsDownload(html),credit:'USGS',provider:'USGS'}:parseNasaDownload(html,page,selection,allowChoices);
+  const archive=reviewedUsgsArchivePart(page);
+  identity=canonicalUsgsPage(page)?{source:parseUsgsDownload(html,page),credit:'USGS',provider:'USGS',...(archive?{archiveReviewed:true,...archiveVersions[archive]}:{})}:parseNasaDownload(html,page,selection,allowChoices);
  }
  if(identity.choices)return {...identity,page};
  const {source}=identity;
@@ -181,7 +211,7 @@ export async function inspectPublisherOriginal(raw,request,signal,onError,max=MA
    r.destroy();throw Error('Publisher could not verify one unchanged MP4 version.');
   }
   const n=Number(match[3]);if(!Number.isSafeInteger(n)||n>max||n<24||(total!==null&&n!==total)){r.destroy();throw Error('Publisher file exceeds the '+(max/1_000_000)+' MB copy limit or changed.');}
-  if(identity.expectedTag&&(tag!==identity.expectedTag||n!==identity.expectedBytes)){r.destroy();throw Error('NASA reviewed source changed; new review required.');}
+  if(identity.expectedTag&&(tag!==identity.expectedTag||n!==identity.expectedBytes)){r.destroy();throw Error('Reviewed publisher source changed; new review required.');}
   total=n;etag=tag;return boundedBody(r,end-start+1,end-start+1);
  };
  let header=await range(0,15),off=0,moov=null,ftyp=false,mdat=false,count=0;
@@ -203,7 +233,9 @@ export async function inspectPublisherOriginal(raw,request,signal,onError,max=MA
  }
  if(!ftyp||!mdat||!moov)throw Error('Incomplete MP4 container.');
  const version=createHash('sha256').update(JSON.stringify([source,etag,total])).digest('hex');
- return {...identity,page,total,etag,version};
+ const durationSeconds=identity.archiveReviewed?mp4MovieDuration(moov):null;
+ if(identity.archiveReviewed&&(!durationSeconds||durationSeconds>28*60))throw Error('Reviewed archive duration cannot be verified within the playback session limit.');
+ return {...identity,page,total,etag,version,...(durationSeconds?{durationSeconds}:{})};
 }
 export async function openUsgsOriginal(info,request,signal,onError){
  if(signal?.aborted)throw Error('Copy cancelled.');
@@ -278,7 +310,9 @@ export class PlaybackSessions{
  issue(info){
   this.clean();if(this.sessions.size>=this.max)throw Error('Playback session limit reached. Try later.');
   const id=this.createToken();if(!/^[A-Za-z0-9_-]{32}$/.test(id)||this.sessions.has(id))throw Error('Could not create a playback session.');
-  this.sessions.set(id,{info:Object.freeze({...info}),expires:this.clock()+this.ttl,used:0,requests:0,active:0,limit:3*info.total+8_000_000});
+  const ttl=info.archiveReviewed&&Number.isFinite(info.durationSeconds)&&info.durationSeconds>0?
+   Math.max(this.ttl,Math.min(30*60_000,Math.ceil(info.durationSeconds*1000)+120_000)):this.ttl;
+  this.sessions.set(id,{info:Object.freeze({...info}),expires:this.clock()+ttl,used:0,requests:0,active:0,limit:3*info.total+8_000_000});
   return id;
  }
  get(id){this.clean();const s=this.sessions.get(id);return s&&s.expires>this.clock()?s:null;}

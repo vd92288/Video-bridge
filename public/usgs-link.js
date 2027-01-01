@@ -10,6 +10,13 @@ export function canonicalUsgsPage(raw){
  }catch{return null;}
 }
 
+// Five reviewed public-domain silent historic USGS film pages only.
+export function reviewedUsgsArchivePart(raw){
+ const page=canonicalUsgsPage(raw);
+ const m=page&&/mauna-loa-volcano-hawaii-1930s-eruption-part-([1-5])-5$/.exec(page);
+ return m?Number(m[1]):null;
+}
+
 // One independently reviewed NASA Image and Video Library title. The approved
 // Large publisher rendition is not the original master; the user must select it.
 export const NASA_LIBRARY_EARTHRISE_ID='ART-SAW4_2022_325_1305_SHARED_art001m1203251305';

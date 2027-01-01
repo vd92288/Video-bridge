@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {Readable} from 'node:stream';
 import {createHash} from 'node:crypto';
 import {canonicalUsgsPage,canonicalNasaPage,canonicalPublisherPage} from '../public/usgs-link.js';
-import {parseUsgsDownload,parseNasaDownload,inspectPublisherOriginal,assertSilentMoov,fetchUsgsOriginal,inspectUsgsOriginal,openUsgsOriginal,exactBodyChunks,MAX_STREAM_BYTES,MAX_PUBLISHER_BYTES,normalizePlaybackRange,openUsgsRange,PlaybackSessions} from '../usgs-original.js';
+import {parseUsgsDownload,parseNasaDownload,mp4MovieDuration,inspectPublisherOriginal,assertSilentMoov,fetchUsgsOriginal,inspectUsgsOriginal,openUsgsOriginal,exactBodyChunks,MAX_STREAM_BYTES,MAX_PUBLISHER_BYTES,normalizePlaybackRange,openUsgsRange,PlaybackSessions} from '../usgs-original.js';
 import {exactCopyDestination,watchDestination,rebuildDestination} from '../public/watch-entry.js';
 import {validateCopyHeaders,readVerifiedCopy,verifiedDownloadLink,verifiedPlaybackLink,publisherPlaybackStatus} from '../public/publisher-original.js';
 const page='https://www.usgs.gov/media/videos/sf-bay-delta-shoreline';
@@ -270,4 +270,40 @@ test('Publisher playback status names the verified file without calling a rendit
  for(const [state,word] of [['ready','Press Play'],['playing','Playing.'],['paused','Paused.'],['ended','Finished.'],['buffering','Buffering']]){
   const status=publisherPlaybackStatus(1920,1080,142.033333,state);assert.match(status,/1920×1080 · 142.03s · verified publisher file/);assert.ok(status.includes(word));assert.ok(!status.includes('original master'));
  }
+});
+
+test('exact reviewed USGS archive path and silence metadata only',()=>{
+ const arc='https://www.usgs.gov/media/videos/mauna-loa-volcano-hawaii-1930s-eruption-part-1-5';
+ const src='https://usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/hawaii_1930_1.mp4';
+ const desc='Part 1 of 5 Remarkable silent film, 16mm Kodachrome movie film. Harold T. Stearns, a USGS Hydrologist-Volcanologist.';
+ assert.equal(parseUsgsDownload(html('Public Domain.',desc,src),arc),src);
+ for(const [payload,url] of [[html('Restricted',desc,src),arc],[html('Public Domain.',desc,src.replace('_1','_2')),arc],[html('Public Domain.','This video has no audio.',src),arc],[html('Public Domain.',desc,src),page],[html('Public Domain.',desc,src+'?x=1'),arc]])assert.throws(()=>parseUsgsDownload(payload,url));
+});
+test('version-pinned reviewed archive refuses a changed source before full transfer',async()=>{
+ const arc='https://www.usgs.gov/media/videos/mauna-loa-volcano-hawaii-1930s-eruption-part-1-5';
+ const src='https://usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/hawaii_1930_1.mp4';
+ const desc='Part 1 of 5 Remarkable silent film, 16mm Kodachrome movie film. Harold T. Stearns, a USGS Hydrologist-Volcanologist.';
+ const seen=[];const request=async(url,range)=>{
+  seen.push({url,range});
+  const r=Readable.from([url===arc?Buffer.from(html('Public Domain.',desc,src)):Buffer.alloc(16)]);
+  if(url===arc){r.statusCode=200;r.headers={'content-type':'text/html'};}
+  else{assert.equal(url,src);r.statusCode=206;r.headers={'content-type':'video/mp4',etag:'"changed"','content-range':'bytes 0-15/56808651'};}
+  return r;
+ };
+ await assert.rejects(inspectUsgsOriginal(arc,request,null,err,MAX_STREAM_BYTES),/source changed/);assert.equal(seen.length,2);
+});
+test('bounded MP4 movie header parses duration from v0 and v1, not malformed values',()=>{
+ const h=Buffer.alloc(20);h.writeUInt32BE(1000,12);h.writeUInt32BE(931333,16);
+ assert.equal(mp4MovieDuration(box('moov',box('mvhd',h),track('vide'))),931.333);
+ const h1=Buffer.alloc(32);h1[0]=1;h1.writeUInt32BE(1000,20);h1.writeBigUInt64BE(979767n,24);
+ assert.equal(mp4MovieDuration(box('moov',box('mvhd',h1),track('vide'))),979.767);
+ assert.equal(mp4MovieDuration(moov),null);assert.equal(mp4MovieDuration(box('moov',box('mvhd',Buffer.alloc(20)))),null);assert.equal(mp4MovieDuration(box('moov',box('mvhd',h),box('mvhd',h))),null);
+});
+test('long reviewed file has bounded playback time, ordinary sources unchanged',()=>{
+ let t=0,seq=0;const s=new PlaybackSessions({clock:()=>t,createToken:()=>String(++seq).padStart(32,'b')});
+ const plain=s.issue({total:500,source,page});const archive=s.issue({total:500,source,page,archiveReviewed:true,durationSeconds:931.333});
+ const bounded=s.issue({total:500,source,page,archiveReviewed:true,durationSeconds:1e6});
+ t=600001;assert.equal(s.get(plain),null);assert.ok(s.get(archive));assert.equal(s.get(archive).limit,3*500+8_000_000);
+ t=1051334;assert.equal(s.get(archive),null);assert.ok(s.get(bounded));
+ t=1800001;assert.equal(s.get(bounded),null);
 });

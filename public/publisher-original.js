@@ -1,5 +1,5 @@
-import {canonicalPublisherPage,canonicalNasaPage,canonicalNasaLibraryPage} from './usgs-link.js?v=1.5.69';
-import {verifySourceHash} from './frame-core.js?v=1.5.69';
+import {canonicalPublisherPage,canonicalNasaPage,canonicalNasaLibraryPage,reviewedUsgsArchivePart} from './usgs-link.js?v=1.5.70';
+import {verifySourceHash} from './frame-core.js?v=1.5.70';
 export function validateCopyHeaders(resp){
  if(resp.status===429)throw Error('Publisher is limiting requests. Try later; no automatic retry.');
  if(!resp.ok||String(resp.headers.get('content-type')||'').split(';')[0]!=='video/mp4')throw Error('Could not obtain eligible publisher video.');
@@ -42,6 +42,7 @@ if(typeof document!=='undefined'){
  const show=(s,cl='')=>{status.textContent=s;status.className='status '+cl;};
  function reset(){gen++;ctrl?.abort();ctrl=null;verified=null;save.hidden=true;save.removeAttribute('href');save.removeAttribute('download');details.hidden=true;details.textContent='';wrap.hidden=true;video.pause();video.removeAttribute('src');video.load();if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;load.disabled=!page;inspect.disabled=!page;stream.hidden=true;streamSave.removeAttribute('href');streamDetails.textContent='';playUrl=null;streamWatch.hidden=true;streamWatch.disabled=false;streamVideo.pause();streamVideo.removeAttribute('src');streamVideo.load();streamVideo.hidden=true;streamStatus.textContent='';cancel.hidden=true;choice.disabled=false;}
  if(nasa)$('nasaUsage').hidden=false;
+ if(reviewedUsgsArchivePart(page))load.hidden=true;
  if(library){
   load.hidden=true;
   $('publisherStreamSave').textContent='Save exact selected publisher file';
