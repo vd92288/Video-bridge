@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {canonicalUsgsPage,canonicalNasaPage,canonicalPublisherPage} from '../public/usgs-link.js';
 import {parseUsgsDownload,parseNasaDownload,inspectPublisherOriginal,assertSilentMoov,fetchUsgsOriginal,inspectUsgsOriginal,openUsgsOriginal,exactBodyChunks,MAX_STREAM_BYTES,MAX_PUBLISHER_BYTES,normalizePlaybackRange,openUsgsRange,PlaybackSessions} from '../usgs-original.js';
 import {exactCopyDestination,watchDestination,rebuildDestination} from '../public/watch-entry.js';
-import {validateCopyHeaders,readVerifiedCopy,verifiedDownloadLink,verifiedPlaybackLink} from '../public/publisher-original.js';
+import {validateCopyHeaders,readVerifiedCopy,verifiedDownloadLink,verifiedPlaybackLink,publisherPlaybackStatus} from '../public/publisher-original.js';
 const page='https://www.usgs.gov/media/videos/sf-bay-delta-shoreline';
 const source='https://usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/video/delta_shore_windmills.mp4';
 const html=(rights='Public Domain.',description='This video has no audio.',src=source)=>`<section class="source"><h3>Sources/Usage</h3><p>${rights}</p></section><section class="description"><p>${description}</p></section><a href="${src}">Download Video</a><a href="${src}">Download Video</a>`;
@@ -264,4 +264,10 @@ test('NASA library choice loads only exact metadata and manifest; altered ETag d
  assert.equal(calls.length,2);assert.ok(a.choices[0].id);
  await assert.rejects(inspectPublisherOriginal(earthPage,request,null,err,MAX_STREAM_BYTES,a.choices[0].id,true),/source changed/);
  assert.equal(calls.length,5);assert.equal(calls[4].r,'bytes=0-15');
+});
+
+test('Publisher playback status names the verified file without calling a rendition the original master',()=>{
+ for(const [state,word] of [['ready','Press Play'],['playing','Playing.'],['paused','Paused.'],['ended','Finished.'],['buffering','Buffering']]){
+  const status=publisherPlaybackStatus(1920,1080,142.033333,state);assert.match(status,/1920×1080 · 142.03s · verified publisher file/);assert.ok(status.includes(word));assert.ok(!status.includes('original master'));
+ }
 });

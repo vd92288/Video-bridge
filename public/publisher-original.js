@@ -1,5 +1,5 @@
-import {canonicalPublisherPage,canonicalNasaPage,canonicalNasaLibraryPage} from './usgs-link.js?v=1.5.68';
-import {verifySourceHash} from './frame-core.js?v=1.5.68';
+import {canonicalPublisherPage,canonicalNasaPage,canonicalNasaLibraryPage} from './usgs-link.js?v=1.5.69';
+import {verifySourceHash} from './frame-core.js?v=1.5.69';
 export function validateCopyHeaders(resp){
  if(resp.status===429)throw Error('Publisher is limiting requests. Try later; no automatic retry.');
  if(!resp.ok||String(resp.headers.get('content-type')||'').split(';')[0]!=='video/mp4')throw Error('Could not obtain eligible publisher video.');
@@ -12,6 +12,10 @@ export function verifiedDownloadLink(page,metadata){
  if(!canonical||!Number.isSafeInteger(metadata?.size)||metadata.size<24||metadata.size>150_000_000||!(/^[a-f0-9]{64}$/).test(metadata.version||''))throw Error('Invalid publisher download verification.');
  if(metadata.variant&&(!canonicalNasaPage(canonical)||!(/^[a-f0-9]{64}$/).test(metadata.variant)))throw Error('Invalid publisher rendition verification.');
  return (canonicalNasaPage(canonical)?'/api/publisher-download?':'/api/usgs-download?')+new URLSearchParams({source:canonical,version:metadata.version,...(metadata.variant?{variant:metadata.variant}:{})});
+}
+export function publisherPlaybackStatus(width,height,duration,state){
+ const messages={ready:'Press Play to watch.',playing:'Playing.',paused:'Paused. Press Play to resume.',ended:'Finished. Replay or seek to watch again.',buffering:'Buffering…'};
+ return width+'×'+height+' · '+duration.toFixed(2)+'s · verified publisher file. '+(messages[state]||messages.ready);
 }
 export function verifiedPlaybackLink(metadata){
  if(!/^[A-Za-z0-9_-]{32}$/.test(metadata?.playToken||''))return null;
@@ -45,20 +49,27 @@ if(typeof document!=='undefined'){
   $('publisherInspect').textContent='Verify selected publisher file (up to 150 MB)';
  }
  $('publisherRefreshChoices').addEventListener('click',()=>{reset();choiceBox.hidden=true;choice.replaceChildren(new Option('Choose a publisher version',''));show('Ready to check the publisher versions again.');});
- choice.addEventListener('change',()=>{reset();show('Selected publisher rendition. Verify before watching or saving.');});
+ choice.addEventListener('change',()=>{reset();show(choice.value?'Selected publisher rendition. Verify before watching or saving.':'Choose a publisher version before verifying.');});
  if(page){link.href=page;link.textContent=page;load.disabled=false;inspect.disabled=false;show('Ready. No publisher request made.');}else show('Enter a qualifying public USGS or NASA video page from Video Bridge.','error');
  cancel.addEventListener('click',()=>{reset();show('Cancelled. No download created.');});
- $('publisherStreamClose').addEventListener('click',()=>{reset();show('Original closed.');});
+ $('publisherStreamClose').addEventListener('click',()=>{reset();show('Publisher file closed.');});
  streamWatch.addEventListener('click',()=>{
   if(!playUrl)return;
-  streamVideo.src=playUrl;streamVideo.hidden=false;streamWatch.disabled=true;streamStatus.textContent='Loading verified original playback…';
+  streamVideo.src=playUrl;streamVideo.hidden=false;streamWatch.disabled=true;streamStatus.textContent='Loading verified publisher file…';
  });
+ function updatePlaybackStatus(state){
+  if(!playUrl||streamVideo.currentSrc!==new URL(playUrl,location.href).href||!Number.isFinite(streamVideo.duration)||streamVideo.duration<=0||!streamVideo.videoWidth||!streamVideo.videoHeight)return;
+  streamStatus.textContent=publisherPlaybackStatus(streamVideo.videoWidth,streamVideo.videoHeight,streamVideo.duration,state);
+ }
+ for(const [event,state] of [['playing','playing'],['pause','paused'],['ended','ended'],['waiting','buffering']]){
+  streamVideo.addEventListener(event,()=>updatePlaybackStatus(streamVideo.ended?'ended':state));
+ }
  streamVideo.addEventListener('loadedmetadata',()=>{
   if(!playUrl||streamVideo.currentSrc!==new URL(playUrl,location.href).href)return;
-  if(!Number.isFinite(streamVideo.duration)||streamVideo.duration<=0||!streamVideo.videoWidth||!streamVideo.videoHeight){streamStatus.textContent='Playback metadata unavailable. Save original is still available.';streamVideo.pause();return;}
-  streamStatus.textContent=streamVideo.videoWidth+'×'+streamVideo.videoHeight+' · '+streamVideo.duration.toFixed(2)+'s · version-checked original stream. Press Play to watch.';
+  if(!Number.isFinite(streamVideo.duration)||streamVideo.duration<=0||!streamVideo.videoWidth||!streamVideo.videoHeight){streamStatus.textContent='Playback metadata unavailable. The verified Save file link is still available.';streamVideo.pause();return;}
+  updatePlaybackStatus('ready');
  });
- streamVideo.addEventListener('error',()=>{if(playUrl&&streamVideo.getAttribute('src')){streamStatus.textContent='Playback unavailable or session expired. Verify again to retry; the separate Save original link remains available.';streamWatch.disabled=true;}});
+ streamVideo.addEventListener('error',()=>{if(playUrl&&streamVideo.getAttribute('src')){streamStatus.textContent='Playback unavailable or session expired. Verify again to retry; the separate Save file link remains available.';streamWatch.disabled=true;}});
 
  inspect.addEventListener('click',async()=>{
   if(!page)return;if(!choiceBox.hidden&&!choice.value){show('Choose a publisher version first.','error');return;}reset();const token=gen,abort=new AbortController();ctrl=abort;load.disabled=true;inspect.disabled=true;choice.disabled=true;cancel.hidden=false;show('Checking publisher rights, silent track and source length…');const timer=setTimeout(()=>abort.abort(),85000);
@@ -78,7 +89,7 @@ if(typeof document!=='undefined'){
   }catch(e){if(token===gen){const message=abort.signal.aborted?'Verification cancelled or timed out.':e.message;reset();show(message,'error');}}
   finally{clearTimeout(timer);if(token===gen){ctrl=null;load.disabled=false;inspect.disabled=false;choice.disabled=false;cancel.hidden=true;}}
  });
- $('publisherClose').addEventListener('click',()=>{reset();show('Original closed.');});
+ $('publisherClose').addEventListener('click',()=>{reset();show('Publisher file closed.');});
  video.addEventListener('loadedmetadata',()=>{
   if(!objectUrl||!verified||video.currentSrc!==objectUrl)return;
   if(video.videoWidth!==verified.width||video.videoHeight!==verified.height||!Number.isFinite(video.duration)||Math.abs(video.duration-verified.duration)>.5){reset();show('Playback metadata differs from the verified original. No download created.','error');return;}

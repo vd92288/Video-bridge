@@ -1,6 +1,6 @@
-import {validateGeneralYouTubeResult} from './youtube-source.js?v=1.5.68';
-import {createReviewState,sampleDimensions,sourceDimensions,sampleTimes,fitRect} from './review-state.js?v=1.5.68';
-import { youtubeEvidenceLinks, buildEvidenceWindowRequest, requestedWindowLink, buildPlannedSegmentRequest, segmentReviewViewModel, recordedSegmentExample } from './youtube-evidence.js?v=1.5.68';
+import {validateGeneralYouTubeResult} from './youtube-source.js?v=1.5.69';
+import {createReviewState,sampleDimensions,sourceDimensions,sampleTimes,fitRect} from './review-state.js?v=1.5.69';
+import { youtubeEvidenceLinks, buildEvidenceWindowRequest, requestedWindowLink, buildPlannedSegmentRequest, segmentReviewViewModel, recordedSegmentExample } from './youtube-evidence.js?v=1.5.69';
 const $ = id => document.getElementById(id);
 const urlInput=$('videoUrl'), loadBtn=$('loadBtn'), player=$('player'), status=$('status');
 let currentSource='', frames=[], analysisMeta=null, selectedFrames=[], youtubeAnalysis=null, sourceContext='';
