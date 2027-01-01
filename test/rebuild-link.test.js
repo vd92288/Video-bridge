@@ -1,0 +1,20 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {rebuildSource,validateGeometry,validateTiming,fetchRebuildSource,rebuildBytes} from '../public/rebuild-link.js';
+test('link reconstruction recognizes four pinned sources and eligible publisher pages only',()=>{
+ for(const url of ['https://science.nasa.gov/asset/hubble/time-lapse-of-fading-supernova-in-ngc-2525/','https://www.usgs.gov/media/videos/boat-near-sacramento','https://science.nasa.gov/asset/hubble/hubble-time-lapse-of-aurora-on-jupiter-june-2-2016/','https://science.nasa.gov/asset/hubble/time-lapse-of-hh-2-jets/'])assert.ok(rebuildSource(url).original);
+ assert.ok(rebuildSource('https://www.usgs.gov/media/videos/example').page);
+ for(const url of ['https://www.youtube.com/watch?v=jfmXknX3t_4','https://tiktok.com/@test/video/123','https://example.com/video.mp4','http://www.usgs.gov/media/videos/test'])assert.throws(()=>rebuildSource(url));
+});
+test('bounds reject oversized, unsupported or indefinite video',()=>{
+ validateGeometry(1920,1080,30);validateGeometry(720,1280,2);
+ for(const args of [[1921,1080,2],[1920,1080,31],[1280,720,Infinity],[0,720,4],[1081,720,3],[1920,1920,2]])assert.throws(()=>validateGeometry(...args));
+});
+test('verification rejects duplicated, extra and shifted frames',()=>{
+ validateTiming({time:1,duration:.033},1.001,.033,.96);
+ for(const args of [[null,1,.033,.96],[{time:1,duration:.033},1,.033,1],[{time:1,duration:.033},1.04,.033,.96],[{time:1,duration:.033},1,.1,.96]])assert.throws(()=>validateTiming(...args));
+});
+test('unsupported link and invalid media fail before external requests or codec work',async()=>{
+ await assert.rejects(fetchRebuildSource('https://youtu.be/jfmXknX3t_4'),/does not expose/);
+ await assert.rejects(rebuildBytes(new Uint8Array(0),{},{}),/Invalid or oversized/);
+});

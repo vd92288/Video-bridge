@@ -109,3 +109,7 @@ The direct-file byte-range proxy was smoke-tested against a generated MP4 fixtur
 - Kept the architecture read-only: no likes, comments, follows, posting, messaging, screen capture, or login scraping.
 - Bumped the PWA service-worker cache so installed phones fetch the updated app shell.
 - Added regression tests for platform classification.
+
+### Publisher-link reconstruction trial
+
+`/rebuild-link.html` expands the existing two frame-rebuild fixtures to qualifying short, silent NASA and USGS source links. The source is checksum-verified before local encoding, including explicit publisher rendition selection where required. The browser independently decodes the new MP4 (or WebM if H.264 encoding is unavailable) and checks frame count, timing, and duration before the download becomes available. Current limits: 15 MB source, 30 seconds, up to 1080p-sized dimensions, 1,800 frames, and 25 MB output. This is a lossy encode, not the original file, and social media embeds do not provide access to their source frames. This trial is not a claim of arbitrary social-video download support.

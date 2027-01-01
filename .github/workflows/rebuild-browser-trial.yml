@@ -1,0 +1,27 @@
+name: Publisher reconstruction browser trial
+on:
+  push:
+    branches: ['trial/publisher-rebuild-link']
+permissions:
+  contents: read
+jobs:
+  browser-encode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y ffmpeg
+      - run: |
+          PORT=8742 node server.js &
+          for n in {1..20}; do curl -fsS http://127.0.0.1:8742/api/health && break; sleep 1; done
+          python scripts/rebuild-browser-smoke.py
