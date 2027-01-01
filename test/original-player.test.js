@@ -8,7 +8,7 @@ test('advancing native frames during paced playback count; first frame cannot es
 });
 
 import {clearOriginalDownload,showOriginalDownload} from '../public/original-player.js';
-import {FIXTURES,ORIGINALS} from '../public/frame-core.js?v=1.5.66';
+import {FIXTURES,ORIGINALS} from '../public/frame-core.js?v=1.5.67';
 const link=()=>({hidden:true,removeAttribute(k){delete this[k];}});
 const video=f=>({currentSrc:'blob:https://test.local/valid',duration:f.duration,videoWidth:1280,videoHeight:720});
 test('exact original save uses the already-verified local playback URL and approved filename',()=>{

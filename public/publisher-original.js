@@ -1,5 +1,5 @@
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.66';
-import {verifySourceHash} from './frame-core.js?v=1.5.66';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.67';
+import {verifySourceHash} from './frame-core.js?v=1.5.67';
 export function validateCopyHeaders(resp){
  if(resp.status===429)throw Error('Publisher is limiting requests. Try later; no automatic retry.');
  if(!resp.ok||String(resp.headers.get('content-type')||'').split(';')[0]!=='video/mp4')throw Error('Could not obtain eligible publisher video.');

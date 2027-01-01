@@ -41,3 +41,16 @@ test('only exact preverified publisher media and reference URLs use local origin
    assert.equal(approvedOriginalDestination(arbitrary),null);assert.throws(()=>watchDestination(arbitrary));
  }
 });
+
+import fs from 'node:fs/promises';
+test('viewing entry prioritizes exact whole-file save, labels re-encode as separate and disables mobile text autocorrection',async()=>{
+ const html=await fs.readFile('public/viewer.html','utf8');
+ assert.match(html,/Save the whole original/);
+ assert.match(html,/Verify it, then watch or save the whole file without changing any frame/);
+ assert.match(html,/Re-encode \(test only\)/);
+ assert.match(html,/re-encoding is a separate two-source experiment that can change pixels/i);
+ for(const id of ['watchUrl','rebuildUrl']){
+  const input=html.match(new RegExp('<input id="'+id+'"[^>]+>'))?.[0];
+  assert.match(input,/autocapitalize="none"/);assert.match(input,/spellcheck="false"/);
+ }
+});
