@@ -5,7 +5,7 @@ import json
 import pathlib
 import subprocess
 import tempfile
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 with tempfile.TemporaryDirectory() as tmp:
     source = pathlib.Path(tmp) / 'source.mp4'
@@ -50,7 +50,7 @@ with tempfile.TemporaryDirectory() as tmp:
         print('UI download verified:', downloaded.name, downloaded.stat().st_size, 'bytes; new video, not source')
         page.locator('#linkRebuildUrl').fill('https://www.youtube.com/watch?v=jfmXknX3t_4')
         page.locator('#linkRebuildStart').click()
-        page.wait_for_function("document.querySelector('#linkRebuildStatus').textContent.includes('not an authorized downloadable source')")
+        expect(page.locator('#linkRebuildStatus')).to_contain_text('not an authorized downloadable source')
         assert page.locator('#linkRebuildSave').is_hidden()
         # Social creator route contract: mock upstream authorization and
         # verified silent transfer; never call paid or third-party APIs here.
