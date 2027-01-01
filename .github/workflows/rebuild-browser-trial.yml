@@ -1,7 +1,7 @@
-name: Publisher reconstruction browser trial
+name: Creator social reconstruction browser trial
 on:
   push:
-    branches: ['trial/publisher-rebuild-link']
+    branches: ['trial/social-creator-rebuild']
 permissions:
   contents: read
 jobs:

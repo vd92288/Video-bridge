@@ -1,6 +1,6 @@
-import {canonicalPublisherPage,canonicalNasaPage,canonicalNasaLibraryPage,reviewedUsgsArchivePart} from './usgs-link.js?v=1.5.76';
-import {readVerifiedCopy} from './verified-copy.js?v=1.5.76';
-export {readVerifiedCopy,validateCopyHeaders} from './verified-copy.js?v=1.5.76';
+import {canonicalPublisherPage,canonicalNasaPage,canonicalNasaLibraryPage,reviewedUsgsArchivePart} from './usgs-link.js?v=1.5.77';
+import {readVerifiedCopy} from './verified-copy.js?v=1.5.77';
+export {readVerifiedCopy,validateCopyHeaders} from './verified-copy.js?v=1.5.77';
 export function verifiedDownloadLink(page,metadata){
  const canonical=canonicalPublisherPage(page);
  if(!canonical||!Number.isSafeInteger(metadata?.size)||metadata.size<24||metadata.size>150_000_000||!(/^[a-f0-9]{64}$/).test(metadata.version||''))throw Error('Invalid publisher download verification.');

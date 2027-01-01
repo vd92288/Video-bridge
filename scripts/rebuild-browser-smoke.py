@@ -31,7 +31,7 @@ with tempfile.TemporaryDirectory() as tmp:
         def inspect(route):
             route.fulfill(json={'size':len(raw),'version':'a'*64,'provider':'USGS'})
         def original(route):
-            route.fulfill(status=200,headers={'content-type':'video/mp4','content-length':str(len(raw)),'x-video-sha256':hashlib.sha256(raw).hexdigest()},body=raw)
+            route.fulfill(status=200,headers={'content-type':'video/mp4','content-length':str(len(raw)),'x-video-sha256':hashlib.sha256(raw).hexdigest(),'x-video-source-kind':'registered'},body=raw)
         page.route('**/api/usgs-inspect?*',inspect)
         page.route('**/api/usgs-original?*',original)
         page.locator('#linkRebuildUrl').fill('https://www.usgs.gov/media/videos/synthetic-test-fixture')
@@ -50,6 +50,22 @@ with tempfile.TemporaryDirectory() as tmp:
         print('UI download verified:', downloaded.name, downloaded.stat().st_size, 'bytes; new video, not source')
         page.locator('#linkRebuildUrl').fill('https://www.youtube.com/watch?v=jfmXknX3t_4')
         page.locator('#linkRebuildStart').click()
-        page.wait_for_function("document.querySelector('#linkRebuildStatus').textContent.includes('does not expose')")
+        page.wait_for_function("document.querySelector('#linkRebuildStatus').textContent.includes('not an authorized downloadable source')")
         assert page.locator('#linkRebuildSave').is_hidden()
+        # Social creator route contract: mock upstream authorization and
+        # verified silent transfer; never call paid or third-party APIs here.
+        for provider,url in [('x','https://x.com/creator/status/123456789'),('facebook','https://www.facebook.com/creator/videos/987654321/'),('youtube','https://youtu.be/jfmXKNX3t_4'),('tiktok','https://www.tiktok.com/@creator/video/1234567890')]:
+            page.route('**/api/social-rebuild-status?*',lambda route: route.fulfill(json={'ready':True,'provider':provider,'kind':'registered'}))
+            page.route('**/api/social-rebuild-source',original)
+            page.locator('#linkRebuildUrl').fill(url)
+            page.locator('#linkRebuildStart').click()
+            page.locator('#linkRebuildSave').wait_for(state='visible',timeout=120000)
+            with page.expect_download() as info:
+                page.locator('#linkRebuildSave').click()
+            output=pathlib.Path(tmp)/(provider+'-'+info.value.suggested_filename)
+            info.value.save_as(str(output))
+            assert output.stat().st_size>0 and output.read_bytes()!=raw
+            print(provider+' authorized creator route (mocked upstream): new video downloaded')
+            page.unroute('**/api/social-rebuild-status?*')
+            page.unroute('**/api/social-rebuild-source')
         browser.close()

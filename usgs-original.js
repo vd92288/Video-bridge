@@ -201,7 +201,18 @@ export async function inspectPublisherOriginal(raw,request,signal,onError,max=MA
   identity=canonicalUsgsPage(page)?{source:parseUsgsDownload(html,page),credit:'USGS',provider:'USGS',...(archive?{archiveReviewed:true,...archiveVersions[archive]}:{})}:parseNasaDownload(html,page,selection,allowChoices);
  }
  if(identity.choices)return {...identity,page};
- const {source}=identity;
+ return inspectSilentMp4Identity({...identity,page},request,signal,onError,max);
+}
+// Shared, bounded metadata-only verification before any full media transfer.
+// Callers must establish a source's authorization and identity independently.
+export async function inspectSilentMp4Identity(identity,request,signal,onError,max=MAX_PUBLISHER_BYTES){
+ const {source,page}=identity;
+ const get=async(url,range=null,etag=null)=>{
+  if(signal?.aborted)throw Error('Copy cancelled.');
+  const r=await request(url,range,etag,signal);
+  if(r.statusCode!==(range?206:200)){r.destroy();throw onError(r.statusCode,r.headers['retry-after']);}
+  return r;
+ };
  let total=null,etag=null;
  const range=async(start,end)=>{
   const r=await get(source,'bytes='+start+'-'+end,etag);
@@ -233,7 +244,8 @@ export async function inspectPublisherOriginal(raw,request,signal,onError,max=MA
  }
  if(!ftyp||!mdat||!moov)throw Error('Incomplete MP4 container.');
  const version=createHash('sha256').update(JSON.stringify([source,etag,total])).digest('hex');
- const durationSeconds=identity.archiveReviewed?mp4MovieDuration(moov):null;
+ const durationSeconds=identity.archiveReviewed||identity.requireShortDuration?mp4MovieDuration(moov):null;
+ if(identity.requireShortDuration&&(!durationSeconds||durationSeconds>30))throw Error('Creator source duration cannot be verified within 30 seconds.');
  if(identity.archiveReviewed&&(!durationSeconds||durationSeconds>28*60))throw Error('Reviewed archive duration cannot be verified within the playback session limit.');
  return {...identity,page,total,etag,version,...(durationSeconds?{durationSeconds}:{})};
 }
@@ -253,6 +265,9 @@ export async function fetchUsgsOriginal(raw,request,signal,onError){
 }
 export async function fetchPublisherOriginal(raw,request,signal,onError,selection=null){
  const info=await inspectPublisherOriginal(raw,request,signal,onError,MAX_PUBLISHER_BYTES,selection);
+ return fetchVerifiedSilentMp4(info,request,signal,onError);
+}
+export async function fetchVerifiedSilentMp4(info,request,signal,onError){
  const full=await openUsgsOriginal(info,request,signal,onError);
  const bytes=await boundedBody(full,MAX_PUBLISHER_BYTES,info.total);
  return {source:info.source,page:info.page,provider:info.provider,credit:info.credit,bytes,sha256:createHash('sha256').update(bytes).digest('hex')};
