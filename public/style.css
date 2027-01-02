@@ -93,3 +93,15 @@
 .rebuild-download{display:block;width:100%;max-width:720px;text-align:center;box-sizing:border-box;margin:10px 0 14px;padding:15px;font-size:16px}
 
 #linkRebuildUrl{display:block;width:100%;max-width:100%}#linkRebuildExample{min-height:44px;margin:4px 0 0}#linkRebuildEligibility{font-size:14px;color:#d5e3f3}#linkRebuildStart{min-height:44px}@media(max-width:620px){#linkRebuildExample,#linkRebuildStart{width:100%;max-width:100%}}
+
+/* Keep the rebuild controls and lengthy publisher rendition labels inside a
+   narrow phone viewport without hiding overflowing content. */
+#linkRebuildChoice{display:block;width:100%;max-width:100%;min-width:0;margin-bottom:10px}
+#linkRebuildForm button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#linkRebuildCancel{min-height:44px}
+#linkRebuildStatus,#linkRebuildDetails,#linkRebuildCredit{overflow-wrap:anywhere}
+@media(max-width:620px){
+ #linkRebuildCancel{width:100%;margin-top:8px}
+ .watch-entry .urlrow input,.watch-entry .urlrow button{width:100%;max-width:100%;min-width:0}
+ .watch-entry .urlrow button{white-space:normal;overflow-wrap:anywhere}
+}

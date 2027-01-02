@@ -1,14 +1,15 @@
-import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES,PUBLISHER_REBUILD_SECONDS} from './rebuild-limits.js?v=1.5.94';
-import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.94';
-import {readWebmTimeline,compareWebmPackets} from './webm-timing.js?v=1.5.94';
-import {canonicalCommonsPage} from './commons-link.js?v=1.5.94';
-import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.94';
-import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.94';
-import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.94';
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.94';
-import {inspectRebuildLinkPrefill,rebuildLinkPath} from './rebuild-entry.js?v=1.5.94';
-import {parsePublicEmbed,parsePlayerInput} from './public-embed.js?v=1.5.94';
-import {readVerifiedCopy,verifyPublisherSha1} from './verified-copy.js?v=1.5.94';
+import {rebuildResources} from './rebuild-resources.js?v=1.5.95';
+import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES,PUBLISHER_REBUILD_SECONDS} from './rebuild-limits.js?v=1.5.95';
+import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.95';
+import {readWebmTimeline,compareWebmPackets} from './webm-timing.js?v=1.5.95';
+import {canonicalCommonsPage} from './commons-link.js?v=1.5.95';
+import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.95';
+import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.95';
+import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.95';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.95';
+import {inspectRebuildLinkPrefill,rebuildLinkPath} from './rebuild-entry.js?v=1.5.95';
+import {parsePublicEmbed,parsePlayerInput} from './public-embed.js?v=1.5.95';
+import {readVerifiedCopy,verifyPublisherSha1} from './verified-copy.js?v=1.5.95';
 export const LIMITS=Object.freeze({bytes:PUBLISHER_REBUILD_BYTES,socialBytes:SOCIAL_REBUILD_BYTES,output:25_000_000,seconds:PUBLISHER_REBUILD_SECONDS,socialSeconds:30,frames:1800,pixels:1920*1080});
 export const REBUILD_EXAMPLES=Object.freeze({youtube:'https://youtu.be/hPDyMO1wiPE','youtube-portrait':'https://youtu.be/jS9889YfsPs',publisher:'https://www.usgs.gov/media/videos/sf-bay-delta-shoreline'});
 export function rebuildExample(search){
@@ -164,10 +165,12 @@ export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{},met
  if(!(bytes instanceof Uint8Array)||bytes.length<24||bytes.length>(maxSeconds===LIMITS.seconds?LIMITS.bytes:LIMITS.socialBytes))throw Error('Invalid or oversized source file.');
  const check=()=>{if(signal?.aborted)throw Error('Rebuild cancelled.');};
  const {Input,BufferSource,MP4,WEBM,VideoSampleSink,EncodedPacketSink,CanvasSource,Output,BufferTarget,Mp4OutputFormat,WebMOutputFormat,canEncodeVideo}=lib;
+ const resources=rebuildResources(canvas);
  let input,verification,output,abort;
  try{
   check();if(!['mp4','webm'].includes(sourceFormat))throw Error('Unverified source container.');
-  input=new Input({source:new BufferSource(bytes),formats:sourceFormat==='webm'?[WEBM]:[MP4]});
+  input=resources.input(new Input({source:new BufferSource(bytes),formats:sourceFormat==='webm'?[WEBM]:[MP4]}));
+  abort=resources.interrupt;signal?.addEventListener('abort',abort,{once:true});
   const videos=await input.getVideoTracks();check();const audio=await input.getAudioTracks();check();
   if(videos.length!==1||audio.length!==0)throw Error('Only verified silent single-video-track sources are supported.');
   const track=videos[0],width=await track.getDisplayWidth();check();const height=await track.getDisplayHeight();check();const duration=await input.computeDuration();check();
@@ -190,13 +193,13 @@ export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{},met
   if(avc){codec='avc';format=new Mp4OutputFormat();mime='video/mp4';}
   else if(await canEncodeVideo('vp8',options)){check();codec='vp8';format=new WebMOutputFormat();mime='video/webm';}
   else throw Error('No suitable video encoder is available on this device.');
-  check();canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw Error('Canvas not available.');const snapshot=frameSampler(canvas);
-  const target=new BufferTarget();output=new Output({format,target});let encoded=0,encodedBytes=0;
+  check();resources.canvas(width,height);const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw Error('Canvas not available.');const snapshot=frameSampler(canvas);
+  const target=new BufferTarget();output=resources.output(new Output({format,target}));let encoded=0,encodedBytes=0;
   const source=new CanvasSource(canvas,{codec,bitrate,latencyMode:'quality',onEncodedPacket:p=>{encoded++;encodedBytes+=p.data.byteLength;}});
   output.addVideoTrack(source,rate.trackRate===null?{}:{frameRate:rate.trackRate});
   if(metadata)output.setMetadataTags({title:metadata.title,artist:metadata.credit,comment:'New encoding of publisher-provided silent video: '+metadata.page+' | Usage: '+metadata.policy+' | Not extracted from a social player; no endorsement implied.'});
   await output.start();check();
-  abort=()=>{input?.dispose();verification?.dispose();if(output?.state==='started')output.cancel().catch(()=>{});};signal?.addEventListener('abort',abort,{once:true});
+
   const times=[];let first=null,last=-Infinity,end=0;
   for await(const sample of new VideoSampleSink(track).samples()){
    try{
@@ -212,7 +215,7 @@ export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{},met
   if(times.length!==packetTimes.length||Math.abs(end-sourceEnd)>movie.tolerance||Math.abs(end-movie.seconds)>movie.tolerance)throw Error('Decoded source coverage is incomplete.');
   check();onProgress('Verifying the new video…');await output.finalize();check();
   const buf=target.buffer;validateEncodedOutput(buf,encoded,times.length);
-  verification=new Input({source:new BufferSource(buf),formats:[MP4,WEBM]});const vt=await verification.getVideoTracks(),at=await verification.getAudioTracks();
+  verification=resources.input(new Input({source:new BufferSource(buf),formats:[MP4,WEBM]}));const vt=await verification.getVideoTracks(),at=await verification.getAudioTracks();
   if(vt.length!==1||at.length!==0||await vt[0].getDisplayWidth()!==width||await vt[0].getDisplayHeight()!==height||!await vt[0].canDecode())throw Error('Output track failed verification.');
   let count=0,initial=null,prior=-Infinity,meanTotal=0,peak=0;
   for await(const sample of new VideoSampleSink(vt[0]).samples()){
@@ -222,7 +225,7 @@ export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{},met
   if(count!==times.length||!Number.isFinite(outputDuration)||Math.abs(outputDuration-end)>.001||Math.abs(initial||0)>.001||(mime==='video/mp4'&&Math.abs(readMovieTimeline(new Uint8Array(buf),maxSeconds).seconds-end)>.002))throw Error('Rebuilt video failed frame-count or duration verification.');
   check();return {blob:new Blob([buf],{type:mime}),width,height,duration:outputDuration,frames:count,codec,visual:{mean:meanTotal/count,peak}};
  }finally{
-  if(abort)signal?.removeEventListener('abort',abort);input?.dispose();verification?.dispose();if(output?.state==='started')await output.cancel().catch(()=>{});
+  if(abort)signal?.removeEventListener('abort',abort);await resources.settle();
  }
 }
 if(typeof document!=='undefined'&&document.getElementById('linkRebuildForm')){
