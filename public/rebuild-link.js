@@ -3,6 +3,7 @@ import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v
 import {readWebmTimeline,compareWebmPackets} from './webm-timing.js?v=1.5.91';
 import {canonicalCommonsPage} from './commons-link.js?v=1.5.91';
 import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.91';
+import {PILOT_MASTER} from './pilot-proof.js?v=1.5.91';
 import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.91';
 import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.91';
 import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.91';
@@ -106,10 +107,11 @@ export async function fetchRebuildSource(raw,signal,variant='',info=null){
   const resp=await fetch('/api/social-rebuild-source',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:source.social.sourceUrl}),signal,cache:'no-store'});
   if(!resp.ok){let reason='Creator source unavailable.';try{reason=(await resp.json()).error||reason;}catch{}throw Error(reason);}
   const kind=resp.headers.get('x-video-source-kind');
-  if(!['registered','official','publisher-parallel'].includes(kind))throw Error('Creator source provenance is unavailable.');
+  if(!['registered','official','publisher-parallel','registered-pilot'].includes(kind))throw Error('Creator source provenance is unavailable.');
   const publisher=kind==='publisher-parallel'?publisherSocialAlias(source.social):null;
   if(kind==='publisher-parallel'&&!publisher)throw Error('Publisher association is not verified.');
   const copy=await readVerifiedCopy(resp);
+  if(kind==='registered-pilot'&&(source.social.provider!=='facebook'||copy.sha!==PILOT_MASTER.sha256||copy.bytes.length!==PILOT_MASTER.bytes))throw Error('Pilot master identity mismatch.');
   if(publisher&&(copy.sha!==publisher.sha256||copy.bytes.length!==publisher.expectedBytes))throw Error('Reviewed publisher source changed.');
   return {...copy,label:source.label,kind,publisher};
  }
@@ -234,7 +236,7 @@ if(typeof document!=='undefined'&&document.getElementById('linkRebuildForm')){
    const result=await rebuildBytes(bytes,lib,canvas,controller.signal,message=>{status.textContent=message;},publisher,info.social||info.commons?LIMITS.socialSeconds:LIMITS.seconds,info.commons?'webm':'mp4');
    if(controller.signal.aborted)throw Error('Rebuild cancelled.');
    objectUrl=URL.createObjectURL(result.blob);preview.src=objectUrl;save.href=objectUrl;save.download='VideoBridge-rebuilt.'+(result.blob.type==='video/mp4'?'mp4':'webm');
-   $('linkRebuildDetails').textContent=result.frames+' frames · '+result.width+' × '+result.height+' · '+result.duration.toFixed(2)+' seconds · '+(result.blob.size/1e6).toFixed(2)+' MB · '+result.codec.toUpperCase()+' · silent · every frame passed sampled color and timing checks'+(kind==='registered'?' · creator-registered original; visual match to embed not independently verified':kind==='official'?' · creator-authorized platform source':kind==='publisher-parallel'?' · publisher-provided file; YouTube rendition not independently compared':kind==='commons-verified'?' · verified creator-uploaded CC0 Commons source':'');
+   $('linkRebuildDetails').textContent=result.frames+' frames · '+result.width+' × '+result.height+' · '+result.duration.toFixed(2)+' seconds · '+(result.blob.size/1e6).toFixed(2)+' MB · '+result.codec.toUpperCase()+' · silent · every frame passed sampled color and timing checks'+(kind==='registered-pilot'?' · separately supplied pilot master; Facebook rendition not independently compared':kind==='registered'?' · creator-registered original; visual match to embed not independently verified':kind==='official'?' · creator-authorized platform source':kind==='publisher-parallel'?' · publisher-provided file; YouTube rendition not independently compared':kind==='commons-verified'?' · verified creator-uploaded CC0 Commons source':'');
    const credit=$('linkRebuildCredit');credit.hidden=!publisher;credit.textContent=publisher?'Credit: '+publisher.credit+' | Source: '+publisher.page:'';
    wrap.hidden=false;status.className='status good';status.textContent='New video verified. Download or preview it below.';
   }catch(e){clear();status.className='status error';status.textContent=controller.signal.aborted?'Rebuild cancelled or timed out.':e.message||'Rebuild failed.';}

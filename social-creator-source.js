@@ -1,3 +1,4 @@
+import {approvedPilot,fetchPilotMaster} from './pilot-source.js';
 import {publisherSocialAlias} from './public/publisher-social-alias.js';
 import {parsePublicEmbed,parsePlayerInput,resolvePublicShare,PUBLIC_EMBED_BUDGET_MS} from './public/public-embed.js';
 import {inspectSilentMp4Identity,fetchVerifiedSilentMp4,MAX_PUBLISHER_BYTES} from './usgs-original.js';
@@ -42,6 +43,7 @@ function registeredCreatorSource(post,env){
  return {source:u.href,page:post.page,provider:'Registered creator source',credit:'Administrator-registered creator file',sha256:record.sha256,kind:'registered'};
 }
 export function socialEligibility(post,env=process.env){
+ const pilot=approvedPilot(post,env);if(pilot)return pilot;
  const publisher=publisherSocialAlias(post);
  if(publisher)return {ready:true,kind:publisher.kind,reason:'A reviewed NASA publisher file is associated with this YouTube ID. The YouTube player is not the media source.',publisherPage:publisher.page,credit:publisher.credit};
  const approved=settings(env)[post.provider];
@@ -95,6 +97,7 @@ export function parseFacebookCreatorMedia(data,post,pageId){
 }
 export async function resolveCreatorMedia(post,env,fetchImpl=fetch,signal=AbortSignal.timeout(25000)){
  const gate=socialEligibility(post,env);if(!gate.ready)throw Error(gate.reason);
+ if(gate.kind==='registered-pilot')throw Error('Pilot source is available only through the separately verified master path.');
  if(gate.kind==='publisher-parallel')return publisherSocialAlias(post);
  if(gate.kind==='registered')return registeredCreatorSource(post,env);
  if(post.provider==='x'){
@@ -109,6 +112,7 @@ export async function resolveCreatorMedia(post,env,fetchImpl=fetch,signal=AbortS
  return parseFacebookCreatorMedia(await officialJson(endpoint,env.FACEBOOK_PAGE_ACCESS_TOKEN,fetchImpl,signal),post,env.FACEBOOK_REBUILD_PAGE_ID);
 }
 export async function fetchCreatorRebuild(post,env,request,signal,onError,fetchImpl=fetch){
+ if(approvedPilot(post,env))return fetchPilotMaster(post,env,signal);
  const identity=await resolveCreatorMedia(post,env,fetchImpl,signal);
  // No complete media body is fetched unless an independently parsed MP4
  // metadata header confirms exactly one silent video track and a stable version.
