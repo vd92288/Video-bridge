@@ -136,3 +136,5 @@ Test links (NASA credits and direct originals are documented in `public/youtube-
 - https://www.youtube.com/watch?v=jS9889YfsPs — Arp 142, 1080×1920.
 
 YouTube developer restrictions: https://developers.google.com/youtube/terms/developer-policies-guide. NASA and STScI usage and attribution: https://www.nasa.gov/nasa-brand-center/images-and-media/ and https://www.stsci.edu/copyright.
+
+[Verified YouTube counterpart reconstruction checkpoint](docs/youtube-reconstruction-checkpoint.md) — automated test results, exact offline proof, release boundary and repeat instructions.
