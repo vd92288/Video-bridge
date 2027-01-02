@@ -1,13 +1,14 @@
-import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES,PUBLISHER_REBUILD_SECONDS} from './rebuild-limits.js?v=1.5.91';
-import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.91';
-import {readWebmTimeline,compareWebmPackets} from './webm-timing.js?v=1.5.91';
-import {canonicalCommonsPage} from './commons-link.js?v=1.5.91';
-import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.91';
-import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.91';
-import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.91';
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.91';
-import {parsePublicEmbed,parsePlayerInput} from './public-embed.js?v=1.5.91';
-import {readVerifiedCopy,verifyPublisherSha1} from './verified-copy.js?v=1.5.91';
+import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES,PUBLISHER_REBUILD_SECONDS} from './rebuild-limits.js?v=1.5.92';
+import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.92';
+import {readWebmTimeline,compareWebmPackets} from './webm-timing.js?v=1.5.92';
+import {canonicalCommonsPage} from './commons-link.js?v=1.5.92';
+import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.92';
+import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.92';
+import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.92';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.92';
+import {inspectRebuildLinkPrefill,rebuildLinkPath} from './rebuild-entry.js?v=1.5.92';
+import {parsePublicEmbed,parsePlayerInput} from './public-embed.js?v=1.5.92';
+import {readVerifiedCopy,verifyPublisherSha1} from './verified-copy.js?v=1.5.92';
 export const LIMITS=Object.freeze({bytes:PUBLISHER_REBUILD_BYTES,socialBytes:SOCIAL_REBUILD_BYTES,output:25_000_000,seconds:PUBLISHER_REBUILD_SECONDS,socialSeconds:30,frames:1800,pixels:1920*1080});
 export const REBUILD_EXAMPLES=Object.freeze({youtube:'https://youtu.be/hPDyMO1wiPE','youtube-portrait':'https://youtu.be/jS9889YfsPs',publisher:'https://www.usgs.gov/media/videos/sf-bay-delta-shoreline'});
 export function rebuildExample(search){
@@ -213,8 +214,10 @@ if(typeof document!=='undefined'&&document.getElementById('linkRebuildForm')){
  function inputChanged(){clear();choiceBox.hidden=true;choice.replaceChildren(new Option('Select publisher version',''));eligibility.textContent=rebuildEligibilityHint(field.value);const shared=Boolean(rebuildShareInput(field.value));start.textContent=shared?'Resolve shared link':'Rebuild video';ready(field.value.trim()?(shared?'Link changed. Press Resolve shared link first.':'Link changed. Press Rebuild video to verify it.'):'Ready. Paste an authorized video link.');}
  field.addEventListener('input',inputChanged);
  example.addEventListener('click',()=>{if(active)return;field.value=REBUILD_EXAMPLES.youtube;inputChanged();});
- const prefill=typeof location==='undefined'?null:rebuildExample(location.search);
- if(prefill&&!field.value){field.value=prefill;inputChanged();}
+ const linked=typeof location==='undefined'?{sourceUrl:'',invalid:false}:inspectRebuildLinkPrefill(location.search);
+ const prefill=linked.sourceUrl||(!linked.invalid&&typeof location!=='undefined'?rebuildExample(location.search):null);
+ if(linked.invalid){field.value='';inputChanged();status.className='status error';status.textContent='Invalid or ambiguous shared rebuild link. No source was checked. Paste one supported link.';try{history.replaceState(null,'','/rebuild-link.html');}catch{}}
+ else if(prefill&&!field.value){field.value=prefill;inputChanged();if(linked.sourceUrl){try{history.replaceState(null,'',rebuildLinkPath(linked.sourceUrl));}catch{}}}
  else {eligibility.textContent=rebuildEligibilityHint(field.value);start.textContent=rebuildShareInput(field.value)?'Resolve shared link':'Rebuild video';}
  choice.addEventListener('change',()=>{clear();ready(choice.value?'Publisher version changed. Press Rebuild video to verify it.':'Choose a publisher version, then press Rebuild video.');});
  cancel.addEventListener('click',()=>active?.abort());
@@ -226,7 +229,7 @@ if(typeof document!=='undefined'&&document.getElementById('linkRebuildForm')){
     status.textContent='Resolving public shared link…';
     const canonical=await resolveRebuildShare(raw,controller.signal);
     if(controller.signal.aborted)throw Error('Rebuild cancelled.');
-    field.value=canonical;inputChanged();ready('Shared link resolved. Press Rebuild video to check source eligibility.');return;
+    field.value=canonical;inputChanged();try{history.replaceState(null,'',rebuildLinkPath(canonical));}catch{}ready('Shared link resolved. Press Rebuild video to check source eligibility.');return;
    }
    const info=await inspectRebuildSource(raw,controller.signal,variant);
    if(info.choices){choice.replaceChildren(new Option('Select publisher version',''),...info.choices.map(c=>new Option(c.label,c.id)));choiceBox.hidden=false;status.textContent='Choose a publisher rendition and press Rebuild video again.';return;}

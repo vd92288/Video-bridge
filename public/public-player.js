@@ -1,12 +1,13 @@
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.91';
-import {approvedOriginalDestination} from './frame-core.js?v=1.5.91';
-import {parsePublicEmbed,parsePlayerInput,inspectPublicPlayerPrefill,defaultPlayerLayout,playerSharePath,describeEmbedReady} from './public-embed.js?v=1.5.91';
-import {initialTikTokPlayback,acceptTikTokMessage,updateTikTokPlayback,describeTikTokPlayback} from './tiktok-playback.js?v=1.5.91';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.92';
+import {approvedOriginalDestination} from './frame-core.js?v=1.5.92';
+import {parsePublicEmbed,parsePlayerInput,inspectPublicPlayerPrefill,defaultPlayerLayout,playerSharePath,describeEmbedReady} from './public-embed.js?v=1.5.92';
+import {initialTikTokPlayback,acceptTikTokMessage,updateTikTokPlayback,describeTikTokPlayback} from './tiktok-playback.js?v=1.5.92';
+import {rebuildLinkPath} from './rebuild-entry.js?v=1.5.92';
 const $=id=>document.getElementById(id);
 const host=$('publicFrameHost'),form=$('publicPlayerForm'),input=$('publicVideoUrl'),load=$('publicLoadBtn'),status=$('publicPlayerStatus'),aspect=$('publicAspectBtn');
 let generation=0,controller=null,tiktokFrame=null,tiktokState=initialTikTokPlayback(),currentShare='';
 const copy=$('publicCopyBtn'),shareField=$('publicShareUrl'),shareStatus=$('publicShareStatus'),original=$('publicSourceLink');
-const telemetry=$('publicPlaybackTelemetry'),cancel=$('publicCancelBtn');
+const telemetry=$('publicPlaybackTelemetry'),cancel=$('publicCancelBtn'),rebuildLink=$('publicRebuildLink'),rebuildHint=$('publicRebuildHint');
 let requestTimer=null,frameTimer=null;
 window.addEventListener('message',event=>{
  if(!tiktokFrame||!host.contains(tiktokFrame))return;
@@ -25,6 +26,7 @@ else if(prefill.sourceUrl)show('Link ready. Press Load public player. Nothing ha
 else show('Paste a public video link, then press Load public player.');
 function clearShare(){
  currentShare='';shareField.value='';shareStatus.textContent='';copy.disabled=true;original.removeAttribute('href');
+ if(rebuildLink){rebuildLink.removeAttribute('href');rebuildLink.hidden=true;}if(rebuildHint)rebuildHint.hidden=true;
  replacePlayerAddress('/public-player.html');
 }
 copy.addEventListener('click',async()=>{
@@ -79,6 +81,7 @@ form.addEventListener('submit',async e=>{
   }
   frame.addEventListener('load',()=>{if(token===generation){clearTimeout(frameTimer);frameTimer=null;if(!showProviderStatus())show(describeEmbedReady(parsed.provider,data.eligibility));}},{once:true});
   original.href=parsed.sourceUrl;
+  if(rebuildLink){try{rebuildLink.href=rebuildLinkPath(parsed.sourceUrl);rebuildLink.hidden=false;if(rebuildHint)rebuildHint.hidden=false;}catch{rebuildLink.removeAttribute('href');rebuildLink.hidden=true;if(rebuildHint)rebuildHint.hidden=true;}}
   const path=playerSharePath(parsed.sourceUrl);
   currentShare=new URL(path,location.origin).href;shareField.value=currentShare;copy.disabled=false;replacePlayerAddress(path);
   $('publicPlayerWrap').hidden=false;

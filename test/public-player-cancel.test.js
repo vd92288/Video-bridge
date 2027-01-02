@@ -59,7 +59,7 @@ test('player cancel, timeout, stale response and delayed frame states are race-s
  const el=id=>{if(!elements.has(id))elements.set(id,make());return elements.get(id);};
  const fire=(id,event='click')=>el(id).listeners[event]({preventDefault(){}});
  const frame=()=>el('publicFrameHost').children[0];
- const empty=()=>{assert.equal(frame(),undefined);assert.equal(el('publicShareUrl').value,'');assert.equal(el('publicCopyBtn').disabled,true);assert.equal(el('publicCancelBtn').hidden,true);assert.equal(el('publicLoadBtn').disabled,false);};
+ const empty=()=>{assert.equal(frame(),undefined);assert.equal(el('publicShareUrl').value,'');assert.equal(el('publicRebuildLink').href,undefined);assert.equal(el('publicRebuildLink').hidden,true);assert.equal(el('publicCopyBtn').disabled,true);assert.equal(el('publicCancelBtn').hidden,true);assert.equal(el('publicLoadBtn').disabled,false);};
  const response=(r,sourceUrl=yt)=>r.resolve({ok:true,json:async()=>({sourceUrl,eligibility:'provider_player_only'})});
  try{
   globalThis.document={getElementById:el,createElement:make};globalThis.window={addEventListener(k,fn){if(k==='message')onMessage=fn;}};
@@ -68,7 +68,7 @@ test('player cancel, timeout, stale response and delayed frame states are race-s
   globalThis.fetch=async(url,opts)=>{const d=deferred();requests.push({...d,signal:opts.signal});return d.promise;};
   globalThis.setTimeout=(fn,ms)=>{const id=++serial;timers.set(id,{fn,ms});return id;};
   globalThis.clearTimeout=id=>timers.delete(id);
-  el('publicLoadBtn').disabled=true;el('publicVideoUrl').disabled=true;el('publicCopyBtn').disabled=true;el('publicCancelBtn').hidden=true;el('publicPlayerWrap').hidden=true;
+  el('publicRebuildLink').hidden=true;el('publicLoadBtn').disabled=true;el('publicVideoUrl').disabled=true;el('publicCopyBtn').disabled=true;el('publicCancelBtn').hidden=true;el('publicPlayerWrap').hidden=true;
   await import('../public/public-player.js');
   assert.equal(el('publicVideoUrl').disabled,false);assert.equal(el('publicVideoUrl').value,yt);assert.match(el('publicPlayerStatus').textContent,/Link ready.*Nothing has been opened/);assert.equal(requests.length,0);empty();
   el('publicVideoUrl').value='';fire('publicVideoUrl','input');assert.match(el('publicPlayerStatus').textContent,/Paste a public video link/);assert.equal(requests.length,0);
@@ -79,7 +79,7 @@ test('player cancel, timeout, stale response and delayed frame states are race-s
   response(requests[0]);await first;empty();
   const second=submit();const timeout=[...timers.values()].find(x=>x.ms===30000);assert.ok(timeout);timeout.fn();assert.equal(requests[1].signal.aborted,true);empty();assert.match(el('publicPlayerStatus').textContent,/took too long/);
   const third=submit();response(requests[1]);await second;assert.equal(el('publicCancelBtn').hidden,false);assert.equal(el('publicLoadBtn').disabled,true);assert.equal(frame(),undefined);
-  response(requests[2]);await third;assert.ok(frame());assert.equal(el('publicCancelBtn').hidden,true);assert.equal(el('publicLoadBtn').disabled,false);assert.match(el('publicShareUrl').value,/jfmXknX3t_4/);
+  response(requests[2]);await third;assert.ok(frame());assert.equal(el('publicCancelBtn').hidden,true);assert.equal(el('publicLoadBtn').disabled,false);assert.match(el('publicShareUrl').value,/jfmXknX3t_4/);assert.equal(el('publicRebuildLink').hidden,false);assert.equal(new URL(el('publicRebuildLink').href,'https://test.local').searchParams.get('url'),yt);
   const slow=[...timers.values()].find(x=>x.ms===20000);assert.ok(slow);slow.fn();assert.match(el('publicPlayerStatus').textContent,/taking longer/);
   frame().listeners.load();assert.match(el('publicPlayerStatus').textContent,/Playback is not confirmed/);
   fire('publicCloseBtn');empty();assert.match(el('publicPlayerStatus').textContent,/closed.*try again/);assert.equal(timers.size,0);
@@ -90,7 +90,7 @@ test('player cancel, timeout, stale response and delayed frame states are race-s
   msg('onPlayerError',{errorCode:1001},{});assert.doesNotMatch(el('publicPlayerStatus').textContent,/1001/);
   msg('onPlayerError',{errorCode:1001});assert.match(el('publicPlayerStatus').textContent,/unavailable.*1001/);assert.match(el('publicPlayerStatus').className,/error/);
   [...timers.values()].find(x=>x.ms===20000).fn();old.listeners.load();msg('onPlayerReady');msg('onStateChange',-1);
-  assert.match(el('publicPlayerStatus').textContent,/unavailable.*1001/);assert.match(el('publicShareUrl').value,/7138075377909419310/);
+  assert.match(el('publicPlayerStatus').textContent,/unavailable.*1001/);assert.match(el('publicShareUrl').value,/7138075377909419310/);assert.equal(new URL(el('publicRebuildLink').href,'https://test.local').searchParams.get('url'),tk);
   msg('onStateChange',1);assert.match(el('publicPlayerStatus').textContent,/reports playing/);assert.equal(el('publicPlayerStatus').className,'status');
   fire('publicCloseBtn');msg('onPlayerError',{errorCode:1001});empty();assert.match(el('publicPlayerStatus').textContent,/closed/);assert.equal(el('publicPlaybackTelemetry').hidden,true);
  }finally{for(const [k,v] of Object.entries(saved)){if(v===undefined)delete globalThis[k];else globalThis[k]=v;}}

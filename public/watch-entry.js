@@ -1,7 +1,8 @@
-import {canonicalCommonsPage} from './commons-link.js?v=1.5.91';
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.91';
-import {approvedOriginalDestination,approvedRebuildDestination} from './frame-core.js?v=1.5.91';
-import {playerSharePath} from './public-embed.js?v=1.5.91';
+import {canonicalCommonsPage} from './commons-link.js?v=1.5.92';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.92';
+import {approvedOriginalDestination,approvedRebuildDestination} from './frame-core.js?v=1.5.92';
+import {rebuildLinkPath} from './rebuild-entry.js?v=1.5.92';
+import {playerSharePath} from './public-embed.js?v=1.5.92';
 
 // Navigation is local and canonical; it never calls a provider or analysis API.
 export function watchDestination(raw){
@@ -26,7 +27,7 @@ if(typeof document!=='undefined'){
   form.addEventListener('submit',event=>{
    event.preventDefault();
    let destination;
-   try{destination=form.hasAttribute('data-rebuild-entry')?(event.submitter?.value==='rebuild'?rebuildDestination(input.value):exactCopyDestination(input.value)):watchDestination(input.value);}catch(error){status.textContent=error.message;status.hidden=false;return;}
+   try{destination=form.hasAttribute('data-rebuild-entry')?(event.submitter?.value==='rebuild'?rebuildDestination(input.value):exactCopyDestination(input.value)):(event.submitter?.value==='check-rebuild'?rebuildLinkPath(input.value):watchDestination(input.value));}catch(error){status.textContent=error.message;status.hidden=false;return;}
    location.assign(destination);
   });
  }

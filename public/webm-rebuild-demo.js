@@ -1,6 +1,6 @@
-import {DEMO_BASE64,DEMO_SHA256} from './webm-demo-fixture.js?v=1.5.91';
-import {verifySourceHash} from './frame-core.js?v=1.5.91';
-import {rebuildBytes} from './rebuild-link.js?v=1.5.91';
+import {DEMO_BASE64,DEMO_SHA256} from './webm-demo-fixture.js?v=1.5.92';
+import {verifySourceHash} from './frame-core.js?v=1.5.92';
+import {rebuildBytes} from './rebuild-link.js?v=1.5.92';
 const $=id=>document.getElementById(id),start=$('demoStart'),cancel=$('demoCancel'),status=$('demoStatus'),save=$('demoSave'),preview=$('demoVideo'),result=$('demoResult');
 let active=null,url=null;
 function clear(){preview.pause();preview.removeAttribute('src');preview.load();if(url)URL.revokeObjectURL(url);url=null;save.removeAttribute('href');result.hidden=true;}

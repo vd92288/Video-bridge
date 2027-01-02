@@ -128,3 +128,5 @@ An alternative for all four social platforms is a **creator-registered original*
 
 ### Verified WebM reconstruction
 The rebuild page accepts existing strictly verified Commons creator-uploaded CC0 silent WebM sources (up to 15 MB and 30 seconds). The original Commons permission and transfer checks remain unchanged. A narrow independent fixed-cadence VP8/VP9 parser verifies every presentation timestamp before encoding; unknown, multi-track, laced or ambiguous timing is refused. The separate WebM demo uses a generated, video-only moving square with a pinned hash and requires an explicit click. It is not a Facebook clip or a new social source permission.
+
+The public watch form and verified public player offer a local, canonical Check rebuild availability handoff. The same link is prefilled without provider calls, automatic playback, or a source readiness claim. Explicit user action is required for the normal source verification; unsupported inputs and ambiguous URL parameters are refused.
