@@ -1,6 +1,6 @@
 # Verified YouTube counterpart reconstruction checkpoint — 2027-01-01 (ET)
 
-**Status: the reviewed, silent publisher counterpart pilot passed a full run, but repeat testing exposed an intermittent upstream source refusal. Do not treat the pilot as a generally available release.** This is an isolated trial, not a production release, unrestricted YouTube download support, or a Samsung Galaxy Fold 4 device certification.
+**Status: verified pilot checkpoint. All three jobs passed again after a follow-up source-version preflight fix.** External publisher availability remains conditional; the trial is not a generally available release. This is an isolated trial, not a production release, unrestricted YouTube download support, or a Samsung Galaxy Fold 4 device certification.
 
 ## Verification record
 
@@ -20,7 +20,19 @@ The **offline** verifier uses local, explicitly authorized silent MP4 test input
 
 [Run 53224093308](https://github.com/vd92288/Video-bridge/actions/runs/53224093308) repeated the successful offline lossless and publisher metadata diagnostics, and passed 279 Node regressions. The landscape browser case again passed (317 frames, SSIM 0.970626, exact offline frame and timing proof). The square and Shorts cases returned HTTP 412 on the first conditional metadata request. They correctly produced no export. This proves an intermittent publisher-side availability/version negotiation issue, not a pixel-verification failure.
 
-The follow-up change adds a metadata-only HEAD check of the exact reviewed strong ETag, Last-Modified, type, and byte length, using one validated DNS resolution for the same source throughout each verification. It retains If-Match on every media request and refuses any non-successful or changed response. It does not retry, weaken, or bypass a failed precondition. Local regression suite: 280/280 after adding explicit HEAD mismatch and HTTP 412 refusal checks. Await the follow-up run before certifying availability.
+The follow-up change adds a metadata-only HEAD check of the exact reviewed strong ETag, Last-Modified, type, and byte length, using one validated DNS resolution for the same source throughout each verification. It retains If-Match on every media request and refuses any non-successful or changed response. It does not retry, weaken, or bypass a failed precondition. Local regression suite: 280/280 after adding explicit HEAD mismatch and HTTP 412 refusal checks. The follow-up run passed all three jobs and all three reviewed links (see below).
+
+## Final verification after preflight fix
+
+Runtime commit: `51803e1c699cb4fe6b4d2f3ad9300c59d4290f7f`. [GitHub Actions run 53224514795](https://github.com/vd92288/Video-bridge/actions/runs/53224514795): **all three jobs passed**. 280/280 Node regressions, 4/4 standalone offline tests, registered publisher smoke and all three catalog browser cases passed. No original-file export or paid API request.
+
+| Format | Decoded frames | Full-resolution browser SSIM | New browser MP4 (bytes) | Offline exact pixel / timing proof |
+|---|---:|---:|---:|---|
+| Landscape | 317 | 0.970655 | 4,115,147 | 317/317; zero timing difference |
+| Square | 450 | 0.992057 | 1,492,621 | 450/450; zero timing difference |
+| Vertical | 720 | 0.991960 | 17,544,175 | 720/720; zero timing difference |
+
+All three offline output hashes exactly matched the prior successful run's lossless output hashes, an additional reproducibility check. The browser output is lossy and the offline proof is not a phone-playback certification. The previous intermittent publisher refusal remains a documented residual dependency; a future refusal still blocks export. This documentation-only update does not change tested runtime code.
 
 ## Release scope / fail-closed contract
 
