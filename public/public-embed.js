@@ -86,21 +86,34 @@ export const PUBLIC_EMBED_BUDGET_MS=25000;
 const abortMessage='The public player check was cancelled or timed out. No player was loaded.';
 const checkActive=signal=>{if(signal.aborted)throw Error(abortMessage);};
 const perRequest=(signal,ms)=>AbortSignal.any([signal,AbortSignal.timeout(ms)]);
+// Report only allowlisted diagnostic categories. Never reveal redirect URLs,
+// provider response bodies, query strings, cookies, or transport error details.
+const shareFailure=reason=>Error('This share link did not redirect to an eligible public video URL. '+reason+' Copy the complete video link; private or login-only content is not supported.');
 export async function resolvePublicShare(requested,fetchImpl=fetch,signal=AbortSignal.timeout(PUBLIC_EMBED_BUDGET_MS)){
  checkActive(signal);
  if(!requested.shareLink)return requested;
  let current=requested;const visited=new Set();
  for(let hop=0;hop<3;hop++){
-  checkActive(signal);if(visited.has(current.sourceUrl))break;visited.add(current.sourceUrl);
-  let response;try{response=await fetchImpl(current.sourceUrl,{method:'HEAD',redirect:'manual',signal:perRequest(signal,10000),headers:{accept:'text/html'},credentials:'omit'});}catch{checkActive(signal);throw Error('The platform share link could not be resolved. Copy the complete public video URL instead.');}
-  checkActive(signal);const location=response.headers?.get('location');
-  if(![301,302,303,307,308].includes(response.status)||!location)break;
-  let next;try{checkPathText(location);next=parsePlayerInput(new URL(location,current.sourceUrl).href);}catch{break;}
-  if(next.provider!==requested.provider)break;
+  checkActive(signal);if(visited.has(current.sourceUrl))throw shareFailure('A redirect loop was detected.');visited.add(current.sourceUrl);
+  const requestSignal=perRequest(signal,10000);
+  let response;
+  try{response=await fetchImpl(current.sourceUrl,{method:'HEAD',redirect:'manual',signal:requestSignal,headers:{accept:'text/html'},credentials:'omit'});}
+  catch{checkActive(signal);throw shareFailure(requestSignal.aborted?'The platform request timed out.':'The platform could not be reached (network error).');}
+  checkActive(signal);const status=response.status;
+  if(![301,302,303,307,308].includes(status)){
+   const safeStatus=Number.isInteger(status)&&status>=100&&status<=599?' (HTTP '+status+')':'';
+   throw shareFailure('The platform returned a non-redirect response'+safeStatus+'.');
+  }
+  const location=response.headers?.get('location');
+  if(!location)throw shareFailure('The redirect was missing a destination.');
+  let next;try{checkPathText(location);next=parsePlayerInput(new URL(location,current.sourceUrl).href);}
+  catch{throw shareFailure('The destination was not an eligible public video or share URL.');}
+  if(next.provider!==requested.provider)throw shareFailure('The redirect pointed to a different provider.');
   if(!next.shareLink)return {...next,resolvedFrom:requested.sourceUrl};
+  if(visited.has(next.sourceUrl))throw shareFailure('A redirect loop was detected.');
   current=next;
  }
- throw Error('This share link did not redirect to an eligible public video URL. Copy the complete video link; private or login-only content is not supported.');
+ throw shareFailure('The redirect limit was reached.');
 }
 // Decode a bounded response body, including the post-decompression byte count.
 // Provider markup is only inspected for eligibility and is never returned.

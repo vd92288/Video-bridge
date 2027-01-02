@@ -1,5 +1,5 @@
-import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES} from './rebuild-limits.js?v=1.5.88';
-import {verifySourceHash} from './frame-core.js?v=1.5.88';
+import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES} from './rebuild-limits.js?v=1.5.89';
+import {verifySourceHash} from './frame-core.js?v=1.5.89';
 export function validateCopyHeaders(resp,expectedMime="video/mp4",maxBytes=SOCIAL_REBUILD_BYTES){
  if(resp.status===429)throw Error('Publisher is limiting requests. Try later; no automatic retry.');
  if(!resp.ok||String(resp.headers.get('content-type')||'').split(';')[0]!==expectedMime)throw Error('Could not obtain eligible publisher video.');

@@ -1,6 +1,6 @@
-const VERSION='1.5.88';
+const VERSION='1.5.89';
 const CACHE='video-bridge-shell-v'+VERSION;
-const ASSETS=['/','/style.css?v=1.5.88','/app.js?v=1.5.88','/watch-entry.js?v=1.5.88','/usgs-link.js?v=1.5.88','/public-embed.js?v=1.5.88','/frame-core.js?v=1.5.88','/youtube-evidence.js?v=1.5.88','/youtube-source.js?v=1.5.88','/review-state.js?v=1.5.88','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
+const ASSETS=['/','/style.css?v=1.5.89','/app.js?v=1.5.89','/watch-entry.js?v=1.5.89','/usgs-link.js?v=1.5.89','/public-embed.js?v=1.5.89','/frame-core.js?v=1.5.89','/youtube-evidence.js?v=1.5.89','/youtube-source.js?v=1.5.89','/review-state.js?v=1.5.89','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  await cache.addAll(ASSETS.map(asset=>new Request(asset,{cache:'reload'})));
