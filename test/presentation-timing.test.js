@@ -19,3 +19,13 @@ test('missing, duplicate and discontinuous packets, duration discrepancies and m
  assert.throws(()=>validatePresentation(m,1.01,frames),/timeline is ambiguous/);
  assert.throws(()=>readMovieTimeline(new Uint8Array(24)),/timeline is ambiguous/);
 });
+
+test('longer publisher presentation is allowed only under its 45-second limit',()=>{
+ const bytes=file(30000,982000);
+ assert.throws(()=>readMovieTimeline(bytes,30),/30-second rebuild limit/);
+ const movie=readMovieTimeline(bytes,45);
+ assert.equal(movie.seconds,982/30);
+ assert.ok(Math.abs(validatePresentation(movie,982/30,timeline(982,1/30))-982/30)<1e-8);
+ assert.throws(()=>readMovieTimeline(file(1000,46000),45),/45-second rebuild limit/);
+ assert.throws(()=>readMovieTimeline(bytes,60),/timeline is ambiguous/);
+});

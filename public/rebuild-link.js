@@ -1,11 +1,11 @@
-import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.81';
-import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.81';
-import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.81';
-import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.81';
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.81';
-import {parsePublicEmbed} from './public-embed.js?v=1.5.81';
-import {readVerifiedCopy} from './verified-copy.js?v=1.5.81';
-export const LIMITS=Object.freeze({bytes:15_000_000,output:25_000_000,seconds:30,frames:1800,pixels:1920*1080});
+import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.82';
+import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.82';
+import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.82';
+import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.82';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.82';
+import {parsePublicEmbed} from './public-embed.js?v=1.5.82';
+import {readVerifiedCopy} from './verified-copy.js?v=1.5.82';
+export const LIMITS=Object.freeze({bytes:15_000_000,output:25_000_000,seconds:45,socialSeconds:30,frames:1800,pixels:1920*1080});
 export function rebuildSource(raw){
  const registered=approvedOriginalDestination(raw);
  if(registered){const original=ORIGINALS[new URLSearchParams(registered.split('?')[1]).get('source')];return {original,label:original.title};}
@@ -17,8 +17,8 @@ export function rebuildSource(raw){
  }
  return {page,label:page};
 }
-export function validateGeometry(width,height,duration){
- if(!Number.isInteger(width)||!Number.isInteger(height)||width<2||height<2||width%2||height%2||width*height>LIMITS.pixels||width>1920||height>1920||!Number.isFinite(duration)||duration<=0||duration>LIMITS.seconds)throw Error('Rebuild supports up to 30 seconds and 1080p-sized even dimensions.');
+export function validateGeometry(width,height,duration,maxSeconds=LIMITS.seconds){
+ if(!Number.isInteger(width)||!Number.isInteger(height)||width<2||height<2||width%2||height%2||width*height>LIMITS.pixels||width>1920||height>1920||!Number.isFinite(duration)||duration<=0||duration>maxSeconds)throw Error('Rebuild supports up to '+maxSeconds+' seconds and 1080p-sized even dimensions.');
 }
 export function validateTiming(expected,time,duration,prior){
  if(!expected||!Number.isFinite(time)||!Number.isFinite(duration)||duration<=0||time<=prior||Math.abs(time-expected.time)>Math.min(.001,expected.duration/4)||Math.abs(duration-expected.duration)>Math.min(.001,expected.duration/4))throw Error('Rebuilt frame timing differs from source.');
@@ -71,7 +71,7 @@ export async function fetchRebuildSource(raw,signal,variant=''){
  if(!resp.ok){let error='Publisher file is not eligible for reconstruction.';try{error=(await resp.json()).error||error;}catch{}throw Error(error);}
  return {...await readVerifiedCopy(resp),label:source.label};
 }
-export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{},metadata=null){
+export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{},metadata=null,maxSeconds=LIMITS.socialSeconds){
  if(!(bytes instanceof Uint8Array)||bytes.length<24||bytes.length>LIMITS.bytes)throw Error('Invalid or oversized source file.');
  const check=()=>{if(signal?.aborted)throw Error('Rebuild cancelled.');};
  const {Input,BufferSource,MP4,WEBM,VideoSampleSink,EncodedPacketSink,CanvasSource,Output,BufferTarget,Mp4OutputFormat,WebMOutputFormat,canEncodeVideo}=lib;
@@ -81,7 +81,8 @@ export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{},met
   const videos=await input.getVideoTracks(),audio=await input.getAudioTracks();
   if(videos.length!==1||audio.length!==0)throw Error('Only verified silent single-video-track sources are supported.');
   const track=videos[0],width=await track.getDisplayWidth(),height=await track.getDisplayHeight(),duration=await input.computeDuration();
-  const movie=readMovieTimeline(bytes);validateGeometry(width,height,movie.seconds);
+  if(![LIMITS.socialSeconds,LIMITS.seconds].includes(maxSeconds))throw Error('Invalid rebuild duration limit.');
+  const movie=readMovieTimeline(bytes,maxSeconds);validateGeometry(width,height,movie.seconds,maxSeconds);
   const packetTimes=[];for await(const packet of new EncodedPacketSink(track).packets()){
    check();if(packetTimes.length>=LIMITS.frames)throw Error('Too many source frames. No video created.');
    packetTimes.push({time:packet.timestamp,duration:packet.duration});
@@ -108,7 +109,7 @@ export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{},met
     check();if(times.length>=LIMITS.frames||sample.displayWidth!==width||sample.displayHeight!==height||!Number.isFinite(sample.timestamp)||sample.timestamp<=last||!Number.isFinite(sample.duration)||sample.duration<=0)throw Error('Invalid or excessive source frames.');
     first??=sample.timestamp;const time=sample.timestamp-first;end=time+sample.duration;
     validateTiming(packetTimes[times.length],sample.timestamp,sample.duration,last);
-    if(end>LIMITS.seconds+.06)throw Error('Source exceeds duration limit.');
+    if(end>maxSeconds+.002)throw Error('Source exceeds duration limit.');
     sample.draw(ctx,0,0,width,height);const colors=snapshot();await source.add(time,sample.duration);
     times.push({time,duration:sample.duration,colors});last=sample.timestamp;
     if(times.length%10===0)onProgress('Rebuilt '+times.length+' source frames…');
@@ -124,7 +125,7 @@ export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{},met
    try{check();initial??=sample.timestamp;const time=sample.timestamp-initial;validateTiming(times[count],time,sample.duration,prior);sample.draw(ctx,0,0,width,height);const visual=compareFrame(times[count].colors,snapshot());meanTotal+=visual.mean;peak=Math.max(peak,visual.peak);prior=time;count++;if(count%10===0)onProgress('Checking picture and timing: '+count+' of '+times.length+' frames…');}finally{sample.close();}
   }
   const outputDuration=await verification.computeDuration();
-  if(count!==times.length||!Number.isFinite(outputDuration)||Math.abs(outputDuration-end)>.001||Math.abs(initial||0)>.001||(mime==='video/mp4'&&Math.abs(readMovieTimeline(new Uint8Array(buf)).seconds-end)>.002))throw Error('Rebuilt video failed frame-count or duration verification.');
+  if(count!==times.length||!Number.isFinite(outputDuration)||Math.abs(outputDuration-end)>.001||Math.abs(initial||0)>.001||(mime==='video/mp4'&&Math.abs(readMovieTimeline(new Uint8Array(buf),maxSeconds).seconds-end)>.002))throw Error('Rebuilt video failed frame-count or duration verification.');
   check();return {blob:new Blob([buf],{type:mime}),width,height,duration:outputDuration,frames:count,codec,visual:{mean:meanTotal/count,peak}};
  }finally{
   if(abort)signal?.removeEventListener('abort',abort);input?.dispose();verification?.dispose();if(output?.state==='started')await output.cancel().catch(()=>{});
@@ -144,7 +145,7 @@ if(typeof document!=='undefined'&&document.getElementById('linkRebuildForm')){
    const raw=field.value,variant=choice.value;const info=await inspectRebuildSource(raw,controller.signal,variant);
    if(info.choices){choice.replaceChildren(new Option('Select publisher version',''),...info.choices.map(c=>new Option(c.label,c.id)));choiceBox.hidden=false;status.textContent='Choose a publisher rendition and press Rebuild video again.';return;}
    const [{bytes,kind,publisher},lib]=await Promise.all([fetchRebuildSource(raw,controller.signal,variant),import('/mediabunny-1.66.8.js')]);if(info.social&&kind!==info.kind)throw Error('Creator source provenance changed during verification.');if(!info.social&&bytes.length!==info.size)throw Error('Publisher source length changed during verification.');
-   const result=await rebuildBytes(bytes,lib,canvas,controller.signal,message=>{status.textContent=message;},publisher);
+   const result=await rebuildBytes(bytes,lib,canvas,controller.signal,message=>{status.textContent=message;},publisher,info.social?LIMITS.socialSeconds:LIMITS.seconds);
    if(controller.signal.aborted)throw Error('Rebuild cancelled.');
    objectUrl=URL.createObjectURL(result.blob);preview.src=objectUrl;save.href=objectUrl;save.download='VideoBridge-rebuilt.'+(result.blob.type==='video/mp4'?'mp4':'webm');
    $('linkRebuildDetails').textContent=result.frames+' frames · '+result.width+' × '+result.height+' · '+result.duration.toFixed(2)+' seconds · '+(result.blob.size/1e6).toFixed(2)+' MB · '+result.codec.toUpperCase()+' · silent · every frame passed sampled color and timing checks'+(kind==='registered'?' · creator-registered original; visual match to embed not independently verified':kind==='official'?' · creator-authorized platform source':kind==='publisher-parallel'?' · publisher-provided file; YouTube rendition not independently compared':'');

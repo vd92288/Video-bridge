@@ -15,7 +15,7 @@ function boxes(bytes,start,end){
  }
  return out;
 }
-export function readMovieTimeline(bytes){
+export function readMovieTimeline(bytes,maxSeconds=30){
  if(!(bytes instanceof Uint8Array)||bytes.length<24)fail();
  const outer=boxes(bytes,0,bytes.length);
  const movies=outer.filter(x=>x.type==='moov');
@@ -28,7 +28,8 @@ export function readMovieTimeline(bytes){
  else if(version===1&&end-start>=32){scale=v.getUint32(start+20);const big=v.getBigUint64(start+24);if(big>BigInt(Number.MAX_SAFE_INTEGER))fail();ticks=Number(big);}
  else fail();
  const seconds=ticks/scale;
- if(!scale||!ticks||!Number.isFinite(seconds)||seconds<=0||seconds>30.002)fail();
+ if(!scale||!ticks||!Number.isFinite(seconds)||seconds<=0||![30,45].includes(maxSeconds))fail();
+ if(seconds>maxSeconds+.002)throw Error('Video exceeds the '+maxSeconds+'-second rebuild limit. No video created.');
  return {seconds,tolerance:Math.min(.002,1/scale+.00005)};
 }
 export function validatePresentation(movie,decoderDuration,times){

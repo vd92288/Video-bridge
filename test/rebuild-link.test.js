@@ -8,8 +8,8 @@ test('link reconstruction recognizes four pinned sources and eligible publisher 
  for(const url of ['https://tiktok.com/@test/video/123','https://example.com/video.mp4','http://www.usgs.gov/media/videos/test'])assert.throws(()=>rebuildSource(url));
 });
 test('bounds reject oversized, unsupported or indefinite video',()=>{
- validateGeometry(1920,1080,30);validateGeometry(720,1280,2);
- for(const args of [[1921,1080,2],[1920,1080,31],[1280,720,Infinity],[0,720,4],[1081,720,3],[1920,1920,2]])assert.throws(()=>validateGeometry(...args));
+ validateGeometry(1920,1080,30);validateGeometry(720,1280,2);validateGeometry(1584,848,45);assert.throws(()=>validateGeometry(1584,848,31,30));
+ for(const args of [[1921,1080,2],[1920,1080,46],[1280,720,Infinity],[0,720,4],[1081,720,3],[1920,1920,2]])assert.throws(()=>validateGeometry(...args));
 });
 test('verification rejects duplicated, extra and shifted frames',()=>{
  validateTiming({time:1,duration:.033},1.001,.033,.96);
