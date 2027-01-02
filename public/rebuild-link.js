@@ -1,15 +1,15 @@
-import {rebuildResources} from './rebuild-resources.js?v=1.5.96';
-import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES,PUBLISHER_REBUILD_SECONDS} from './rebuild-limits.js?v=1.5.96';
-import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.96';
-import {readWebmTimeline,compareWebmPackets} from './webm-timing.js?v=1.5.96';
-import {canonicalCommonsPage} from './commons-link.js?v=1.5.96';
-import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.96';
-import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.96';
-import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.96';
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.96';
-import {inspectRebuildLinkPrefill,rebuildLinkPath} from './rebuild-entry.js?v=1.5.96';
-import {parsePublicEmbed,parsePlayerInput} from './public-embed.js?v=1.5.96';
-import {readVerifiedCopy,verifyPublisherSha1} from './verified-copy.js?v=1.5.96';
+import {rebuildResources} from './rebuild-resources.js?v=1.5.97';
+import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES,PUBLISHER_REBUILD_SECONDS} from './rebuild-limits.js?v=1.5.97';
+import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.97';
+import {readWebmTimeline,compareWebmPackets} from './webm-timing.js?v=1.5.97';
+import {canonicalCommonsPage} from './commons-link.js?v=1.5.97';
+import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.97';
+import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.97';
+import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.97';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.97';
+import {inspectRebuildLinkPrefill,rebuildLinkPath} from './rebuild-entry.js?v=1.5.97';
+import {parsePublicEmbed,parsePlayerInput} from './public-embed.js?v=1.5.97';
+import {readVerifiedCopy,verifyPublisherSha1} from './verified-copy.js?v=1.5.97';
 export const LIMITS=Object.freeze({bytes:PUBLISHER_REBUILD_BYTES,socialBytes:SOCIAL_REBUILD_BYTES,output:25_000_000,seconds:PUBLISHER_REBUILD_SECONDS,socialSeconds:30,frames:1800,pixels:1920*1080});
 export const REBUILD_EXAMPLES=Object.freeze({youtube:'https://youtu.be/hPDyMO1wiPE','youtube-portrait':'https://youtu.be/jS9889YfsPs',publisher:'https://www.usgs.gov/media/videos/sf-bay-delta-shoreline'});
 export function rebuildExample(search){

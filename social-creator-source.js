@@ -28,19 +28,27 @@ function settings(env){
 // A creator can supply an independently hosted original, registered by the
 // deployment administrator with its exact checksum. This does not extract
 // media from a platform or certify that the embed depicts identical frames.
+const plainObject=value=>value!==null&&typeof value==='object'&&Object.getPrototypeOf(value)===Object.prototype;
 function registeredCreatorSource(post,env){
- let registry;try{registry=JSON.parse(env.SOCIAL_REBUILD_SOURCES||'{}');}catch{return null;}
- const provider=registry&&Object.hasOwn(registry,post.provider)?registry[post.provider]:null;
- const record=provider&&Object.hasOwn(provider,post.id)?provider[post.id]:null;
- if(!record||typeof record.url!=='string'||!(/^[a-f0-9]{64}$/.test(record.sha256||'')))return null;
- let u;try{u=new URL(record.url);}catch{return null;}
- if(u.protocol!=='https:'||u.username||u.password||u.port||u.hash||u.search||!u.pathname.toLowerCase().endsWith('.mp4')||u.href.length>2048)return null;
+ // Distinguish absent from malformed. A broken independent-source setup must
+ // never silently switch to an official API (which may cost money or return a
+ // different rendition). Only an intentional absence can use that path.
+ const invalid={state:'invalid'},missing={state:'missing'};
+ let registry;try{registry=JSON.parse(env.SOCIAL_REBUILD_SOURCES||'{}');}catch{return invalid;}
+ if(!plainObject(registry)||Object.keys(registry).some(k=>!providers.has(k)||!plainObject(registry[k])))return invalid;
+ if(!Object.hasOwn(registry,post.provider))return missing;
+ const provider=registry[post.provider];
+ if(!Object.hasOwn(provider,post.id))return missing;
+ const record=provider[post.id];
+ if(!plainObject(record)||typeof record.url!=='string'||typeof record.sha256!=='string'||!(/^[a-f0-9]{64}$/.test(record.sha256)))return invalid;
+ let u;try{u=new URL(record.url);}catch{return invalid;}
+ if(u.protocol!=='https:'||u.username||u.password||u.port||u.hash||u.search||!u.pathname.toLowerCase().endsWith('.mp4')||u.href.length>2048)return invalid;
  const hosts=(env.SOCIAL_REBUILD_SOURCE_HOSTS||'').split(',').map(s=>s.trim().toLowerCase());
  // Registration cannot be used as a way to copy directly from a social
  // platform CDN or other arbitrary unapproved host.
  const blocked=['youtube.com','youtu.be','googlevideo.com','googleusercontent.com','ytimg.com','tiktok.com','tiktokcdn.com','tiktokv.com','byteoversea.com','facebook.com','fbcdn.net','fb.watch','instagram.com','cdninstagram.com','x.com','twitter.com','twimg.com'];
- if(!hosts.includes(u.hostname)||blocked.some(h=>u.hostname===h||u.hostname.endsWith('.'+h))||!(/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(u.hostname))||/^\d+\.\d+\.\d+\.\d+$/.test(u.hostname))return null;
- return {source:u.href,page:post.page,provider:'Registered creator source',credit:'Administrator-registered creator file',sha256:record.sha256,kind:'registered'};
+ if(!hosts.includes(u.hostname)||blocked.some(h=>u.hostname===h||u.hostname.endsWith('.'+h))||!(/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(u.hostname))||/^\d+\.\d+\.\d+\.\d+$/.test(u.hostname))return invalid;
+ return {state:'valid',identity:{source:u.href,page:post.page,provider:'Registered creator source',credit:'Administrator-registered creator file',sha256:record.sha256,kind:'registered'}};
 }
 // Bind the explicit readiness check to one exact independently reviewed source.
 // This is an opaque revision identifier, never a credential or permission grant.
@@ -52,8 +60,9 @@ export function socialEligibility(post,env=process.env){
  if(publisher)return {ready:true,kind:publisher.kind,version:sourceVersion(post,publisher),reason:'A reviewed NASA publisher file is associated with this YouTube ID. The YouTube player is not the media source.',publisherPage:publisher.page,credit:publisher.credit};
  const approved=settings(env)[post.provider];
  const creatorApproved=Array.isArray(approved)&&approved.includes(post.id);
- const registered=creatorApproved?registeredCreatorSource(post,env):null;
- if(registered)return {ready:true,kind:'registered',version:sourceVersion(post,registered),reason:'A creator-registered, checksum-pinned file is available. Matching the social player visually is not independently verified.'};
+ const registered=creatorApproved?registeredCreatorSource(post,env):{state:'missing'};
+ if(registered.state==='invalid')return {ready:false,reason:'The registered creator source configuration is invalid. No platform lookup or download was made. Ask the administrator to review the exact source registration.'};
+ if(registered.state==='valid')return {ready:true,kind:'registered',version:sourceVersion(post,registered.identity),reason:'A creator-registered, checksum-pinned file is available. Matching the social player visually is not independently verified.'};
  if(post.provider==='youtube'||post.provider==='tiktok')return {ready:false,reason:'This platform provides embedded playback or metadata, not an authorized downloadable source in this integration. A creator-registered original is required.'};
  if(!creatorApproved)return {ready:false,reason:'This exact post has not been approved for creator-authorized reconstruction.'};
  if(post.provider==='x'){
@@ -103,7 +112,7 @@ export function parseFacebookCreatorMedia(data,post,pageId){
 export async function resolveCreatorMedia(post,env,fetchImpl=fetch,signal=AbortSignal.timeout(25000)){
  const gate=socialEligibility(post,env);if(!gate.ready)throw Error(gate.reason);
  if(gate.kind==='publisher-parallel')return publisherSocialAlias(post);
- if(gate.kind==='registered')return registeredCreatorSource(post,env);
+ if(gate.kind==='registered'){const current=registeredCreatorSource(post,env);if(current.state!=='valid'||sourceVersion(post,current.identity)!==gate.version)throw Error('Creator source version changed. Check the link again.');return current.identity;}
  if(post.provider==='x'){
   const endpoint=new URL('https://api.x.com/2/tweets/'+post.id);
   endpoint.searchParams.set('expansions','attachments.media_keys,author_id');

@@ -1,0 +1,37 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {socialPost,socialEligibility,resolveCreatorMedia,fetchCreatorRebuild} from '../social-creator-source.js';
+import {server} from '../server.js';
+const fb=socialPost('https://www.facebook.com/reel/1234567890/');
+const x=socialPost('https://x.com/fixture/status/1234567890');
+const approved=JSON.stringify({facebook:[fb.id],x:[x.id]});
+const official={SOCIAL_REBUILD_APPROVED:approved,FACEBOOK_PAGE_ACCESS_TOKEN:'fixture-not-real',FACEBOOK_REBUILD_PAGE_ID:'12345678',FACEBOOK_GRAPH_VERSION:'v27.0',X_BEARER_TOKEN:'fixture-not-real',X_REBUILD_CREATOR_ID:'12345678',SOCIAL_REBUILD_ENABLE_X:'true',SOCIAL_REBUILD_X_DAILY_MAX:'2',SOCIAL_REBUILD_SOURCE_HOSTS:'creator.example.test'};
+const entry={url:'https://creator.example.test/original.mp4',sha256:'a'.repeat(64)};
+const no=()=>assert.fail('No provider or upstream request is permitted');
+const env=(post,record)=>({...official,SOCIAL_REBUILD_SOURCES:JSON.stringify({[post.provider]:{[post.id]:record}})});
+const invalid=async(post,config)=>{
+ const gate=socialEligibility(post,config);assert.equal(gate.ready,false);assert.equal(gate.version,undefined);assert.match(gate.reason,/configuration is invalid.*No platform lookup/);assert.doesNotMatch(JSON.stringify(gate),/fixture-not-real|creator.example.test/);
+ await assert.rejects(resolveCreatorMedia(post,config,no),/configuration is invalid/);
+ await assert.rejects(fetchCreatorRebuild(post,config,no,AbortSignal.timeout(1000),no,no),/configuration is invalid/);
+};
+test('malformed JSON blocks potentially paid X fallback',async()=>invalid(x,{...official,SOCIAL_REBUILD_SOURCES:'{'}));
+test('JSON null is an invalid registry rather than an intentional absence',async()=>invalid(fb,{...official,SOCIAL_REBUILD_SOURCES:'null'}));
+test('array and primitive registry do not allow official fallback',async()=>{for(const raw of ['[]','true','42','"fixture"'])await invalid(x,{...official,SOCIAL_REBUILD_SOURCES:raw});});
+test('misspelled provider registry key fails closed rather than charging X',async()=>invalid(x,{...official,SOCIAL_REBUILD_SOURCES:JSON.stringify({twitter:{[x.id]:entry}})}));
+test('invalid provider object shape does not allow Facebook fallback',async()=>{for(const v of [null,[],1,'fixture'])await invalid(fb,{...official,SOCIAL_REBUILD_SOURCES:JSON.stringify({facebook:v})});});
+test('explicit null exact post record fails closed',async()=>invalid(fb,env(fb,null)));
+test('missing creator checksum fails closed on X',async()=>invalid(x,env(x,{url:entry.url})));
+test('array digest is rejected rather than coerced to a valid string',async()=>invalid(fb,env(fb,{...entry,sha256:[entry.sha256]})));
+test('malformed creator URL or non-HTTPS never falls back to official lookup',async()=>{for(const url of ['not a URL','http://creator.example.test/original.mp4'])await invalid(x,env(x,{...entry,url}));});
+test('creator URL containing credentials, port, query or fragment fails closed',async()=>{for(const url of ['https://user@creator.example.test/original.mp4','https://creator.example.test:444/original.mp4','https://creator.example.test/original.mp4?q=secret','https://creator.example.test/original.mp4#anchor'])await invalid(fb,env(fb,{...entry,url}));});
+test('direct social CDN cannot silently switch to official API',async()=>invalid(x,{...env(x,{...entry,url:'https://video.twimg.com/test.mp4'}),SOCIAL_REBUILD_SOURCE_HOSTS:'video.twimg.com'}));
+test('valid independent source with unapproved current host cannot fall back',async()=>invalid(fb,{...env(fb,entry),SOCIAL_REBUILD_SOURCE_HOSTS:'wrong.example.test'}));
+test('valid registration retains stable checked revision and independent identity',async()=>{const c=env(x,entry),g=socialEligibility(x,c);assert.equal(g.kind,'registered');assert.match(g.version,/^[a-f0-9]{64}$/);assert.equal((await resolveCreatorMedia(x,c,no)).source,entry.url);});
+test('intentional missing registry remains compatible with separately authorized official sources',()=>{for(const raw of [undefined,'{}',JSON.stringify({facebook:{'99999999':entry}})]){const c={...official,SOCIAL_REBUILD_SOURCES:raw};assert.equal(socialEligibility(x,c).kind,'official');assert.equal(socialEligibility(fb,c).kind,'official');}});
+test('unapproved source remains denied and reviewed publisher unaffected by broken optional registry',()=>{const c={...official,SOCIAL_REBUILD_APPROVED:'{}',SOCIAL_REBUILD_SOURCES:'{'};assert.equal(socialEligibility(x,c).ready,false);assert.equal(socialEligibility(socialPost('https://youtu.be/hPDyMO1wiPE'),c).kind,'publisher-parallel');});
+test('actual isolated HTTP status and transfer fail closed for invalid explicit source registration',async t=>{
+ const c=env(x,{...entry,sha256:'invalid'}),saved=Object.fromEntries(Object.keys(c).map(k=>[k,process.env[k]]));Object.assign(process.env,c);
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(async()=>{for(const[k,v]of Object.entries(saved)){if(v===undefined)delete process.env[k];else process.env[k]=v;}await new Promise(r=>server.close(r));});
+ const b='http://127.0.0.1:'+server.address().port,gate=await(await fetch(b+'/api/social-rebuild-status?'+new URLSearchParams({url:x.page}))).json();assert.equal(gate.ready,false);
+ const r=await fetch(b+'/api/social-rebuild-source',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:x.page})});assert.equal(r.status,403);assert.match((await r.json()).error,/configuration is invalid/);
+});
