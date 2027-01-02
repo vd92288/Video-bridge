@@ -1,11 +1,6 @@
-import {canonicalCommonsPage} from './commons-link.js?v=1.5.90';
-import {readVerifiedCopy} from './verified-copy.js?v=1.5.90';
-export async function verifyPublisherSha1(bytes,expected){
- if(!/^[a-f0-9]{40}$/.test(expected||''))throw Error('Publisher checksum unavailable.');
- const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
- if(hash!==expected)throw Error('Publisher checksum mismatch. No copy made.');
- return hash;
-}
+import {canonicalCommonsPage} from './commons-link.js?v=1.5.91';
+import {readVerifiedCopy,verifyPublisherSha1} from './verified-copy.js?v=1.5.91';
+export {verifyPublisherSha1};
 if(typeof document!=='undefined'&&document.getElementById('commonsLoad')){
  const $=id=>document.getElementById(id);
  const values=new URLSearchParams(location.search).getAll('source'),page=values.length===1?canonicalCommonsPage(values[0]):null;

@@ -1,5 +1,5 @@
-import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES} from './rebuild-limits.js?v=1.5.90';
-import {verifySourceHash} from './frame-core.js?v=1.5.90';
+import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES} from './rebuild-limits.js?v=1.5.91';
+import {verifySourceHash} from './frame-core.js?v=1.5.91';
 export function validateCopyHeaders(resp,expectedMime="video/mp4",maxBytes=SOCIAL_REBUILD_BYTES){
  if(resp.status===429)throw Error('Publisher is limiting requests. Try later; no automatic retry.');
  if(!resp.ok||String(resp.headers.get('content-type')||'').split(';')[0]!==expectedMime)throw Error('Could not obtain eligible publisher video.');
@@ -19,4 +19,11 @@ export async function readVerifiedCopy(resp,expectedMime="video/mp4",maxBytes=SO
  finally{reader.releaseLock();}
  if(received!==size)throw Error('Incomplete verified copy. No download created.');
  await verifySourceHash(bytes,sha);return {bytes,sha};
+}
+
+export async function verifyPublisherSha1(bytes,expected){
+ if(!/^[a-f0-9]{40}$/.test(expected||''))throw Error('Publisher checksum unavailable.');
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+ if(hash!==expected)throw Error('Publisher checksum mismatch. No copy made.');
+ return hash;
 }

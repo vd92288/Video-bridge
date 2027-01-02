@@ -1,11 +1,13 @@
-import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES,PUBLISHER_REBUILD_SECONDS} from './rebuild-limits.js?v=1.5.90';
-import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.90';
-import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.90';
-import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.90';
-import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.90';
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.90';
-import {parsePublicEmbed,parsePlayerInput} from './public-embed.js?v=1.5.90';
-import {readVerifiedCopy} from './verified-copy.js?v=1.5.90';
+import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES,PUBLISHER_REBUILD_SECONDS} from './rebuild-limits.js?v=1.5.91';
+import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.91';
+import {readWebmTimeline,compareWebmPackets} from './webm-timing.js?v=1.5.91';
+import {canonicalCommonsPage} from './commons-link.js?v=1.5.91';
+import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.91';
+import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.91';
+import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.91';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.91';
+import {parsePublicEmbed,parsePlayerInput} from './public-embed.js?v=1.5.91';
+import {readVerifiedCopy,verifyPublisherSha1} from './verified-copy.js?v=1.5.91';
 export const LIMITS=Object.freeze({bytes:PUBLISHER_REBUILD_BYTES,socialBytes:SOCIAL_REBUILD_BYTES,output:25_000_000,seconds:PUBLISHER_REBUILD_SECONDS,socialSeconds:30,frames:1800,pixels:1920*1080});
 export const REBUILD_EXAMPLES=Object.freeze({youtube:'https://youtu.be/hPDyMO1wiPE','youtube-portrait':'https://youtu.be/jS9889YfsPs',publisher:'https://www.usgs.gov/media/videos/sf-bay-delta-shoreline'});
 export function rebuildExample(search){
@@ -34,12 +36,14 @@ export function rebuildEligibilityHint(raw){
   if(source.social&&publisherSocialAlias(source.social))return 'Reviewed YouTube example. Rebuild uses the publisher’s separately available video, not the YouTube player.';
   if(source.social?.provider==='youtube')return 'This YouTube link is not a reviewed example. A separate creator-authorized video file is needed; most YouTube links will not produce a download.';
   if(source.social)return 'A separate creator-authorized source is needed for this social link. Watching and downloading are different.';
+  if(source.commons)return 'Commons file page entered. Only explicitly silent creator-uploaded CC0 videos with verified timing can be rebuilt.';
   return 'Publisher link entered. Press Rebuild video to check it.';
  }catch{return 'This link is not a supported source format. Try an eligible publisher link or the reviewed example.';}
 }
 export function rebuildSource(raw){
  const registered=approvedOriginalDestination(raw);
  if(registered){const original=ORIGINALS[new URLSearchParams(registered.split('?')[1]).get('source')];return {original,label:original.title};}
+ const commons=canonicalCommonsPage(raw);if(commons)return {commons,label:commons};
  const page=canonicalPublisherPage(raw);
  if(!page){
   let social;try{social=parsePublicEmbed(raw);}catch{}
@@ -57,6 +61,9 @@ export function validateTiming(expected,time,duration,prior){
 export async function inspectRebuildSource(raw,signal,variant=''){
  const source=rebuildSource(raw);
  if(source.original)return {size:source.original.bytes};
+ // The existing server route checks license, bounded silent header and both
+ // checksums in a single operation. Do not claim readiness before it returns.
+ if(source.commons){if(variant)throw Error('Unexpected Commons rendition.');return {commons:true,kind:'commons-verified'};}
  if(source.social){
   const response=await fetch('/api/social-rebuild-status?'+new URLSearchParams({url:source.social.sourceUrl}),{signal,cache:'no-store'});
   const gate=await response.json();
@@ -86,6 +93,15 @@ export async function inspectRebuildSource(raw,signal,variant=''){
 export async function fetchRebuildSource(raw,signal,variant='',info=null){
  const source=rebuildSource(raw);
  if(source.original)return {bytes:await fetchOriginalBounded(source.original,signal),label:source.label};
+ if(source.commons){
+  if(variant||info?.commons!==true||info.kind!=='commons-verified')throw Error('Commons source was not selected for verification.');
+  const response=await fetch('/api/commons-original?'+new URLSearchParams({source:source.commons}),{signal,cache:'no-store'});
+  if(!response.ok){let message='Commons source could not be verified.';try{message=(await response.json()).error||message;}catch{}throw Error(message);}
+  const credit=response.headers.get('x-video-credit'),license=response.headers.get('x-video-license');
+  if(!credit||credit.length>120||license!=='CC0 1.0')throw Error('Commons creator credit or permission not verified.');
+  const copy=await readVerifiedCopy(response,'video/webm');await verifyPublisherSha1(copy.bytes,response.headers.get('x-publisher-sha1'));
+  return {...copy,label:source.label,kind:'commons-verified',publisher:{title:source.commons.split(':').at(-1).replace(/_/g,' '),credit,page:source.commons,policy:'https://creativecommons.org/publicdomain/zero/1.0/'}};
+ }
  if(source.social){
   const resp=await fetch('/api/social-rebuild-source',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:source.social.sourceUrl}),signal,cache:'no-store'});
   if(!resp.ok){let reason='Creator source unavailable.';try{reason=(await resp.json()).error||reason;}catch{}throw Error(reason);}
@@ -125,24 +141,27 @@ export function validateEncodedOutput(buf,encoded,expected){
 export function enforceOutputBudget(bytes){
  if(bytes>LIMITS.output)throw Error('Encoded frames exceeded the 25 MB output limit. No download created.');
 }
-export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{},metadata=null,maxSeconds=LIMITS.socialSeconds){
+export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{},metadata=null,maxSeconds=LIMITS.socialSeconds,sourceFormat='mp4'){
  if(!(bytes instanceof Uint8Array)||bytes.length<24||bytes.length>(maxSeconds===LIMITS.seconds?LIMITS.bytes:LIMITS.socialBytes))throw Error('Invalid or oversized source file.');
  const check=()=>{if(signal?.aborted)throw Error('Rebuild cancelled.');};
  const {Input,BufferSource,MP4,WEBM,VideoSampleSink,EncodedPacketSink,CanvasSource,Output,BufferTarget,Mp4OutputFormat,WebMOutputFormat,canEncodeVideo}=lib;
  let input,verification,output,abort;
  try{
-  check();input=new Input({source:new BufferSource(bytes),formats:[MP4]});
+  check();if(!['mp4','webm'].includes(sourceFormat))throw Error('Unverified source container.');
+  input=new Input({source:new BufferSource(bytes),formats:sourceFormat==='webm'?[WEBM]:[MP4]});
   const videos=await input.getVideoTracks(),audio=await input.getAudioTracks();
   if(videos.length!==1||audio.length!==0)throw Error('Only verified silent single-video-track sources are supported.');
   const track=videos[0],width=await track.getDisplayWidth(),height=await track.getDisplayHeight(),duration=await input.computeDuration();
   if(![LIMITS.socialSeconds,LIMITS.seconds].includes(maxSeconds))throw Error('Invalid rebuild duration limit.');
-  const movie=readMovieTimeline(bytes,maxSeconds);validateGeometry(width,height,movie.seconds,maxSeconds);
+  const movie=sourceFormat==='webm'?readWebmTimeline(bytes,maxSeconds):readMovieTimeline(bytes,maxSeconds);
+  if(sourceFormat==='webm'&&(movie.width!==width||movie.height!==height))throw Error('WebM display dimensions differ from verified header.');
+  validateGeometry(width,height,movie.seconds,maxSeconds);
   const packetTimes=[];for await(const packet of new EncodedPacketSink(track).packets()){
    check();if(packetTimes.length>=LIMITS.frames)throw Error('Too many source frames. No video created.');
    packetTimes.push({time:packet.timestamp,duration:packet.duration});
   }
   packetTimes.sort((a,b)=>a.time-b.time);
-  const sourceEnd=validatePresentation(movie,duration,packetTimes);
+  const sourceEnd=sourceFormat==='webm'?compareWebmPackets(movie,packetTimes,duration):validatePresentation(movie,duration,packetTimes);
   if(!await track.canDecode())throw Error('Source cannot be decoded on this device.');check();
   const bitrate=Math.min(6_000_000,Math.max(1_000_000,Math.round(width*height*4)));
   const rate=sourceRatePlan(packetTimes,sourceEnd);
@@ -155,7 +174,7 @@ export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{},met
   const target=new BufferTarget();output=new Output({format,target});let encoded=0,encodedBytes=0;
   const source=new CanvasSource(canvas,{codec,bitrate,latencyMode:'quality',onEncodedPacket:p=>{encoded++;encodedBytes+=p.data.byteLength;}});
   output.addVideoTrack(source,rate.trackRate===null?{}:{frameRate:rate.trackRate});
-  if(metadata)output.setMetadataTags({title:metadata.title,artist:metadata.credit,comment:'New encoding of publisher-provided silent video: '+metadata.page+' | Usage: '+metadata.policy+' | Not extracted from YouTube; no endorsement implied.'});
+  if(metadata)output.setMetadataTags({title:metadata.title,artist:metadata.credit,comment:'New encoding of publisher-provided silent video: '+metadata.page+' | Usage: '+metadata.policy+' | Not extracted from a social player; no endorsement implied.'});
   await output.start();
   abort=()=>{input?.dispose();verification?.dispose();if(output?.state==='started')output.cancel().catch(()=>{});};signal?.addEventListener('abort',abort,{once:true});
   const times=[];let first=null,last=-Infinity,end=0;
@@ -211,11 +230,11 @@ if(typeof document!=='undefined'&&document.getElementById('linkRebuildForm')){
    }
    const info=await inspectRebuildSource(raw,controller.signal,variant);
    if(info.choices){choice.replaceChildren(new Option('Select publisher version',''),...info.choices.map(c=>new Option(c.label,c.id)));choiceBox.hidden=false;status.textContent='Choose a publisher rendition and press Rebuild video again.';return;}
-   const [{bytes,kind,publisher},lib]=await Promise.all([fetchRebuildSource(raw,controller.signal,variant,info),import('/mediabunny-1.66.8.js')]);if(info.social&&kind!==info.kind)throw Error('Creator source provenance changed during verification.');if(!info.social&&bytes.length!==info.size)throw Error('Publisher source length changed during verification.');
-   const result=await rebuildBytes(bytes,lib,canvas,controller.signal,message=>{status.textContent=message;},publisher,info.social?LIMITS.socialSeconds:LIMITS.seconds);
+   const [{bytes,kind,publisher},lib]=await Promise.all([fetchRebuildSource(raw,controller.signal,variant,info),import('/mediabunny-1.66.8.js')]);if((info.social||info.commons)&&kind!==info.kind)throw Error('Verified source provenance changed during verification.');if(!info.social&&!info.commons&&bytes.length!==info.size)throw Error('Publisher source length changed during verification.');
+   const result=await rebuildBytes(bytes,lib,canvas,controller.signal,message=>{status.textContent=message;},publisher,info.social||info.commons?LIMITS.socialSeconds:LIMITS.seconds,info.commons?'webm':'mp4');
    if(controller.signal.aborted)throw Error('Rebuild cancelled.');
    objectUrl=URL.createObjectURL(result.blob);preview.src=objectUrl;save.href=objectUrl;save.download='VideoBridge-rebuilt.'+(result.blob.type==='video/mp4'?'mp4':'webm');
-   $('linkRebuildDetails').textContent=result.frames+' frames · '+result.width+' × '+result.height+' · '+result.duration.toFixed(2)+' seconds · '+(result.blob.size/1e6).toFixed(2)+' MB · '+result.codec.toUpperCase()+' · silent · every frame passed sampled color and timing checks'+(kind==='registered'?' · creator-registered original; visual match to embed not independently verified':kind==='official'?' · creator-authorized platform source':kind==='publisher-parallel'?' · publisher-provided file; YouTube rendition not independently compared':'');
+   $('linkRebuildDetails').textContent=result.frames+' frames · '+result.width+' × '+result.height+' · '+result.duration.toFixed(2)+' seconds · '+(result.blob.size/1e6).toFixed(2)+' MB · '+result.codec.toUpperCase()+' · silent · every frame passed sampled color and timing checks'+(kind==='registered'?' · creator-registered original; visual match to embed not independently verified':kind==='official'?' · creator-authorized platform source':kind==='publisher-parallel'?' · publisher-provided file; YouTube rendition not independently compared':kind==='commons-verified'?' · verified creator-uploaded CC0 Commons source':'');
    const credit=$('linkRebuildCredit');credit.hidden=!publisher;credit.textContent=publisher?'Credit: '+publisher.credit+' | Source: '+publisher.page:'';
    wrap.hidden=false;status.className='status good';status.textContent='New video verified. Download or preview it below.';
   }catch(e){clear();status.className='status error';status.textContent=controller.signal.aborted?'Rebuild cancelled or timed out.':e.message||'Rebuild failed.';}
