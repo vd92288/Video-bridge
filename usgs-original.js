@@ -205,6 +205,16 @@ export async function inspectPublisherOriginal(raw,request,signal,onError,max=MA
 }
 // Shared, bounded metadata-only verification before any full media transfer.
 // Callers must establish a source's authorization and identity independently.
+const strongTag=tag=>/^"[^"\r\n]{1,100}"$/.test(tag||'');
+// A reviewed, hash-pinned counterpart has a known strong ETag, size and
+// Last-Modified. Some publisher range edges omit ETag. ONLY for this exact
+// reviewed file, retain the original If-Match request and require the pinned
+// Last-Modified if the response omits ETag; a changed/weak tag is never accepted.
+// Full SHA-256 is verified before any bytes are passed to the browser.
+const pinnedCounterpart=identity=>identity.kind==='publisher-counterpart'&&strongTag(identity.expectedTag)&&Number.isSafeInteger(identity.expectedBytes)&&identity.expectedBytes>0&&/^[a-f0-9]{64}$/.test(identity.sha256||'')&&typeof identity.expectedModified==='string'&&Number.isFinite(Date.parse(identity.expectedModified));
+function counterpartVersionMatches(identity,headers){
+ return pinnedCounterpart(identity)&&(headers.etag===identity.expectedTag||(!headers.etag&&headers['last-modified']===identity.expectedModified));
+}
 export async function inspectSilentMp4Identity(identity,request,signal,onError,max=MAX_PUBLISHER_BYTES){
  const {source,page}=identity;
  const get=async(url,range=null,etag=null)=>{
@@ -213,18 +223,18 @@ export async function inspectSilentMp4Identity(identity,request,signal,onError,m
   if(r.statusCode!==(range?206:200)){r.destroy();throw onError(r.statusCode,r.headers['retry-after']);}
   return r;
  };
- let total=null,etag=null;
+ const pinned=pinnedCounterpart(identity);let total=null,etag=pinned?identity.expectedTag:null;
  const range=async(start,end)=>{
   const r=await get(source,'bytes='+start+'-'+end,etag);
   const match=/^bytes (\d+)-(\d+)\/(\d+)$/.exec(r.headers['content-range']||'');
   const tag=r.headers.etag;
-  if(!identityEncoding(r)||!match||Number(match[1])!==start||Number(match[2])!==end||!/^"[^"\r\n]{1,100}"$/.test(tag||'')||(etag&&tag!==etag)||String(r.headers['content-type']||'').split(';')[0].toLowerCase()!=='video/mp4'){
-   const reason=!identityEncoding(r)?'unexpected encoding':!match||Number(match[1])!==start||Number(match[2])!==end?'response range mismatch':!/^\"[^\"\\r\\n]{1,100}\"$/.test(tag||'')?'missing strong version tag':etag&&tag!==etag?'version tag changed':'unexpected media type';
-   r.destroy();throw Error('Publisher could not verify one unchanged MP4 version ('+reason+').');
+  const matchesVersion=pinned?counterpartVersionMatches(identity,r.headers):strongTag(tag)&&(!etag||tag===etag);
+  if(!identityEncoding(r)||!match||Number(match[1])!==start||Number(match[2])!==end||!matchesVersion||String(r.headers['content-type']||'').split(';')[0].toLowerCase()!=='video/mp4'){
+   r.destroy();throw Error('Publisher could not verify one unchanged MP4 version'+(!matchesVersion?' (version evidence missing or changed)':' (range or content mismatch)')+'.');
   }
   const n=Number(match[3]);if(!Number.isSafeInteger(n)||n>max||n<24||(total!==null&&n!==total)){r.destroy();throw Error('Publisher file exceeds the '+(max/1_000_000)+' MB copy limit or changed.');}
-  if((identity.expectedTag&&tag!==identity.expectedTag)||(identity.expectedBytes&&n!==identity.expectedBytes)){r.destroy();throw Error('Reviewed publisher source changed; new review required.');}
-  total=n;etag=tag;return boundedBody(r,end-start+1,end-start+1);
+  if((identity.expectedTag&&!pinned&&tag!==identity.expectedTag)||(identity.expectedBytes&&n!==identity.expectedBytes)){r.destroy();throw Error('Reviewed publisher source changed; new review required.');}
+  total=n;etag=pinned?identity.expectedTag:tag;return boundedBody(r,end-start+1,end-start+1);
  };
  let header=await range(0,15),off=0,moov=null,ftyp=false,mdat=false,count=0;
  while(off<total){
@@ -255,7 +265,7 @@ export async function openUsgsOriginal(info,request,signal,onError){
  const {source,etag,total}=info;
  const full=await request(source,null,etag,signal);
  if(full.statusCode!==200){full.destroy();throw onError(full.statusCode,full.headers['retry-after']);}
- if(!identityEncoding(full)||full.headers.etag!==etag||Number(full.headers['content-length'])!==total||String(full.headers['content-type']||'').split(';')[0].toLowerCase()!=='video/mp4'){
+ if(!identityEncoding(full)||(pinnedCounterpart(info)?!counterpartVersionMatches(info,full.headers):full.headers.etag!==etag)||Number(full.headers['content-length'])!==total||String(full.headers['content-type']||'').split(';')[0].toLowerCase()!=='video/mp4'){
   full.destroy();throw Error('Publisher file version changed. No copy made.');
  }
  return full;
@@ -271,7 +281,9 @@ export async function fetchPublisherOriginal(raw,request,signal,onError,selectio
 export async function fetchVerifiedSilentMp4(info,request,signal,onError){
  const full=await openUsgsOriginal(info,request,signal,onError);
  const bytes=await boundedBody(full,MAX_PUBLISHER_BYTES,info.total);
- return {source:info.source,page:info.page,provider:info.provider,credit:info.credit,bytes,sha256:createHash('sha256').update(bytes).digest('hex')};
+ const sha256=createHash('sha256').update(bytes).digest('hex');
+ if(pinnedCounterpart(info)&&sha256!==info.sha256)throw Error('Reviewed publisher source checksum changed. No export created.');
+ return {source:info.source,page:info.page,provider:info.provider,credit:info.credit,bytes,sha256};
 }
 // Stream one exact version to the native download manager with backpressure.
 // Never buffer the complete file. A short/overlong response aborts the transfer.

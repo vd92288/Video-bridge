@@ -85,7 +85,7 @@ export function parseFacebookCreatorMedia(data,post,pageId){
 }
 export async function resolveCreatorMedia(post,env,fetchImpl=fetch,signal=AbortSignal.timeout(25000)){
  const gate=socialEligibility(post,env);if(!gate.ready)throw Error(gate.reason);
- if(gate.kind==='publisher-counterpart'){const r=reviewedYouTubeCounterpart(post);return {source:r.source,page:r.reference,provider:'NASA',credit:r.credit,sha256:r.sha256,expectedBytes:r.bytes,kind:'publisher-counterpart'};}
+ if(gate.kind==='publisher-counterpart'){const r=reviewedYouTubeCounterpart(post);return {source:r.source,page:r.reference,provider:'NASA',credit:r.credit,sha256:r.sha256,expectedBytes:r.bytes,expectedTag:r.etag,expectedModified:r.modified,kind:'publisher-counterpart'};}
  if(gate.kind==='registered')return registeredCreatorSource(post,env);
  if(post.provider==='x'){
   const endpoint=new URL('https://api.x.com/2/tweets/'+post.id);

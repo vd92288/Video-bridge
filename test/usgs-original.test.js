@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {Readable} from 'node:stream';
 import {createHash} from 'node:crypto';
 import {canonicalUsgsPage,canonicalNasaPage,canonicalPublisherPage} from '../public/usgs-link.js';
-import {parseUsgsDownload,parseNasaDownload,mp4MovieDuration,inspectPublisherOriginal,assertSilentMoov,fetchUsgsOriginal,inspectUsgsOriginal,openUsgsOriginal,exactBodyChunks,MAX_STREAM_BYTES,MAX_PUBLISHER_BYTES,normalizePlaybackRange,openUsgsRange,PlaybackSessions} from '../usgs-original.js';
+import {parseUsgsDownload,parseNasaDownload,mp4MovieDuration,inspectSilentMp4Identity,fetchVerifiedSilentMp4,inspectPublisherOriginal,assertSilentMoov,fetchUsgsOriginal,inspectUsgsOriginal,openUsgsOriginal,exactBodyChunks,MAX_STREAM_BYTES,MAX_PUBLISHER_BYTES,normalizePlaybackRange,openUsgsRange,PlaybackSessions} from '../usgs-original.js';
 import {exactCopyDestination,watchDestination,rebuildDestination} from '../public/watch-entry.js';
 import {validateCopyHeaders,readVerifiedCopy,verifiedDownloadLink,verifiedPlaybackLink,publisherPlaybackStatus} from '../public/publisher-original.js';
 const page='https://www.usgs.gov/media/videos/sf-bay-delta-shoreline';
@@ -306,4 +306,13 @@ test('long reviewed file has bounded playback time, ordinary sources unchanged',
  t=600001;assert.equal(s.get(plain),null);assert.ok(s.get(archive));assert.equal(s.get(archive).limit,3*500+8_000_000);
  t=1051334;assert.equal(s.get(archive),null);assert.ok(s.get(bounded));
  t=1800001;assert.equal(s.get(bounded),null);
+});
+
+test('only a hash-pinned reviewed counterpart can tolerate omitted ETag with exact pinned Last-Modified and size',async()=>{
+ const modified='Fri, 15 Aug 2025 04:33:34 GMT',identity={source,page,kind:'publisher-counterpart',expectedBytes:bytes.length,expectedTag:'"stable"',expectedModified:modified,sha256:sha};
+ const omit=x=>{const headers={...x.headers,'last-modified':modified};delete headers.etag;return {...x,headers};};
+ const m=mock({mutate:omit});const info=await inspectSilentMp4Identity(identity,m.request,null,err);const copy=await fetchVerifiedSilentMp4(info,m.request,null,err);assert.equal(copy.sha256,sha);assert.ok(m.requests.every(x=>x.etag==='"stable"'));
+ for(const bad of [{...identity,kind:'registered'},{...identity,expectedModified:'Thu, 14 Aug 2025 04:33:34 GMT'}]){const x=mock({mutate:omit});await assert.rejects(inspectSilentMp4Identity(bad,x.request,null,err),/version/);assert.ok(x.requests.every(r=>r.range));}
+ const changed=mock({mutate:x=>({...x,headers:{...x.headers,etag:'"wrong"','last-modified':modified}})});await assert.rejects(inspectSilentMp4Identity(identity,changed.request,null,err),/version/);
+ const wrong={...identity,sha256:'0'.repeat(64)},y=mock({mutate:omit});const wi=await inspectSilentMp4Identity(wrong,y.request,null,err);await assert.rejects(fetchVerifiedSilentMp4(wi,y.request,null,err),/checksum changed/);
 });
