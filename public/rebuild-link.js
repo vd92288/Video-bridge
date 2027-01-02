@@ -1,10 +1,10 @@
-import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.83';
-import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.83';
-import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.83';
-import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.83';
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.83';
-import {parsePublicEmbed} from './public-embed.js?v=1.5.83';
-import {readVerifiedCopy} from './verified-copy.js?v=1.5.83';
+import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.84';
+import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.84';
+import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.84';
+import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.84';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.84';
+import {parsePublicEmbed} from './public-embed.js?v=1.5.84';
+import {readVerifiedCopy} from './verified-copy.js?v=1.5.84';
 export const LIMITS=Object.freeze({bytes:15_000_000,output:25_000_000,seconds:45,socialSeconds:30,frames:1800,pixels:1920*1080});
 export const REBUILD_EXAMPLES=Object.freeze({youtube:'https://youtu.be/hPDyMO1wiPE',publisher:'https://www.usgs.gov/media/videos/sf-bay-delta-shoreline'});
 export function rebuildExample(search){

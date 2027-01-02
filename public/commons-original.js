@@ -1,5 +1,5 @@
-import {canonicalCommonsPage} from './commons-link.js?v=1.5.83';
-import {readVerifiedCopy} from './verified-copy.js?v=1.5.83';
+import {canonicalCommonsPage} from './commons-link.js?v=1.5.84';
+import {readVerifiedCopy} from './verified-copy.js?v=1.5.84';
 export async function verifyPublisherSha1(bytes,expected){
  if(!/^[a-f0-9]{40}$/.test(expected||''))throw Error('Publisher checksum unavailable.');
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',bytes)),x=>x.toString(16).padStart(2,'0')).join('');

@@ -1,4 +1,4 @@
-import {verifySourceHash} from './frame-core.js?v=1.5.83';
+import {verifySourceHash} from './frame-core.js?v=1.5.84';
 export function validateCopyHeaders(resp,expectedMime="video/mp4"){
  if(resp.status===429)throw Error('Publisher is limiting requests. Try later; no automatic retry.');
  if(!resp.ok||String(resp.headers.get('content-type')||'').split(';')[0]!==expectedMime)throw Error('Could not obtain eligible publisher video.');
@@ -8,10 +8,14 @@ export function validateCopyHeaders(resp,expectedMime="video/mp4"){
 }
 export async function readVerifiedCopy(resp,expectedMime="video/mp4"){
  const {size,sha}=validateCopyHeaders(resp,expectedMime),reader=resp.body?.getReader();if(!reader)throw Error('No readable original.');
- let received=0;const chunks=[];
- try{for(;;){const {value,done}=await reader.read();if(done)break;received+=value.byteLength;if(received>size)throw Error('Publisher copy exceeded verified length.');chunks.push(value);}}
- catch(e){await reader.cancel().catch(()=>{});throw e;}
+ // Allocate once after the verified header cap. Do not retain a second
+ // full copy of the response chunks on memory-constrained phones.
+ const bytes=new Uint8Array(size);let received=0;
+ try{for(;;){const {value,done}=await reader.read();if(done)break;
+  if(value.byteLength>size-received)throw Error('Publisher copy exceeded verified length.');
+  bytes.set(value,received);received+=value.byteLength;
+ }}catch(e){await reader.cancel().catch(()=>{});throw e;}
+ finally{reader.releaseLock();}
  if(received!==size)throw Error('Incomplete verified copy. No download created.');
- const bytes=new Uint8Array(size);let off=0;for(const c of chunks){bytes.set(c,off);off+=c.byteLength;}
  await verifySourceHash(bytes,sha);return {bytes,sha};
 }

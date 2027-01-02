@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {ORIGINALS,FIXTURES,pickOriginal,pickFixture,approvedOriginalDestination,approvedRebuildDestination,fetchOriginalBounded,validateSource} from '../public/frame-core.js?v=1.5.83';
+import {ORIGINALS,FIXTURES,pickOriginal,pickFixture,approvedOriginalDestination,approvedRebuildDestination,fetchOriginalBounded,validateSource} from '../public/frame-core.js?v=1.5.84';
 import {exactCopyDestination,rebuildDestination,watchDestination} from '../public/watch-entry.js';
 import {publisherVideoError} from '../server.js';
 test('original registry and encoder registry are intentionally distinct',()=>{
