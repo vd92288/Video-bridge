@@ -1,13 +1,14 @@
-import {verifySourceHash} from './frame-core.js?v=1.5.84';
-export function validateCopyHeaders(resp,expectedMime="video/mp4"){
+import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES} from './rebuild-limits.js?v=1.5.85';
+import {verifySourceHash} from './frame-core.js?v=1.5.85';
+export function validateCopyHeaders(resp,expectedMime="video/mp4",maxBytes=SOCIAL_REBUILD_BYTES){
  if(resp.status===429)throw Error('Publisher is limiting requests. Try later; no automatic retry.');
  if(!resp.ok||String(resp.headers.get('content-type')||'').split(';')[0]!==expectedMime)throw Error('Could not obtain eligible publisher video.');
  const size=Number(resp.headers.get('content-length')),sha=resp.headers.get('x-video-sha256');
- if(!Number.isSafeInteger(size)||size<=0||size>15_000_000||!(/^[a-f0-9]{64}$/).test(sha||''))throw Error('Invalid copy size or checksum.');
+ if(!Number.isSafeInteger(size)||size<=0||(![SOCIAL_REBUILD_BYTES,PUBLISHER_REBUILD_BYTES].includes(maxBytes)||size>maxBytes)||!(/^[a-f0-9]{64}$/).test(sha||''))throw Error('Invalid copy size or checksum.');
  return {size,sha};
 }
-export async function readVerifiedCopy(resp,expectedMime="video/mp4"){
- const {size,sha}=validateCopyHeaders(resp,expectedMime),reader=resp.body?.getReader();if(!reader)throw Error('No readable original.');
+export async function readVerifiedCopy(resp,expectedMime="video/mp4",maxBytes=SOCIAL_REBUILD_BYTES){
+ const {size,sha}=validateCopyHeaders(resp,expectedMime,maxBytes),reader=resp.body?.getReader();if(!reader)throw Error('No readable original.');
  // Allocate once after the verified header cap. Do not retain a second
  // full copy of the response chunks on memory-constrained phones.
  const bytes=new Uint8Array(size);let received=0;

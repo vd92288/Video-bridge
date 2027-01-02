@@ -1,7 +1,7 @@
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.84';
-import {approvedOriginalDestination} from './frame-core.js?v=1.5.84';
-import {parsePublicEmbed,parsePlayerInput,inspectPublicPlayerPrefill,defaultPlayerLayout,playerSharePath,describeEmbedReady} from './public-embed.js?v=1.5.84';
-import {initialTikTokPlayback,acceptTikTokMessage,updateTikTokPlayback,describeTikTokPlayback} from './tiktok-playback.js?v=1.5.84';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.85';
+import {approvedOriginalDestination} from './frame-core.js?v=1.5.85';
+import {parsePublicEmbed,parsePlayerInput,inspectPublicPlayerPrefill,defaultPlayerLayout,playerSharePath,describeEmbedReady} from './public-embed.js?v=1.5.85';
+import {initialTikTokPlayback,acceptTikTokMessage,updateTikTokPlayback,describeTikTokPlayback} from './tiktok-playback.js?v=1.5.85';
 const $=id=>document.getElementById(id);
 const host=$('publicFrameHost'),form=$('publicPlayerForm'),input=$('publicVideoUrl'),load=$('publicLoadBtn'),status=$('publicPlayerStatus'),aspect=$('publicAspectBtn');
 let generation=0,controller=null,tiktokFrame=null,tiktokState=initialTikTokPlayback(),currentShare='';

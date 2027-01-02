@@ -1,5 +1,6 @@
 import {canonicalUsgsPage,reviewedUsgsArchivePart,canonicalNasaPage,canonicalNasaLibraryPage,NASA_LIBRARY_EARTHRISE_ID,canonicalPublisherPage} from './public/usgs-link.js';
 import {createHash} from 'node:crypto';
+import {PUBLISHER_REBUILD_BYTES,PUBLISHER_REBUILD_SECONDS} from './public/rebuild-limits.js';
 const HOST='usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com';
 export const MAX_PUBLISHER_BYTES=15_000_000;
 export const MAX_STREAM_BYTES=150_000_000;
@@ -165,17 +166,18 @@ export function mp4MovieDuration(buf){
  const seconds=duration/scale;return Number.isFinite(seconds)&&seconds>0&&seconds<=24*3600?seconds:null;
 }
 async function boundedBody(response,max,expected=null){
- const parts=[];let size=0;
- try{for await(const c of response){size+=c.length;if(size>max)throw Error('Publisher response exceeds the copy limit.');parts.push(c);}}
+ if(expected!==null&&(!Number.isSafeInteger(expected)||expected<1||expected>max)){response.destroy();throw Error('Publisher response exceeds the copy limit.');}
+ const exact=expected===null?null:Buffer.alloc(expected),parts=[];let size=0;
+ try{for await(const c of response){if(c.length>(expected??max)-size)throw Error('Publisher response exceeds the copy limit.');if(exact)c.copy(exact,size);else parts.push(c);size+=c.length;}}
  catch(e){response.destroy();throw e;}
  if(expected!==null&&size!==expected)throw Error('Publisher response was incomplete. No copy made.');
- return Buffer.concat(parts,size);
+ return exact||Buffer.concat(parts,size);
 }
 export async function inspectUsgsOriginal(raw,request,signal,onError,max=MAX_PUBLISHER_BYTES){
  if(!canonicalUsgsPage(raw))throw Error('Enter a canonical public USGS video page.');
  return inspectPublisherOriginal(raw,request,signal,onError,max);
 }
-export async function inspectPublisherOriginal(raw,request,signal,onError,max=MAX_PUBLISHER_BYTES,selection=null,allowChoices=false){
+export async function inspectPublisherOriginal(raw,request,signal,onError,max=MAX_PUBLISHER_BYTES,selection=null,allowChoices=false,rebuild=false){
  const page=canonicalPublisherPage(raw);if(!page)throw Error('Enter a canonical public USGS or NASA video page.');
  const get=async(url,range=null,etag=null)=>{
   if(signal?.aborted)throw Error('Copy cancelled.');
@@ -201,7 +203,7 @@ export async function inspectPublisherOriginal(raw,request,signal,onError,max=MA
   identity=canonicalUsgsPage(page)?{source:parseUsgsDownload(html,page),credit:'USGS',provider:'USGS',...(archive?{archiveReviewed:true,...archiveVersions[archive]}:{})}:parseNasaDownload(html,page,selection,allowChoices);
  }
  if(identity.choices)return {...identity,page};
- return inspectSilentMp4Identity({...identity,page},request,signal,onError,max);
+ return inspectSilentMp4Identity({...identity,page,...(rebuild?{requireRebuildDuration:true}:{})},request,signal,onError,max);
 }
 // Shared, bounded metadata-only verification before any full media transfer.
 // Callers must establish a source's authorization and identity independently.
@@ -243,8 +245,9 @@ export async function inspectSilentMp4Identity(identity,request,signal,onError,m
  }
  if(!ftyp||!mdat||!moov)throw Error('Incomplete MP4 container.');
  const version=createHash('sha256').update(JSON.stringify([source,etag,total])).digest('hex');
- const durationSeconds=identity.archiveReviewed||identity.requireShortDuration?mp4MovieDuration(moov):null;
+ const durationSeconds=identity.archiveReviewed||identity.requireShortDuration||identity.requireRebuildDuration?mp4MovieDuration(moov):null;
  if(identity.requireShortDuration&&(!durationSeconds||durationSeconds>30))throw Error('Creator source duration cannot be verified within 30 seconds.');
+ if(identity.requireRebuildDuration&&(!durationSeconds||durationSeconds>PUBLISHER_REBUILD_SECONDS))throw Error('Publisher video duration cannot be verified within 45 seconds. No video created.');
  if(identity.archiveReviewed&&(!durationSeconds||durationSeconds>28*60))throw Error('Reviewed archive duration cannot be verified within the playback session limit.');
  return {...identity,page,total,etag,version,...(durationSeconds?{durationSeconds}:{})};
 }
@@ -266,9 +269,10 @@ export async function fetchPublisherOriginal(raw,request,signal,onError,selectio
  const info=await inspectPublisherOriginal(raw,request,signal,onError,MAX_PUBLISHER_BYTES,selection);
  return fetchVerifiedSilentMp4(info,request,signal,onError);
 }
-export async function fetchVerifiedSilentMp4(info,request,signal,onError){
+export async function fetchVerifiedSilentMp4(info,request,signal,onError,max=MAX_PUBLISHER_BYTES){
+ if(![MAX_PUBLISHER_BYTES,PUBLISHER_REBUILD_BYTES].includes(max)||!Number.isSafeInteger(info.total)||info.total<24||info.total>max||(max===PUBLISHER_REBUILD_BYTES&&(!info.requireRebuildDuration||!Number.isFinite(info.durationSeconds)||info.durationSeconds<=0||info.durationSeconds>PUBLISHER_REBUILD_SECONDS)))throw Error('Publisher copy exceeds verified rebuild limits.');
  const full=await openUsgsOriginal(info,request,signal,onError);
- const bytes=await boundedBody(full,MAX_PUBLISHER_BYTES,info.total);
+ const bytes=await boundedBody(full,max,info.total);
  return {source:info.source,page:info.page,provider:info.provider,credit:info.credit,bytes,sha256:createHash('sha256').update(bytes).digest('hex')};
 }
 // Stream one exact version to the native download manager with backpressure.

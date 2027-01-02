@@ -1,11 +1,12 @@
-import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.84';
-import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.84';
-import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.84';
-import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.84';
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.84';
-import {parsePublicEmbed} from './public-embed.js?v=1.5.84';
-import {readVerifiedCopy} from './verified-copy.js?v=1.5.84';
-export const LIMITS=Object.freeze({bytes:15_000_000,output:25_000_000,seconds:45,socialSeconds:30,frames:1800,pixels:1920*1080});
+import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES,PUBLISHER_REBUILD_SECONDS} from './rebuild-limits.js?v=1.5.85';
+import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.85';
+import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.85';
+import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.85';
+import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.85';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.85';
+import {parsePublicEmbed} from './public-embed.js?v=1.5.85';
+import {readVerifiedCopy} from './verified-copy.js?v=1.5.85';
+export const LIMITS=Object.freeze({bytes:PUBLISHER_REBUILD_BYTES,socialBytes:SOCIAL_REBUILD_BYTES,output:25_000_000,seconds:PUBLISHER_REBUILD_SECONDS,socialSeconds:30,frames:1800,pixels:1920*1080});
 export const REBUILD_EXAMPLES=Object.freeze({youtube:'https://youtu.be/hPDyMO1wiPE',publisher:'https://www.usgs.gov/media/videos/sf-bay-delta-shoreline'});
 export function rebuildExample(search){
  const q=new URLSearchParams(search);
@@ -56,18 +57,19 @@ export async function inspectRebuildSource(raw,signal,variant=''){
  }
  const nasa=canonicalNasaPage(source.page);
  if(variant&&(!nasa||!/^[a-f0-9]{64}$/.test(variant)))throw Error('Invalid publisher rendition.');
- const resp=await fetch((nasa?'/api/publisher-inspect?':'/api/usgs-inspect?')+new URLSearchParams({source:source.page,...(variant?{variant}:{})}),{signal,cache:'no-store'});
+ const resp=await fetch('/api/publisher-rebuild-inspect?'+new URLSearchParams({source:source.page,...(variant?{variant}:{})}),{signal,cache:'no-store'});
  const info=await resp.json();
  if(!resp.ok)throw Error(info.error||'Publisher verification failed.');
  if(info.choices){
   if(!nasa||variant||!Array.isArray(info.choices)||!info.choices.length||info.choices.length>8||info.choices.some(c=>!(/^[a-f0-9]{64}$/.test(c.id||''))||typeof c.label!=='string'||c.label.length>120))throw Error('Invalid publisher rendition choices.');
   return {choices:info.choices};
  }
- if(!Number.isSafeInteger(info.size)||info.size<24||info.size>LIMITS.bytes)throw Error('Verified publisher file exceeds the 15 MB rebuild input limit.');
+ if(!Number.isSafeInteger(info.size)||info.size<24||info.size>LIMITS.bytes)throw Error('Verified publisher file exceeds the 40 MB rebuild input limit.');
  if(variant&&info.variant!==variant)throw Error('Publisher rendition mismatch.');
- return {size:info.size};
+ if(!/^[a-f0-9]{64}$/.test(info.version||'')||!Number.isFinite(info.durationSeconds)||info.durationSeconds<=0||info.durationSeconds>LIMITS.seconds)throw Error('Publisher version or whole-video duration could not be verified.');
+ return {size:info.size,version:info.version};
 }
-export async function fetchRebuildSource(raw,signal,variant=''){
+export async function fetchRebuildSource(raw,signal,variant='',info=null){
  const source=rebuildSource(raw);
  if(source.original)return {bytes:await fetchOriginalBounded(source.original,signal),label:source.label};
  if(source.social){
@@ -84,14 +86,15 @@ export async function fetchRebuildSource(raw,signal,variant=''){
  if(variant&&!/^[a-f0-9]{64}$/.test(variant))throw Error('Invalid publisher rendition.');
  const nasa=canonicalNasaPage(source.page);
  if(variant&&!nasa)throw Error('Unexpected rendition.');
- const params=new URLSearchParams({source:source.page,...(variant?{variant}:{})});
- const prefix=nasa?'/api/publisher-':'/api/usgs-';
- const resp=await fetch(prefix+'original?'+params,{signal,cache:'no-store'});
+ if(!/^[a-f0-9]{64}$/.test(info?.version||''))throw Error('Publisher version was not verified.');
+ const params=new URLSearchParams({source:source.page,version:info.version,...(variant?{variant}:{})});
+ const resp=await fetch('/api/publisher-rebuild-source?'+params,{signal,cache:'no-store'});
  if(!resp.ok){let error='Publisher file is not eligible for reconstruction.';try{error=(await resp.json()).error||error;}catch{}throw Error(error);}
- return {...await readVerifiedCopy(resp),label:source.label};
+ if(resp.headers.get('x-video-version')!==info.version)throw Error('Publisher version changed. No video created.');
+ return {...await readVerifiedCopy(resp,'video/mp4',LIMITS.bytes),label:source.label};
 }
 export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{},metadata=null,maxSeconds=LIMITS.socialSeconds){
- if(!(bytes instanceof Uint8Array)||bytes.length<24||bytes.length>LIMITS.bytes)throw Error('Invalid or oversized source file.');
+ if(!(bytes instanceof Uint8Array)||bytes.length<24||bytes.length>(maxSeconds===LIMITS.seconds?LIMITS.bytes:LIMITS.socialBytes))throw Error('Invalid or oversized source file.');
  const check=()=>{if(signal?.aborted)throw Error('Rebuild cancelled.');};
  const {Input,BufferSource,MP4,WEBM,VideoSampleSink,EncodedPacketSink,CanvasSource,Output,BufferTarget,Mp4OutputFormat,WebMOutputFormat,canEncodeVideo}=lib;
  let input,verification,output,abort;
@@ -168,7 +171,7 @@ if(typeof document!=='undefined'&&document.getElementById('linkRebuildForm')){
   try{
    const raw=field.value,variant=choice.value;const info=await inspectRebuildSource(raw,controller.signal,variant);
    if(info.choices){choice.replaceChildren(new Option('Select publisher version',''),...info.choices.map(c=>new Option(c.label,c.id)));choiceBox.hidden=false;status.textContent='Choose a publisher rendition and press Rebuild video again.';return;}
-   const [{bytes,kind,publisher},lib]=await Promise.all([fetchRebuildSource(raw,controller.signal,variant),import('/mediabunny-1.66.8.js')]);if(info.social&&kind!==info.kind)throw Error('Creator source provenance changed during verification.');if(!info.social&&bytes.length!==info.size)throw Error('Publisher source length changed during verification.');
+   const [{bytes,kind,publisher},lib]=await Promise.all([fetchRebuildSource(raw,controller.signal,variant,info),import('/mediabunny-1.66.8.js')]);if(info.social&&kind!==info.kind)throw Error('Creator source provenance changed during verification.');if(!info.social&&bytes.length!==info.size)throw Error('Publisher source length changed during verification.');
    const result=await rebuildBytes(bytes,lib,canvas,controller.signal,message=>{status.textContent=message;},publisher,info.social?LIMITS.socialSeconds:LIMITS.seconds);
    if(controller.signal.aborted)throw Error('Rebuild cancelled.');
    objectUrl=URL.createObjectURL(result.blob);preview.src=objectUrl;save.href=objectUrl;save.download='VideoBridge-rebuilt.'+(result.blob.type==='video/mp4'?'mp4':'webm');

@@ -29,11 +29,11 @@ with tempfile.TemporaryDirectory() as tmp:
         # Exercise actual UI from authorized link through verification to local download.
         raw=source.read_bytes()
         def inspect(route):
-            route.fulfill(json={'size':len(raw),'version':'a'*64,'provider':'USGS'})
+            route.fulfill(json={'size':len(raw),'version':'a'*64,'provider':'USGS','durationSeconds':2})
         def original(route):
-            route.fulfill(status=200,headers={'content-type':'video/mp4','content-length':str(len(raw)),'x-video-sha256':hashlib.sha256(raw).hexdigest(),'x-video-source-kind':'registered'},body=raw)
-        page.route('**/api/usgs-inspect?*',inspect)
-        page.route('**/api/usgs-original?*',original)
+            route.fulfill(status=200,headers={'content-type':'video/mp4','content-length':str(len(raw)),'x-video-sha256':hashlib.sha256(raw).hexdigest(),'x-video-source-kind':'registered','x-video-version':'a'*64},body=raw)
+        page.route('**/api/publisher-rebuild-inspect?*',inspect)
+        page.route('**/api/publisher-rebuild-source?*',original)
         page.locator('#linkRebuildUrl').fill('https://www.usgs.gov/media/videos/synthetic-test-fixture')
         page.locator('#linkRebuildStart').click()
         page.locator('#linkRebuildSave').wait_for(state='visible',timeout=120000)

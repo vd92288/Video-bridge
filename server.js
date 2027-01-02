@@ -1,7 +1,9 @@
 import {fetchCommonsOriginal,COMMONS_USER_AGENT} from './commons-original.js';
 import {canonicalCommonsPage} from './public/commons-link.js';
-import {fetchUsgsOriginal,inspectUsgsOriginal,fetchPublisherOriginal,inspectPublisherOriginal,openUsgsOriginal,exactBodyChunks,MAX_STREAM_BYTES,MAX_PUBLISHER_BYTES,normalizePlaybackRange,openUsgsRange,PlaybackSessions} from './usgs-original.js';
+import {fetchUsgsOriginal,inspectUsgsOriginal,fetchPublisherOriginal,inspectPublisherOriginal,fetchVerifiedSilentMp4,openUsgsOriginal,exactBodyChunks,MAX_STREAM_BYTES,MAX_PUBLISHER_BYTES,normalizePlaybackRange,openUsgsRange,PlaybackSessions} from './usgs-original.js';
 import {pipeline} from 'node:stream/promises';
+import {Readable} from 'node:stream';
+import {PUBLISHER_REBUILD_BYTES} from './public/rebuild-limits.js';
 import {socialPost,socialEligibility,fetchCreatorRebuild} from './social-creator-source.js';
 import {canonicalYouTubeSource} from './public/youtube-source.js';
 import { parsePublicEmbed, verifyPublicEmbed, PUBLIC_EMBED_BUDGET_MS } from './public/public-embed.js';
@@ -512,7 +514,7 @@ const server = http.createServer(async (req, res) => {
       const html='<blockquote class="instagram-media" data-instgrm-permalink="'+link+'" data-instgrm-version="14">'+anchor+'</blockquote>';
       const script='https://www.instagram.com/embed.js';
       res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-robots-tag':'noindex, nofollow, noarchive'});
-      return res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Platform viewer</title><link rel="stylesheet" href="/style.css?v=1.5.84"></head><body class="embed-widget-body '+embed.provider+'-widget"><div id="providerWidget">'+html+'</div><p class="hint">The provider controls embedding and playback eligibility.</p><script async defer src="'+script+'"></script></body></html>');
+      return res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Platform viewer</title><link rel="stylesheet" href="/style.css?v=1.5.85"></head><body class="embed-widget-body '+embed.provider+'-widget"><div id="providerWidget">'+html+'</div><p class="hint">The provider controls embedding and playback eligibility.</p><script async defer src="'+script+'"></script></body></html>');
     }catch(error){res.writeHead(400,{'content-type':'text/plain; charset=utf-8','cache-control':'no-store'});return res.end(error.message||'Invalid public widget.');}
   }
   if (req.method === 'POST' && url.pathname === '/api/public-embed') {
@@ -534,7 +536,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === 'GET' && url.pathname === '/api/health') {
     res.writeHead(200, { 'content-type':'application/json', 'cache-control':'no-store' });
-    return res.end(JSON.stringify({ ok:true, version:'1.5.84', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','usgs-publisher-original','usgs-streamed-original','usgs-original-playback','nasa-publisher-original','publisher-frame-rebuild','creator-social-rebuild-gated','local-frame-analysis','supplied-frame-authenticity','public-embed-player','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_API_ENABLE_ANALYSIS==='true'&&process.env.X_BEARER_TOKEN) }));
+    return res.end(JSON.stringify({ ok:true, version:'1.5.85', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','usgs-publisher-original','usgs-streamed-original','usgs-original-playback','nasa-publisher-original','publisher-frame-rebuild','creator-social-rebuild-gated','local-frame-analysis','supplied-frame-authenticity','public-embed-player','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_API_ENABLE_ANALYSIS==='true'&&process.env.X_BEARER_TOKEN) }));
   }
   if (req.method === 'POST' && url.pathname === '/api/platform') {
     try {
@@ -761,11 +763,11 @@ const server = http.createServer(async (req, res) => {
     }finally{clearTimeout(timeout);usgsOriginalActive=false;}
     return;
   }
-  if (req.method === 'GET' && ['/api/usgs-original','/api/usgs-inspect','/api/usgs-download','/api/publisher-original','/api/publisher-inspect','/api/publisher-download'].includes(url.pathname)) {
-    const mode=url.pathname.split('/').at(-1),legacy=mode.startsWith('usgs-'),download=mode.endsWith('-download'),inspect=mode.endsWith('-inspect');
+  if (req.method === 'GET' && ['/api/usgs-original','/api/usgs-inspect','/api/usgs-download','/api/publisher-original','/api/publisher-inspect','/api/publisher-download','/api/publisher-rebuild-inspect','/api/publisher-rebuild-source'].includes(url.pathname)) {
+    const mode=url.pathname.split('/').at(-1),legacy=mode.startsWith('usgs-'),download=mode.endsWith('-download'),inspect=mode.endsWith('-inspect'),rebuild=mode.startsWith('publisher-rebuild-'),needsVersion=download||(rebuild&&!inspect);
     const source=url.searchParams.get('source'),version=url.searchParams.get('version'),variant=url.searchParams.get('variant');
-    if((variant!==null&&(legacy||!(/^[a-f0-9]{64}$/).test(variant)||url.searchParams.getAll('variant').length!==1))||url.searchParams.getAll('source').length!==1||[...url.searchParams.keys()].length!==(download?2:1)+(variant!==null?1:0)||(download&&(!/^[a-f0-9]{64}$/.test(version||'')||url.searchParams.getAll('version').length!==1)))return sendJson(res,400,{error:legacy?'Supply one public USGS video page and, for download, one verified version.':'Supply one public USGS or NASA video page and, for download, one verified version.'});
-    if(download&&req.headers.range){res.writeHead(416,{'cache-control':'no-store'});return res.end('Restart the verified original download. Partial downloads are not supported.');}
+    if((variant!==null&&(legacy||!(/^[a-f0-9]{64}$/).test(variant)||url.searchParams.getAll('variant').length!==1))||url.searchParams.getAll('source').length!==1||[...url.searchParams.keys()].length!==(needsVersion?2:1)+(variant!==null?1:0)||(needsVersion&&(!/^[a-f0-9]{64}$/.test(version||'')||url.searchParams.getAll('version').length!==1)))return sendJson(res,400,{error:legacy?'Supply one public USGS video page and, for download, one verified version.':'Supply one public USGS or NASA video page and, for download, one verified version.'});
+    if((download||(rebuild&&!inspect))&&req.headers.range){res.writeHead(416,{'cache-control':'no-store'});return res.end('Restart the verified original download. Partial downloads are not supported.');}
     if(rateLimited('usgs:'+String(req.socket.remoteAddress||'unknown'),4)){res.writeHead(429,{'content-type':'application/json','cache-control':'no-store','retry-after':'60'});return res.end(JSON.stringify({error:'Publisher copy requests are limited. Please wait.'}));}
     if(usgsOriginalActive)return sendJson(res,503,{error:'Another publisher copy is being verified. Try later.'});
     usgsOriginalActive=true;const controller=new AbortController();
@@ -775,6 +777,19 @@ const server = http.createServer(async (req, res) => {
       return pinnedRequest(upstream,records,range,signal,tag);
     };
     try{
+      if(rebuild){
+        const info=await inspectPublisherOriginal(source,request,controller.signal,publisherVideoError,PUBLISHER_REBUILD_BYTES,variant,inspect,true);
+        if(controller.signal.aborted||res.destroyed)return;
+        if(inspect){
+          if(info.choices)return sendJson(res,200,{provider:info.provider,credit:info.credit,choices:info.choices});
+          return sendJson(res,200,{size:info.total,version:info.version,durationSeconds:info.durationSeconds,...(info.variant?{variant:info.variant,quality:info.quality}:{})});
+        }
+        if(version!==info.version)return sendJson(res,409,{error:'Publisher version changed. Verify the link again. No video created.'});
+        const copy=await fetchVerifiedSilentMp4(info,request,controller.signal,publisherVideoError,PUBLISHER_REBUILD_BYTES);
+        if(controller.signal.aborted||res.destroyed)return;
+        res.writeHead(200,{'content-type':'video/mp4','content-length':copy.bytes.length,'cache-control':'no-store','x-video-sha256':copy.sha256,'x-video-version':info.version});
+        await pipeline(Readable.from([copy.bytes]),res,{signal:controller.signal});return;
+      }
       if(inspect||download){
         const info=await (legacy?inspectUsgsOriginal:inspectPublisherOriginal)(source,request,controller.signal,publisherVideoError,MAX_STREAM_BYTES,variant,inspect&&!legacy);
         if(controller.signal.aborted||res.destroyed)return;
