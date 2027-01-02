@@ -5,8 +5,19 @@ on:
 permissions:
   contents: read
 jobs:
+  node-regression:
+    # Separate no-browser, no-network-fixture regression job. It can be rerun
+    # independently of browser setup or upstream publisher availability.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
   publisher-diagnostics:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
@@ -15,37 +26,61 @@ jobs:
           node-version: '22'
       - run: node scripts/probe-youtube-publisher-versions.mjs
   lossless-offline-proof:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: sudo apt-get install -y ffmpeg
+      - name: Reuse runner FFmpeg where available
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 install -y ffmpeg
+          fi
+          ffmpeg -version | sed -n '1p'
+          ffprobe -version | sed -n '1p'
       - run: python scripts/test-lossless-reconstruction.py
   browser-encode:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    needs: node-regression
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm test
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: |
-          python -m pip install playwright
-          python -m playwright install --with-deps chromium
-          sudo apt-get install -y ffmpeg
-      - run: |
+      - name: Install pinned Python browser client
+        run: python -m pip install playwright==1.66.1
+      - name: Reuse runner Chrome or install only headless Chromium
+        timeout-minutes: 6
+        run: |
+          if command -v google-chrome >/dev/null; then
+            chrome="$(command -v google-chrome)"
+            "$chrome" --version
+            echo "VB_CHROMIUM_EXECUTABLE=$chrome" >> "$GITHUB_ENV"
+          else
+            python -m playwright install --with-deps --only-shell chromium
+          fi
+      - name: Reuse runner FFmpeg where available
+        timeout-minutes: 6
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 install -y ffmpeg
+          fi
+          ffmpeg -version | sed -n '1p'
+          ffprobe -version | sed -n '1p'
+      - name: Mobile download button (synthetic silent fixtures)
+        run: |
           PORT=8742 node server.js &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           for n in {1..20}; do curl -fsS http://127.0.0.1:8742/api/health && break; sleep 1; done
           python scripts/rebuild-browser-smoke.py
       - name: Real publisher counterpart (isolated registration, no provider keys)
         run: python scripts/rebuild-real-source-smoke.py
       - name: Three ordinary YouTube links with independent silent publisher counterparts (no provider keys)
         run: python scripts/rebuild-youtube-catalog-smoke.py
-

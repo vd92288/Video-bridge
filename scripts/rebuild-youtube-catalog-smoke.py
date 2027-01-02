@@ -24,7 +24,7 @@ def inspect(path):
     return json.loads(subprocess.check_output(['ffprobe','-v','error','-count_frames','-show_streams','-show_format','-of','json',str(path)]))
 
 with tempfile.TemporaryDirectory() as directory, sync_playwright() as p:
-    browser=p.chromium.launch(headless=True)
+    browser=p.chromium.launch(headless=True, **({"executable_path":os.environ["VB_CHROMIUM_EXECUTABLE"]} if os.environ.get("VB_CHROMIUM_EXECUTABLE") else {}))
     failures=[]
     for i,(video_id,entry) in enumerate(CATALOG.items()):
         url = ['https://www.youtube.com/watch?v='+video_id, 'https://youtu.be/'+video_id, 'https://www.youtube.com/shorts/'+video_id][i]

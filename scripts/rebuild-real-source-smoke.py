@@ -42,7 +42,7 @@ with subprocess.Popen(['node', 'server.js'], env=env) as server:
         else:
             raise RuntimeError('Local server never became ready')
         with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
+            browser = p.chromium.launch(headless=True, **({"executable_path":os.environ["VB_CHROMIUM_EXECUTABLE"]} if os.environ.get("VB_CHROMIUM_EXECUTABLE") else {}))
             page = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
             page.goto(BASE + '/rebuild-link.html')
             # Explicitly ensure arbitrary provider links do not leak into paid
@@ -85,14 +85,11 @@ with subprocess.Popen(['node', 'server.js'], env=env) as server:
             assert hashlib.sha256(output.read_bytes()).hexdigest()!=SOURCE_SHA
             rebuilt = inspect(output)
             s, t = original['streams'][0], rebuilt['streams'][0]
-            print('SOURCE metadata:', json.dumps({k:s.get(k) for k in ('width','height','sample_aspect_ratio','display_aspect_ratio','nb_read_frames','nb_frames','duration','start_time','avg_frame_rate','r_frame_rate','side_data_list')}), flush=True)
-            print('OUTPUT metadata:', json.dumps({k:t.get(k) for k in ('width','height','sample_aspect_ratio','display_aspect_ratio','nb_read_frames','nb_frames','duration','start_time','avg_frame_rate','r_frame_rate','side_data_list')}), flush=True)
-            print('Browser verification:', page.locator('#linkRebuildDetails').inner_text(), flush=True)
             assert len(rebuilt['streams'])==1 and t['codec_type']=='video'
             assert (s['width'],s['height'],s['nb_read_frames'])==(t['width'],t['height'],t['nb_read_frames'])
             assert abs(float(original['format']['duration'])-float(rebuilt['format']['duration']))<.06
-            # Compare decoded presentation frames to the verified publisher file.
-            # This does not assert equivalence to the social-platform embed.
+            # A structurally valid download is insufficient: measure decoded-pixel
+            # similarity against the independently hosted input, not the embed.
             quality = subprocess.run(['ffmpeg','-hide_banner','-nostats','-i',str(source),'-i',str(output),
                 '-filter_complex','[0:v]settb=AVTB,setpts=PTS-STARTPTS,format=yuv420p[a];[1:v]settb=AVTB,setpts=PTS-STARTPTS,format=yuv420p[b];[a][b]ssim=shortest=1',
                 '-an','-f','null','-'],capture_output=True,text=True,check=True).stderr
