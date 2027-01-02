@@ -125,3 +125,25 @@ The same link-only rebuild workspace can recognize full X, Facebook, YouTube and
 - Tokens are server-side. No credentials or provider media URLs are returned to the browser. No API calls are made for unregistered posts or disabled configurations.
 
 An alternative for all four social platforms is a **creator-registered original**: `SOCIAL_REBUILD_SOURCES` maps a provider and exact approved post ID to `{"url":"https://creator-owned.example/original.mp4","sha256":"<verified 64-character lowercase SHA-256>"}`; `SOCIAL_REBUILD_SOURCE_HOSTS` contains the exact administrator-approved creator hostnames. Only independently hosted, rights-cleared, silent source files are permitted. Social CDN links, redirects, unregistered IDs, and changing hashes are rejected. This route does not call the social API, and viewers can submit one social post link after its creator source has been registered. The association is established by creator registration, not independent comparison with the platform's embedded player.
+
+### One-time creator intake (administrator only, offline)
+A viewer should not need to upload every video. For an authorized post, collect the creator's independently hosted silent MP4 URL, the matching original file once, the full social post URL, and independently verified permission to reproduce it. Keep the review manifest and any permission evidence private (never in the repository). After confirming both creator rights and platform permission, the administrator may run:
+
+```sh
+node scripts/creator-intake.mjs private-review.json creator-original.mp4
+```
+
+Manifest (illustrative values, not an approved registration):
+```json
+{
+  "postUrl": "https://youtu.be/AbCdEfGhI01",
+  "sourceUrl": "https://creator.example.test/own-video.mp4",
+  "approvedHost": "creator.example.test",
+  "rightsEvidenceRef": "private review reference",
+  "reviewedByAdmin": true,
+  "creatorPermissionConfirmed": true,
+  "platformPermissionConfirmed": true
+}
+```
+
+The helper runs offline and reports a **review draft only**: exact post identity, gate-compatible source, local file checksum, silent single-track MP4, display dimensions, frame count and presentation timeline. It does not establish consent or match the social player's rendition, fetch the remote source, enable a registration, or create a new video. After independently verifying the remote source is the same allowed file and the permissions are genuine, an administrator can merge the candidate entries into the existing server configuration (never replace other entries) and run an end-to-end live rebuild. No credentials or private evidence are returned to viewers. This does not make arbitrary social links downloadable.
