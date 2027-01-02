@@ -523,7 +523,7 @@ const server = http.createServer(async (req, res) => {
     // Render only our own validated markup in a separate sandboxed document.
     // Do not place provider-returned HTML in the parent or permit same-origin.
     res.setHeader('x-frame-options','SAMEORIGIN');
-    res.setHeader('referrer-policy','strict-origin-when-cross-origin');
+    res.setHeader('referrer-policy','strict-origin');
     res.setHeader('content-security-policy',"default-src 'none'; script-src https://www.instagram.com; style-src 'self' 'unsafe-inline'; img-src https: data:; connect-src https://www.facebook.com https://www.instagram.com https://connect.facebook.net; frame-src https://www.facebook.com https://www.instagram.com; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; sandbox allow-scripts allow-forms allow-popups allow-presentation");
     try{
       const embed=parsePublicEmbed(url.searchParams.get('url'));
@@ -533,7 +533,7 @@ const server = http.createServer(async (req, res) => {
       const html='<blockquote class="instagram-media" data-instgrm-permalink="'+link+'" data-instgrm-version="14">'+anchor+'</blockquote>';
       const script='https://www.instagram.com/embed.js';
       res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-robots-tag':'noindex, nofollow, noarchive'});
-      return res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Platform viewer</title><link rel="stylesheet" href="/style.css?v=1.5.97"></head><body class="embed-widget-body '+embed.provider+'-widget"><div id="providerWidget">'+html+'</div><p class="hint">The provider controls embedding and playback eligibility.</p><script async defer src="'+script+'"></script></body></html>');
+      return res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin"><title>Platform viewer</title><link rel="stylesheet" href="/style.css?v=1.5.98"></head><body class="embed-widget-body '+embed.provider+'-widget"><div id="providerWidget">'+html+'</div><p class="hint">The provider controls embedding and playback eligibility.</p><script async defer src="'+script+'"></script></body></html>');
     }catch(error){res.writeHead(400,{'content-type':'text/plain; charset=utf-8','cache-control':'no-store'});return res.end(error.message||'Invalid public widget.');}
   }
   if (req.method === 'POST' && url.pathname === '/api/public-embed') {
@@ -555,7 +555,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === 'GET' && url.pathname === '/api/health') {
     res.writeHead(200, { 'content-type':'application/json', 'cache-control':'no-store' });
-    return res.end(JSON.stringify({ ok:true, version:'1.5.97', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','usgs-publisher-original','usgs-streamed-original','usgs-original-playback','nasa-publisher-original','publisher-frame-rebuild','creator-social-rebuild-gated','local-frame-analysis','supplied-frame-authenticity','public-embed-player','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_API_ENABLE_ANALYSIS==='true'&&process.env.X_BEARER_TOKEN) }));
+    return res.end(JSON.stringify({ ok:true, version:'1.5.98', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','usgs-publisher-original','usgs-streamed-original','usgs-original-playback','nasa-publisher-original','publisher-frame-rebuild','creator-social-rebuild-gated','local-frame-analysis','supplied-frame-authenticity','public-embed-player','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_API_ENABLE_ANALYSIS==='true'&&process.env.X_BEARER_TOKEN) }));
   }
   if (req.method === 'POST' && url.pathname === '/api/platform') {
     try {
@@ -919,7 +919,7 @@ const server = http.createServer(async (req, res) => {
     // Only dedicated playback documents may load third-party presentation.
     // The analysis workspace, API, and review links keep the original policy.
     if(target===path.join(publicRoot,'public-player.html')){
-      res.setHeader('referrer-policy','strict-origin-when-cross-origin');
+      res.setHeader('referrer-policy','strict-origin');
       res.setHeader('content-security-policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'self' https://www.youtube.com https://www.tiktok.com https://www.facebook.com https://platform.twitter.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
     }
     fs.stat(target, (err, stat) => {

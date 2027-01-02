@@ -1,8 +1,8 @@
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.97';
-import {approvedOriginalDestination} from './frame-core.js?v=1.5.97';
-import {parsePublicEmbed,parsePlayerInput,inspectPublicPlayerPrefill,defaultPlayerLayout,playerSharePath,describeEmbedReady} from './public-embed.js?v=1.5.97';
-import {initialTikTokPlayback,acceptTikTokMessage,updateTikTokPlayback,describeTikTokPlayback} from './tiktok-playback.js?v=1.5.97';
-import {rebuildLinkPath} from './rebuild-entry.js?v=1.5.97';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.98';
+import {approvedOriginalDestination} from './frame-core.js?v=1.5.98';
+import {parsePublicEmbed,parsePlayerInput,inspectPublicPlayerPrefill,defaultPlayerLayout,playerSharePath,describeEmbedReady} from './public-embed.js?v=1.5.98';
+import {initialTikTokPlayback,acceptTikTokMessage,updateTikTokPlayback,describeTikTokPlayback} from './tiktok-playback.js?v=1.5.98';
+import {rebuildLinkPath} from './rebuild-entry.js?v=1.5.98';
 const $=id=>document.getElementById(id);
 const host=$('publicFrameHost'),form=$('publicPlayerForm'),input=$('publicVideoUrl'),load=$('publicLoadBtn'),status=$('publicPlayerStatus'),aspect=$('publicAspectBtn');
 let generation=0,controller=null,tiktokFrame=null,tiktokState=initialTikTokPlayback(),currentShare='';
@@ -73,7 +73,7 @@ form.addEventListener('submit',async e=>{
   frame.title=parsed.provider+' public embedded player';
   frame.className='public-embed-frame';applyLayout(frame,defaultPlayerLayout(parsed));
   frame.allow='fullscreen; picture-in-picture; encrypted-media';frame.allowFullscreen=true;
-  frame.referrerPolicy='strict-origin-when-cross-origin';
+  frame.referrerPolicy='strict-origin';
   if(parsed.embedUrl)frame.src=parsed.embedUrl;
   else{
    frame.sandbox='allow-scripts allow-forms allow-popups allow-presentation';

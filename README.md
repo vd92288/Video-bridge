@@ -90,9 +90,10 @@ Render Free services sleep after 15 minutes idle and may take about a minute to 
 
 - Gemini Interactions API calls use `store: false` for both YouTube video analysis and selected-frame interpretation. This opts out of the API's default stored-interaction retention; it does not override Google's general service, safety, or abuse-monitoring policies.
 
-- No camera, microphone, screen capture, or local-file import is requested.
+- No camera, microphone or screen capture is requested.
+- No Video Bridge account is required for public viewing. Pasting or opening a shared player link does not load a provider player; pressing Load can make a provider metadata request and open the provider’s own iframe. The provider may receive the canonical link, browser/IP information, use cookies or require its own login. This is not anonymous or tracking-free playback. Playback documents use a strict-origin referrer policy, preserving the origin needed for some embedded players without sending the full page URL as a referrer. Closing a player does not undo previous requests.
 - The Gemini API key and optional X bearer token are server-side only. Public YouTube URLs are sent to Google Gemini for video understanding; X post URLs are sent to the X API to resolve their media variants. If the user explicitly asks for frame interpretation, selected still images are sent to Gemini; the original video is not.
-- The original video is not downloaded or written to Video Bridge storage.
+- Public embedding does not retrieve the video into Video Bridge storage. Authorized original-file and rebuild workflows transfer the permitted source separately for playback or export.
 - The direct-file proxy blocks private/non-public IP ranges, pins DNS resolution to prevent DNS-rebinding SSRF, revalidates every redirect, limits stream size, and rate-limits proxy requests.
 - Review-link creation is an explicit action. It stores either selected still-frame images or a text analysis report for up to 30 minutes. The random URL is unlisted, not access-controlled.
 
