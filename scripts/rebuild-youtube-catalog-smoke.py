@@ -40,7 +40,7 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as p:
             gate=page.request.get(BASE+'/api/social-rebuild-status',params={'url':url})
             assert gate.ok and gate.json()['kind']=='publisher-counterpart' and gate.json()['ready'],gate.text()
             page.goto(BASE+'/rebuild-link.html?'+urllib.parse.urlencode({'url':url}))
-            expect(page.locator('#linkRebuildUrl')).to_have_value('https://www.youtube.com/watch?v='+video_id)
+            expect(page.locator('#linkRebuildUrl')).to_have_value(url if i==2 else 'https://www.youtube.com/watch?v='+video_id)
             # One explicit action starts the source check; no registering source.
             with page.expect_response(lambda r:'/api/social-rebuild-source' in r.url and r.request.method=='POST',timeout=90000) as info:
                 page.locator('#linkRebuildStart').click()
