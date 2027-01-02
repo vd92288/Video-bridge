@@ -1,7 +1,7 @@
-import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.77';
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.77';
-import {parsePublicEmbed} from './public-embed.js?v=1.5.77';
-import {readVerifiedCopy} from './verified-copy.js?v=1.5.77';
+import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.78';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.78';
+import {parsePublicEmbed} from './public-embed.js?v=1.5.78';
+import {readVerifiedCopy} from './verified-copy.js?v=1.5.78';
 export const LIMITS=Object.freeze({bytes:15_000_000,output:25_000_000,seconds:30,frames:1800,pixels:1920*1080});
 export function rebuildSource(raw){
  const registered=approvedOriginalDestination(raw);
@@ -115,8 +115,9 @@ if(typeof document!=='undefined'&&document.getElementById('linkRebuildForm')){
  const $=id=>document.getElementById(id),form=$('linkRebuildForm'),field=$('linkRebuildUrl'),start=$('linkRebuildStart'),cancel=$('linkRebuildCancel'),status=$('linkRebuildStatus'),preview=$('linkRebuildPreview'),save=$('linkRebuildSave'),wrap=$('linkRebuildResult'),canvas=$('linkRebuildCanvas'),choiceBox=$('linkRebuildChoiceBox'),choice=$('linkRebuildChoice');
  let active=null,objectUrl=null;
  function clear(){preview.pause();preview.removeAttribute('src');preview.load();if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;save.removeAttribute('href');wrap.hidden=true;}
- field.addEventListener('input',()=>{clear();choiceBox.hidden=true;choice.replaceChildren(new Option('Select publisher version',''));});
- choice.addEventListener('change',clear);
+ function ready(message){status.className='status';status.textContent=message;}
+ field.addEventListener('input',()=>{clear();choiceBox.hidden=true;choice.replaceChildren(new Option('Select publisher version',''));ready(field.value.trim()?'Link changed. Press Rebuild video to verify it.':'Ready. Paste an authorized video link.');});
+ choice.addEventListener('change',()=>{clear();ready(choice.value?'Publisher version changed. Press Rebuild video to verify it.':'Choose a publisher version, then press Rebuild video.');});
  cancel.addEventListener('click',()=>active?.abort());
  form.addEventListener('submit',async event=>{
   event.preventDefault();if(active)return;clear();const controller=new AbortController();active=controller;start.disabled=true;field.disabled=true;choice.disabled=true;cancel.hidden=false;status.className='status';status.textContent='Verifying authorized source…';const timer=setTimeout(()=>controller.abort(),180000);
