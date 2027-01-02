@@ -161,7 +161,7 @@ export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{}){
   if(vt.length!==1||at.length!==0||await vt[0].getDisplayWidth()!==width||await vt[0].getDisplayHeight()!==height||!await vt[0].canDecode())throw Error('Output track failed verification.');
   let count=0,initial=null,prior=-Infinity,minSimilarity=1,maxMean=0;
   for await(const sample of new VideoSampleSink(vt[0]).samples()){
-   try{check();initial??=sample.timestamp;const time=sample.timestamp-initial;validateTiming(times[count],time,sample.duration,prior);sample.draw(tinyCtx,0,0,64,64);const match=compareFrameSignature(times[count].pixels,signature());if(!match.pass)throw Error('Rebuilt visual frame '+(count+1)+' differs from the source. No download created.');minSimilarity=Math.min(minSimilarity,match.ssim);maxMean=Math.max(maxMean,match.mean);prior=time;count++;}finally{sample.close();}
+   try{check();initial??=sample.timestamp;const time=sample.timestamp-initial;validateTiming(times[count],time,sample.duration,prior);sample.draw(ctx,0,0,width,height);tinyCtx.drawImage(canvas,0,0,64,64);const match=compareFrameSignature(times[count].pixels,signature());if(!match.pass)throw Error('Rebuilt visual frame '+(count+1)+' differs from the source (similarity '+match.ssim.toFixed(4)+', mean RGB error '+match.mean.toFixed(2)+'). No download created.');minSimilarity=Math.min(minSimilarity,match.ssim);maxMean=Math.max(maxMean,match.mean);prior=time;count++;}finally{sample.close();}
   }
   const outputDuration=await verification.computeDuration();
   if(count!==times.length||!Number.isFinite(outputDuration)||Math.abs(outputDuration-end)>.06)throw Error('Rebuilt video failed frame-count or duration verification.');
