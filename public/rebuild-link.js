@@ -1,15 +1,15 @@
-import {rebuildResources} from './rebuild-resources.js?v=1.5.101';
-import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES,PUBLISHER_REBUILD_SECONDS} from './rebuild-limits.js?v=1.5.101';
-import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.101';
-import {readWebmTimeline,compareWebmPackets} from './webm-timing.js?v=1.5.101';
-import {canonicalCommonsPage} from './commons-link.js?v=1.5.101';
-import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.101';
-import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.101';
-import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.101';
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.101';
-import {inspectRebuildLinkPrefill,rebuildLinkPath} from './rebuild-entry.js?v=1.5.101';
-import {parsePublicEmbed,parsePlayerInput} from './public-embed.js?v=1.5.101';
-import {readVerifiedCopy,verifyPublisherSha1,discardVerifiedResponse,readCommonsHeaders} from './verified-copy.js?v=1.5.101';
+import {rebuildResources} from './rebuild-resources.js?v=1.5.102';
+import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES,PUBLISHER_REBUILD_SECONDS} from './rebuild-limits.js?v=1.5.102';
+import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.102';
+import {readWebmTimeline,compareWebmPackets} from './webm-timing.js?v=1.5.102';
+import {canonicalCommonsPage} from './commons-link.js?v=1.5.102';
+import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.102';
+import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.102';
+import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.102';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.102';
+import {inspectRebuildLinkPrefill,rebuildLinkPath} from './rebuild-entry.js?v=1.5.102';
+import {parsePublicEmbed,parsePlayerInput} from './public-embed.js?v=1.5.102';
+import {readVerifiedCopy,verifyPublisherSha1,discardVerifiedResponse,readCommonsHeaders} from './verified-copy.js?v=1.5.102';
 export const LIMITS=Object.freeze({bytes:PUBLISHER_REBUILD_BYTES,socialBytes:SOCIAL_REBUILD_BYTES,output:25_000_000,seconds:PUBLISHER_REBUILD_SECONDS,socialSeconds:30,frames:1800,pixels:1920*1080});
 export const REBUILD_EXAMPLES=Object.freeze({youtube:'https://youtu.be/hPDyMO1wiPE','youtube-portrait':'https://youtu.be/jS9889YfsPs',publisher:'https://www.usgs.gov/media/videos/sf-bay-delta-shoreline'});
 export function rebuildExample(search){
@@ -87,6 +87,19 @@ export function verifyOutputFrame(expected,sample,index,initial,prior,width,heig
  catch{fail('Output frame did not pass the visual comparison');}
  return {time,visual};
 }
+// Direct publishers must keep the checked source and credit visible on the
+// result and in supported file metadata. Do not infer individual authorship.
+export function directPublisherMetadata(page,provider,credit){
+ if(canonicalPublisherPage(page)!==page)throw Error('Publisher page identity is unavailable.');
+ if(canonicalNasaPage(page)){
+  if(provider!=='NASA'||typeof credit!=='string'||! /^(?:NASA|NASA\/(?:JSC|GSFC)|NASA-GSFC|NASA \/ Johnson Space Center)$/i.test(credit))throw Error('Publisher credit is unavailable or inconsistent.');
+ }else if(provider!=='USGS'||credit!=='USGS')throw Error('Publisher credit is unavailable or inconsistent.');
+ return {title:page.split('/').filter(Boolean).at(-1),credit,page,policy:provider==='NASA'?'https://www.nasa.gov/nasa-brand-center/images-and-media/':page};
+}
+export function originalPublisherMetadata(original){
+ if(!Object.values(ORIGINALS).includes(original))throw Error('Unknown reviewed original.');
+ return {title:original.title,credit:original.credit,page:original.reference,policy:canonicalNasaPage(original.reference)?'https://www.nasa.gov/nasa-brand-center/images-and-media/':original.reference};
+}
 export async function inspectRebuildSource(raw,signal,variant=''){
  requireActiveRebuild(signal);
  const source=rebuildSource(raw);
@@ -121,12 +134,13 @@ export async function inspectRebuildSource(raw,signal,variant=''){
  if(!Number.isSafeInteger(info.size)||info.size<24||info.size>LIMITS.bytes)throw Error('Verified publisher file exceeds the 40 MB rebuild input limit.');
  if(variant&&info.variant!==variant)throw Error('Publisher rendition mismatch.');
  if(!/^[a-f0-9]{64}$/.test(info.version||'')||!Number.isFinite(info.durationSeconds)||info.durationSeconds<=0||info.durationSeconds>LIMITS.seconds)throw Error('Publisher version or whole-video duration could not be verified.');
- return {size:info.size,version:info.version};
+ directPublisherMetadata(source.page,info.provider,info.credit);
+ return {size:info.size,version:info.version,provider:info.provider,credit:info.credit};
 }
 export async function fetchRebuildSource(raw,signal,variant='',info=null){
  requireActiveRebuild(signal);
  const source=rebuildSource(raw);
- if(source.original)return {bytes:await fetchOriginalBounded(source.original,signal),label:source.label};
+ if(source.original)return {bytes:await fetchOriginalBounded(source.original,signal),label:source.label,kind:'publisher-direct',publisher:originalPublisherMetadata(source.original)};
  if(source.commons){
   if(variant||info?.commons!==true||info.kind!=='commons-verified')throw Error('Commons source was not selected for verification.');
   const response=await fetch('/api/commons-original?'+new URLSearchParams({source:source.commons}),{signal,cache:'no-store'});
@@ -152,11 +166,13 @@ export async function fetchRebuildSource(raw,signal,variant='',info=null){
  const nasa=canonicalNasaPage(source.page);
  if(variant&&!nasa)throw Error('Unexpected rendition.');
  if(!/^[a-f0-9]{64}$/.test(info?.version||''))throw Error('Publisher version was not verified.');
+ const publisher=directPublisherMetadata(source.page,info.provider,info.credit);
  const params=new URLSearchParams({source:source.page,version:info.version,...(variant?{variant}:{})});
  const resp=await fetch('/api/publisher-rebuild-source?'+params,{signal,cache:'no-store'});
  if(!resp.ok){let error='Publisher file is not eligible for reconstruction.';try{error=(await resp.json()).error||error;}catch{}throw Error(error);}
  if(resp.headers.get('x-video-version')!==info.version){await discardVerifiedResponse(resp);throw Error('Publisher version changed. No video created.');}
- return {...await readVerifiedCopy(resp,'video/mp4',LIMITS.bytes,{size:info.size}),label:source.label};
+ if(resp.headers.get('x-video-provider')!==info.provider||resp.headers.get('x-video-credit')!==info.credit){await discardVerifiedResponse(resp);throw Error('Publisher credit changed. No video created.');}
+ return {...await readVerifiedCopy(resp,'video/mp4',LIMITS.bytes,{size:info.size}),label:source.label,kind:'publisher-direct',publisher};
 }
 // Do not start a full media transfer until the browser has loaded its local
 // conversion engine. A failed engine load must not leave a download running.
@@ -287,7 +303,7 @@ if(typeof document!=='undefined'&&document.getElementById('linkRebuildForm')){
    const result=await rebuildBytes(bytes,lib,canvas,controller.signal,message=>{if(!controller.signal.aborted)status.textContent=message;},publisher,info.social||info.commons?LIMITS.socialSeconds:LIMITS.seconds,info.commons?'webm':'mp4');
    if(controller.signal.aborted)throw Error('Rebuild cancelled.');
    objectUrl=URL.createObjectURL(result.blob);preview.src=objectUrl;save.href=objectUrl;save.download='VideoBridge-rebuilt.'+(result.blob.type==='video/mp4'?'mp4':'webm');
-   $('linkRebuildDetails').textContent=result.frames+' frames · '+result.width+' × '+result.height+' · '+result.duration.toFixed(2)+' seconds · '+(result.blob.size/1e6).toFixed(2)+' MB · '+result.codec.toUpperCase()+' · silent · every frame passed sampled color and timing checks'+(kind==='registered'?' · creator-registered original; visual match to embed not independently verified':kind==='official'?' · creator-authorized platform source':kind==='publisher-parallel'?' · publisher-provided file; YouTube rendition not independently compared':kind==='commons-verified'?' · verified creator-uploaded CC0 Commons source':'');
+   $('linkRebuildDetails').textContent=result.frames+' frames · '+result.width+' × '+result.height+' · '+result.duration.toFixed(2)+' seconds · '+(result.blob.size/1e6).toFixed(2)+' MB · '+result.codec.toUpperCase()+' · silent · every frame passed sampled color and timing checks'+(kind==='registered'?' · creator-registered original; visual match to embed not independently verified':kind==='official'?' · creator-authorized platform source':kind==='publisher-parallel'?' · publisher-provided file; YouTube rendition not independently compared':kind==='commons-verified'?' · verified creator-uploaded CC0 Commons source':kind==='publisher-direct'?' · separately published silent source':'');
    const credit=$('linkRebuildCredit');credit.hidden=!publisher;credit.textContent=publisher?'Credit: '+publisher.credit+' | Source: '+publisher.page:'';
    wrap.hidden=false;status.className='status good';status.textContent='New video verified. Download or preview it below.';
   }catch(e){const cancelled=controller.signal.aborted;controller.abort();clear();status.className='status error';status.textContent=cancelled?'Rebuild cancelled or timed out.':e.message||'Rebuild failed.';}

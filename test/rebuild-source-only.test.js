@@ -36,13 +36,13 @@ test('Commons format eligibility explicitly does not claim permission or media v
  globalThis.fetch=()=>assert.fail('unexpected external call');input(get,'https://commons.wikimedia.org/wiki/File:Creator_test.webm');await submit(get);expectStatus(get,/Permission, silent video, and timing still need verification/);noOutput(get);
 }));
 test('publisher check requests only bounded inspect, not full source',()=>withForm(async get=>{
- let calls=0;globalThis.fetch=async path=>{calls++;assert.match(path,/^\/api\/publisher-rebuild-inspect\?/);return Response.json({size:1000,version,durationSeconds:3});};input(get,nasa);await submit(get);assert.equal(calls,1);expectStatus(get,/publisher source is available.*No download yet/);noOutput(get);
+ let calls=0;globalThis.fetch=async path=>{calls++;assert.match(path,/^\/api\/publisher-rebuild-inspect\?/);return Response.json({size:1000,version,durationSeconds:3,provider:'NASA',credit:'NASA'});};input(get,nasa);await submit(get);assert.equal(calls,1);expectStatus(get,/publisher source is available.*No download yet/);noOutput(get);
 }));
 test('publisher rendition choices are presented without transferring any bytes',()=>withForm(async get=>{
  let calls=0;globalThis.fetch=async path=>{calls++;assert.match(path,/publisher-rebuild-inspect/);return Response.json({choices:[{id:version,label:'1080p'}]});};input(get,nasa);await submit(get);assert.equal(calls,1);assert.equal(get('linkRebuildChoiceBox').hidden,false);expectStatus(get,/Choose a publisher rendition/);noOutput(get);
 }));
 test('selected publisher rendition check sends chosen ID but not media request',()=>withForm(async get=>{
- let calls=0;globalThis.fetch=async path=>{calls++;assert.equal(new URL(path,'https://example.test').searchParams.get('variant'),version);return Response.json({variant:version,size:1000,version,durationSeconds:3});};input(get,nasa);get('linkRebuildChoice').value=version;await submit(get);assert.equal(calls,1);expectStatus(get,/No download yet/);noOutput(get);
+ let calls=0;globalThis.fetch=async path=>{calls++;assert.equal(new URL(path,'https://example.test').searchParams.get('variant'),version);return Response.json({variant:version,size:1000,version,durationSeconds:3,provider:'NASA',credit:'NASA'});};input(get,nasa);get('linkRebuildChoice').value=version;await submit(get);assert.equal(calls,1);expectStatus(get,/No download yet/);noOutput(get);
 }));
 test('shared link requires explicit resolution first and source-only appears after normalization',()=>withForm(async get=>{
  let calls=0;globalThis.fetch=async path=>{calls++;assert.equal(path,'/api/social-rebuild-normalize');return Response.json({provider:'facebook',sourceUrl:fb});};input(get,share);assert.equal(get('linkRebuildCheck').hidden,true);await submit(get,'rebuild');assert.equal(calls,1);assert.equal(get('linkRebuildUrl').value,fb);assert.equal(get('linkRebuildCheck').hidden,false);noOutput(get);

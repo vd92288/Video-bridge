@@ -244,7 +244,9 @@ export async function inspectSilentMp4Identity(identity,request,signal,onError,m
   off+=n;
  }
  if(!ftyp||!mdat||!moov)throw Error('Incomplete MP4 container.');
- const version=createHash('sha256').update(JSON.stringify([source,etag,total])).digest('hex');
+ // For a rebuild, pin the publisher identity as well as the file bytes.
+ // Legacy exact-copy/playback version tokens stay unchanged.
+ const version=createHash('sha256').update(JSON.stringify(identity.requireRebuildDuration?[source,etag,total,page,identity.provider,identity.credit,identity.variant??null,identity.quality??null]:[source,etag,total])).digest('hex');
  const durationSeconds=identity.archiveReviewed||identity.requireShortDuration||identity.requireRebuildDuration?mp4MovieDuration(moov):null;
  if(identity.requireShortDuration&&(!durationSeconds||durationSeconds>30))throw Error('Creator source duration cannot be verified within 30 seconds.');
  if(identity.requireRebuildDuration&&(!durationSeconds||durationSeconds>PUBLISHER_REBUILD_SECONDS))throw Error('Publisher video duration cannot be verified within 45 seconds. No video created.');
