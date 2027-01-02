@@ -105,3 +105,5 @@
  .watch-entry .urlrow input,.watch-entry .urlrow button{width:100%;max-width:100%;min-width:0}
  .watch-entry .urlrow button{white-space:normal;overflow-wrap:anywhere}
 }
+
+#linkRebuildCheck{min-height:44px;margin-top:8px}@media(max-width:620px){#linkRebuildCheck{width:100%}}
