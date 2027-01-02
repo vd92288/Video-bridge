@@ -1,13 +1,13 @@
-import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES,PUBLISHER_REBUILD_SECONDS} from './rebuild-limits.js?v=1.5.87';
-import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.87';
-import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.87';
-import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.87';
-import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.87';
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.87';
-import {parsePublicEmbed,parsePlayerInput} from './public-embed.js?v=1.5.87';
-import {readVerifiedCopy} from './verified-copy.js?v=1.5.87';
+import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES,PUBLISHER_REBUILD_SECONDS} from './rebuild-limits.js?v=1.5.88';
+import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.88';
+import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.88';
+import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.88';
+import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.88';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.88';
+import {parsePublicEmbed,parsePlayerInput} from './public-embed.js?v=1.5.88';
+import {readVerifiedCopy} from './verified-copy.js?v=1.5.88';
 export const LIMITS=Object.freeze({bytes:PUBLISHER_REBUILD_BYTES,socialBytes:SOCIAL_REBUILD_BYTES,output:25_000_000,seconds:PUBLISHER_REBUILD_SECONDS,socialSeconds:30,frames:1800,pixels:1920*1080});
-export const REBUILD_EXAMPLES=Object.freeze({youtube:'https://youtu.be/hPDyMO1wiPE',publisher:'https://www.usgs.gov/media/videos/sf-bay-delta-shoreline'});
+export const REBUILD_EXAMPLES=Object.freeze({youtube:'https://youtu.be/hPDyMO1wiPE','youtube-portrait':'https://youtu.be/jS9889YfsPs',publisher:'https://www.usgs.gov/media/videos/sf-bay-delta-shoreline'});
 export function rebuildExample(search){
  const q=new URLSearchParams(search);
  if([...q.keys()].length!==1||q.getAll('example').length!==1)return null;
