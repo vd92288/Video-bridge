@@ -1,4 +1,4 @@
-import {verifySourceHash} from './frame-core.js?v=1.5.79';
+import {verifySourceHash} from './frame-core.js?v=1.5.80';
 export function validateCopyHeaders(resp,expectedMime="video/mp4"){
  if(resp.status===429)throw Error('Publisher is limiting requests. Try later; no automatic retry.');
  if(!resp.ok||String(resp.headers.get('content-type')||'').split(';')[0]!==expectedMime)throw Error('Could not obtain eligible publisher video.');

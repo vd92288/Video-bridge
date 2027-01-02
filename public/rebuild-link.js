@@ -1,8 +1,9 @@
-import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.79';
-import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.79';
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.79';
-import {parsePublicEmbed} from './public-embed.js?v=1.5.79';
-import {readVerifiedCopy} from './verified-copy.js?v=1.5.79';
+import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.80';
+import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.80';
+import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.80';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.80';
+import {parsePublicEmbed} from './public-embed.js?v=1.5.80';
+import {readVerifiedCopy} from './verified-copy.js?v=1.5.80';
 export const LIMITS=Object.freeze({bytes:15_000_000,output:25_000_000,seconds:30,frames:1800,pixels:1920*1080});
 export function rebuildSource(raw){
  const registered=approvedOriginalDestination(raw);
@@ -86,7 +87,7 @@ export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{},met
   if(await canEncodeVideo('avc',options)){codec='avc';format=new Mp4OutputFormat();mime='video/mp4';}
   else if(await canEncodeVideo('vp8',options)){codec='vp8';format=new WebMOutputFormat();mime='video/webm';}
   else throw Error('No suitable video encoder is available on this device.');
-  check();canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw Error('Canvas not available.');
+  check();canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw Error('Canvas not available.');const snapshot=frameSampler(canvas);
   const target=new BufferTarget();output=new Output({format,target});let encoded=0;
   const source=new CanvasSource(canvas,{codec,bitrate,latencyMode:'quality',onEncodedPacket:()=>encoded++});
   output.addVideoTrack(source);
@@ -99,8 +100,8 @@ export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{},met
     check();if(times.length>=LIMITS.frames||sample.displayWidth!==width||sample.displayHeight!==height||!Number.isFinite(sample.timestamp)||sample.timestamp<=last||!Number.isFinite(sample.duration)||sample.duration<=0)throw Error('Invalid or excessive source frames.');
     first??=sample.timestamp;const time=sample.timestamp-first;end=time+sample.duration;
     if(end>LIMITS.seconds+.06)throw Error('Source exceeds duration limit.');
-    sample.draw(ctx,0,0,width,height);await source.add(time,sample.duration);
-    times.push({time,duration:sample.duration});last=sample.timestamp;
+    sample.draw(ctx,0,0,width,height);const colors=snapshot();await source.add(time,sample.duration);
+    times.push({time,duration:sample.duration,colors});last=sample.timestamp;
     if(times.length%10===0)onProgress('Rebuilt '+times.length+' source frames…');
    }finally{sample.close();}
   }
@@ -109,13 +110,13 @@ export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{},met
   const buf=target.buffer;if(!buf||buf.byteLength===0||buf.byteLength>LIMITS.output||encoded!==times.length)throw Error('Output size or encoded frame count failed verification.');
   verification=new Input({source:new BufferSource(buf),formats:[MP4,WEBM]});const vt=await verification.getVideoTracks(),at=await verification.getAudioTracks();
   if(vt.length!==1||at.length!==0||await vt[0].getDisplayWidth()!==width||await vt[0].getDisplayHeight()!==height||!await vt[0].canDecode())throw Error('Output track failed verification.');
-  let count=0,initial=null,prior=-Infinity;
+  let count=0,initial=null,prior=-Infinity,meanTotal=0,peak=0;
   for await(const sample of new VideoSampleSink(vt[0]).samples()){
-   try{check();initial??=sample.timestamp;const time=sample.timestamp-initial;validateTiming(times[count],time,sample.duration,prior);prior=time;count++;}finally{sample.close();}
+   try{check();initial??=sample.timestamp;const time=sample.timestamp-initial;validateTiming(times[count],time,sample.duration,prior);sample.draw(ctx,0,0,width,height);const visual=compareFrame(times[count].colors,snapshot());meanTotal+=visual.mean;peak=Math.max(peak,visual.peak);prior=time;count++;if(count%10===0)onProgress('Checking picture and timing: '+count+' of '+times.length+' frames…');}finally{sample.close();}
   }
   const outputDuration=await verification.computeDuration();
   if(count!==times.length||!Number.isFinite(outputDuration)||Math.abs(outputDuration-end)>.06)throw Error('Rebuilt video failed frame-count or duration verification.');
-  check();return {blob:new Blob([buf],{type:mime}),width,height,duration:outputDuration,frames:count,codec};
+  check();return {blob:new Blob([buf],{type:mime}),width,height,duration:outputDuration,frames:count,codec,visual:{mean:meanTotal/count,peak}};
  }finally{
   if(abort)signal?.removeEventListener('abort',abort);input?.dispose();verification?.dispose();if(output?.state==='started')await output.cancel().catch(()=>{});
  }
@@ -137,9 +138,9 @@ if(typeof document!=='undefined'&&document.getElementById('linkRebuildForm')){
    const result=await rebuildBytes(bytes,lib,canvas,controller.signal,message=>{status.textContent=message;},publisher);
    if(controller.signal.aborted)throw Error('Rebuild cancelled.');
    objectUrl=URL.createObjectURL(result.blob);preview.src=objectUrl;save.href=objectUrl;save.download='VideoBridge-rebuilt.'+(result.blob.type==='video/mp4'?'mp4':'webm');
-   $('linkRebuildDetails').textContent=result.frames+' frames · '+result.width+' × '+result.height+' · '+result.duration.toFixed(2)+' seconds · '+(result.blob.size/1e6).toFixed(2)+' MB · '+result.codec.toUpperCase()+' · silent'+(kind==='registered'?' · creator-registered original; visual match to embed not independently verified':kind==='official'?' · creator-authorized platform source':kind==='publisher-parallel'?' · publisher-provided file; YouTube rendition not independently compared':'');
+   $('linkRebuildDetails').textContent=result.frames+' frames · '+result.width+' × '+result.height+' · '+result.duration.toFixed(2)+' seconds · '+(result.blob.size/1e6).toFixed(2)+' MB · '+result.codec.toUpperCase()+' · silent · every frame passed sampled color and timing checks'+(kind==='registered'?' · creator-registered original; visual match to embed not independently verified':kind==='official'?' · creator-authorized platform source':kind==='publisher-parallel'?' · publisher-provided file; YouTube rendition not independently compared':'');
    const credit=$('linkRebuildCredit');credit.hidden=!publisher;credit.textContent=publisher?'Credit: '+publisher.credit+' | Source: '+publisher.page:'';
-   wrap.hidden=false;status.className='status good';status.textContent='New video verified. Preview or download it below.';
+   wrap.hidden=false;status.className='status good';status.textContent='New video verified. Download or preview it below.';
   }catch(e){clear();status.className='status error';status.textContent=controller.signal.aborted?'Rebuild cancelled or timed out.':e.message||'Rebuild failed.';}
   finally{clearTimeout(timer);active=null;start.disabled=false;field.disabled=false;choice.disabled=false;cancel.hidden=true;}
  });
