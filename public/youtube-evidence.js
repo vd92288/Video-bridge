@@ -1,4 +1,4 @@
-import {canonicalYouTubeSource} from './youtube-source.js?v=1.5.93';
+import {canonicalYouTubeSource} from './youtube-source.js?v=1.5.94';
 // The model's timestamps are approximate suggestions, not verified events.
 // Only link canonical source URLs returned by Video Bridge; never link URLs
 // or arbitrary HTML supplied by a model.
