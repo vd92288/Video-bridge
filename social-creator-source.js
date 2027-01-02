@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {publisherSocialAlias} from './public/publisher-social-alias.js';
 import {parsePublicEmbed,parsePlayerInput,resolvePublicShare,PUBLIC_EMBED_BUDGET_MS} from './public/public-embed.js';
 import {inspectSilentMp4Identity,fetchVerifiedSilentMp4,MAX_PUBLISHER_BYTES} from './usgs-original.js';
@@ -41,12 +42,18 @@ function registeredCreatorSource(post,env){
  if(!hosts.includes(u.hostname)||blocked.some(h=>u.hostname===h||u.hostname.endsWith('.'+h))||!(/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(u.hostname))||/^\d+\.\d+\.\d+\.\d+$/.test(u.hostname))return null;
  return {source:u.href,page:post.page,provider:'Registered creator source',credit:'Administrator-registered creator file',sha256:record.sha256,kind:'registered'};
 }
+// Bind the explicit readiness check to one exact independently reviewed source.
+// This is an opaque revision identifier, never a credential or permission grant.
+function sourceVersion(post,identity){
+ return createHash('sha256').update(JSON.stringify([post.provider,post.id,identity.kind,identity.source,identity.sha256,identity.expectedBytes??null,identity.expectedTag??null])).digest('hex');
+}
 export function socialEligibility(post,env=process.env){
  const publisher=publisherSocialAlias(post);
- if(publisher)return {ready:true,kind:publisher.kind,reason:'A reviewed NASA publisher file is associated with this YouTube ID. The YouTube player is not the media source.',publisherPage:publisher.page,credit:publisher.credit};
+ if(publisher)return {ready:true,kind:publisher.kind,version:sourceVersion(post,publisher),reason:'A reviewed NASA publisher file is associated with this YouTube ID. The YouTube player is not the media source.',publisherPage:publisher.page,credit:publisher.credit};
  const approved=settings(env)[post.provider];
  const creatorApproved=Array.isArray(approved)&&approved.includes(post.id);
- if(creatorApproved&&registeredCreatorSource(post,env))return {ready:true,kind:'registered',reason:'A creator-registered, checksum-pinned file is available. Matching the social player visually is not independently verified.'};
+ const registered=creatorApproved?registeredCreatorSource(post,env):null;
+ if(registered)return {ready:true,kind:'registered',version:sourceVersion(post,registered),reason:'A creator-registered, checksum-pinned file is available. Matching the social player visually is not independently verified.'};
  if(post.provider==='youtube'||post.provider==='tiktok')return {ready:false,reason:'This platform provides embedded playback or metadata, not an authorized downloadable source in this integration. A creator-registered original is required.'};
  if(!creatorApproved)return {ready:false,reason:'This exact post has not been approved for creator-authorized reconstruction.'};
  if(post.provider==='x'){
@@ -108,12 +115,16 @@ export async function resolveCreatorMedia(post,env,fetchImpl=fetch,signal=AbortS
  endpoint.searchParams.set('fields','id,from,length,source');
  return parseFacebookCreatorMedia(await officialJson(endpoint,env.FACEBOOK_PAGE_ACCESS_TOKEN,fetchImpl,signal),post,env.FACEBOOK_REBUILD_PAGE_ID);
 }
-export async function fetchCreatorRebuild(post,env,request,signal,onError,fetchImpl=fetch){
+export async function fetchCreatorRebuild(post,env,request,signal,onError,fetchImpl=fetch,expectedVersion){
+ const gate=socialEligibility(post,env);
+ if(expectedVersion!==undefined&&(!gate.ready||gate.version!==expectedVersion))throw Error('Creator source version changed. Check the link again.');
  const identity=await resolveCreatorMedia(post,env,fetchImpl,signal);
+ const version=identity.kind?sourceVersion(post,identity):undefined;
+ if(gate.version!==version)throw Error('Creator source version changed. Check the link again.');
  // No complete media body is fetched unless an independently parsed MP4
  // metadata header confirms exactly one silent video track and a stable version.
  const info=await inspectSilentMp4Identity({...identity,requireShortDuration:true},request,signal,onError,Math.min(MAX_PUBLISHER_BYTES,15_000_000));
  const copy=await fetchVerifiedSilentMp4(info,request,signal,onError);
  if(['registered','publisher-parallel'].includes(identity.kind)&&copy.sha256!==identity.sha256)throw Error('Reviewed source file checksum changed. No export created.');
- return {...copy,kind:identity.kind||'official'};
+ return {...copy,kind:identity.kind||'official',...(version?{version}:{})};
 }

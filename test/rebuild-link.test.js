@@ -24,8 +24,8 @@ test('reviewed YouTube alias checks explicit publisher provenance before source 
  const saved=globalThis.fetch;
  const {inspectRebuildSource}=await import('../public/rebuild-link.js');
  try{
-  globalThis.fetch=async(url)=>{assert.match(url,/^\/api\/social-rebuild-status/);return Response.json({ready:true,provider:'youtube',kind:'publisher-parallel',publisherPage:'https://science.nasa.gov/asset/webb/herbig-haro-4950-fade-spitzer-webb/',credit:'NASA, ESA, CSA, STScI, NASA-JPL, SSC'});};
-  assert.deepEqual(await inspectRebuildSource('https://youtu.be/hPDyMO1wiPE'),{social:true,kind:'publisher-parallel'});
+  globalThis.fetch=async(url)=>{assert.match(url,/^\/api\/social-rebuild-status/);return Response.json({ready:true,provider:'youtube',kind:'publisher-parallel',version:'a'.repeat(64),publisherPage:'https://science.nasa.gov/asset/webb/herbig-haro-4950-fade-spitzer-webb/',credit:'NASA, ESA, CSA, STScI, NASA-JPL, SSC'});};
+  assert.deepEqual(await inspectRebuildSource('https://youtu.be/hPDyMO1wiPE'),{social:true,kind:'publisher-parallel',version:'a'.repeat(64)});
   await assert.rejects(inspectRebuildSource('https://youtu.be/75iMtyvXpuI'),/identity mismatch/);
   globalThis.fetch=async()=>Response.json({ready:true,provider:'youtube',kind:'publisher-parallel',publisherPage:'https://evil.example/',credit:'Other'});
   await assert.rejects(inspectRebuildSource('https://youtu.be/hPDyMO1wiPE'),/identity mismatch/);

@@ -1,14 +1,14 @@
-import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES,PUBLISHER_REBUILD_SECONDS} from './rebuild-limits.js?v=1.5.92';
-import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.92';
-import {readWebmTimeline,compareWebmPackets} from './webm-timing.js?v=1.5.92';
-import {canonicalCommonsPage} from './commons-link.js?v=1.5.92';
-import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.92';
-import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.92';
-import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.92';
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.92';
-import {inspectRebuildLinkPrefill,rebuildLinkPath} from './rebuild-entry.js?v=1.5.92';
-import {parsePublicEmbed,parsePlayerInput} from './public-embed.js?v=1.5.92';
-import {readVerifiedCopy,verifyPublisherSha1} from './verified-copy.js?v=1.5.92';
+import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES,PUBLISHER_REBUILD_SECONDS} from './rebuild-limits.js?v=1.5.93';
+import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.93';
+import {readWebmTimeline,compareWebmPackets} from './webm-timing.js?v=1.5.93';
+import {canonicalCommonsPage} from './commons-link.js?v=1.5.93';
+import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.93';
+import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.93';
+import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.93';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.93';
+import {inspectRebuildLinkPrefill,rebuildLinkPath} from './rebuild-entry.js?v=1.5.93';
+import {parsePublicEmbed,parsePlayerInput} from './public-embed.js?v=1.5.93';
+import {readVerifiedCopy,verifyPublisherSha1} from './verified-copy.js?v=1.5.93';
 export const LIMITS=Object.freeze({bytes:PUBLISHER_REBUILD_BYTES,socialBytes:SOCIAL_REBUILD_BYTES,output:25_000_000,seconds:PUBLISHER_REBUILD_SECONDS,socialSeconds:30,frames:1800,pixels:1920*1080});
 export const REBUILD_EXAMPLES=Object.freeze({youtube:'https://youtu.be/hPDyMO1wiPE','youtube-portrait':'https://youtu.be/jS9889YfsPs',publisher:'https://www.usgs.gov/media/videos/sf-bay-delta-shoreline'});
 export function rebuildExample(search){
@@ -75,7 +75,9 @@ export async function inspectRebuildSource(raw,signal,variant=''){
   if(gate.provider!==source.social.provider)throw Error('Creator source identity mismatch.');
   const publisher=publisherSocialAlias(source.social);
   if(gate.kind==='publisher-parallel'&&(!publisher||gate.publisherPage!==publisher.page||gate.credit!==publisher.credit))throw Error('Publisher source identity mismatch.');
-  return {social:true,kind:gate.kind};
+  if(!['registered','official','publisher-parallel'].includes(gate.kind))throw Error('Creator source provenance is unavailable.');
+  if(gate.kind==='official' ? gate.version!==undefined : (typeof gate.version!=='string'||!/^[a-f0-9]{64}$/.test(gate.version)))throw Error('Creator source version was not verified. Check the link again.');
+  return {social:true,kind:gate.kind,...(gate.version?{version:gate.version}:{})};
  }
  const nasa=canonicalNasaPage(source.page);
  if(variant&&(!nasa||!/^[a-f0-9]{64}$/.test(variant)))throw Error('Invalid publisher rendition.');
@@ -104,10 +106,12 @@ export async function fetchRebuildSource(raw,signal,variant='',info=null){
   return {...copy,label:source.label,kind:'commons-verified',publisher:{title:source.commons.split(':').at(-1).replace(/_/g,' '),credit,page:source.commons,policy:'https://creativecommons.org/publicdomain/zero/1.0/'}};
  }
  if(source.social){
-  const resp=await fetch('/api/social-rebuild-source',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:source.social.sourceUrl}),signal,cache:'no-store'});
+  if(info?.social!==true||!['registered','official','publisher-parallel'].includes(info.kind)||(info.kind==='official'?info.version!==undefined:(typeof info.version!=='string'||!/^[a-f0-9]{64}$/.test(info.version))))throw Error('Creator source version was not checked. Check the link again.');
+  const resp=await fetch('/api/social-rebuild-source',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:source.social.sourceUrl,...(info.version?{version:info.version}:{})}),signal,cache:'no-store'});
   if(!resp.ok){let reason='Creator source unavailable.';try{reason=(await resp.json()).error||reason;}catch{}throw Error(reason);}
   const kind=resp.headers.get('x-video-source-kind');
-  if(!['registered','official','publisher-parallel'].includes(kind))throw Error('Creator source provenance is unavailable.');
+  if(kind!==info.kind){await resp.body?.cancel().catch(()=>{});throw Error('Creator source provenance changed. No video created.');}
+  if(resp.headers.get('x-video-version')!==(info.version??null)){await resp.body?.cancel().catch(()=>{});throw Error('Creator source version changed. No video created.');}
   const publisher=kind==='publisher-parallel'?publisherSocialAlias(source.social):null;
   if(kind==='publisher-parallel'&&!publisher)throw Error('Publisher association is not verified.');
   const copy=await readVerifiedCopy(resp);
