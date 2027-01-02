@@ -27,3 +27,5 @@ jobs:
           python scripts/rebuild-browser-smoke.py
       - name: Real publisher counterpart (isolated registration, no provider keys)
         run: python scripts/rebuild-real-source-smoke.py
+      - name: Three ordinary YouTube links with independent silent publisher counterparts (no provider keys)
+        run: python scripts/rebuild-youtube-catalog-smoke.py

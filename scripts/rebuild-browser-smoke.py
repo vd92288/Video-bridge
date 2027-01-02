@@ -48,7 +48,7 @@ with tempfile.TemporaryDirectory() as tmp:
         assert (tracks[0]['width'],tracks[0]['height'])==(320,180),metadata
         assert abs(float(metadata['format']['duration'])-2)<.06,metadata
         print('UI download verified:', downloaded.name, downloaded.stat().st_size, 'bytes; new video, not source')
-        page.locator('#linkRebuildUrl').fill('https://www.youtube.com/watch?v=jfmXknX3t_4')
+        page.locator('#linkRebuildUrl').fill('https://www.youtube.com/watch?v=aBcDeFgHiJk')
         page.locator('#linkRebuildStart').click()
         expect(page.locator('#linkRebuildStatus')).to_contain_text('not an authorized downloadable source')
         assert page.locator('#linkRebuildSave').is_hidden()

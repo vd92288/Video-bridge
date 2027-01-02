@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {rebuildSource,validateGeometry,validateTiming,fetchRebuildSource,rebuildBytes,mp4PresentationDuration,presentationSample} from '../public/rebuild-link.js';
+import {rebuildSource,validateGeometry,validateTiming,fetchRebuildSource,rebuildBytes,mp4PresentationDuration,presentationSample,compareFrameSignature} from '../public/rebuild-link.js';
 test('link reconstruction recognizes four pinned sources and eligible publisher pages only',()=>{
  for(const url of ['https://science.nasa.gov/asset/hubble/time-lapse-of-fading-supernova-in-ngc-2525/','https://www.usgs.gov/media/videos/boat-near-sacramento','https://science.nasa.gov/asset/hubble/hubble-time-lapse-of-aurora-on-jupiter-june-2-2016/','https://science.nasa.gov/asset/hubble/time-lapse-of-hh-2-jets/'])assert.ok(rebuildSource(url).original);
  assert.ok(rebuildSource('https://www.usgs.gov/media/videos/example').page);
@@ -28,4 +28,10 @@ test('native movie window excludes encoded frames outside the presentation edit'
  assert.equal(frames.length,266);assert.equal(presentationSample(10.68,.04,seconds),null);
  const partial=presentationSample(-.02,.04,seconds);assert.equal(partial.time,0);assert.ok(Math.abs(partial.duration-.02)<1e-8);
  assert.throws(()=>mp4PresentationDuration(movieWithEdit(2)),/Complex/);assert.throws(()=>mp4PresentationDuration(movieWithEdit(1,131072)),/Unsupported/);
+});
+
+test('visual guard rejects a mismatched or replaced frame and permits small encoder noise',()=>{
+ const a=new Uint8ClampedArray(64*64*4),b=new Uint8ClampedArray(a.length),c=new Uint8ClampedArray(a.length);
+ for(let i=0;i<a.length;i+=4){a[i]=a[i+1]=a[i+2]=64+i/128%64;a[i+3]=255;b[i]=a[i]+1;b[i+1]=a[i+1];b[i+2]=a[i+2];b[i+3]=255;c[i]=c[i+1]=c[i+2]=255;c[i+3]=255;}
+ assert.equal(compareFrameSignature(a,a).pass,true);assert.equal(compareFrameSignature(a,b).pass,true);assert.equal(compareFrameSignature(a,c).pass,false);assert.throws(()=>compareFrameSignature(a,[]));
 });

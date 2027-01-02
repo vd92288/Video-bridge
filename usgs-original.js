@@ -222,7 +222,7 @@ export async function inspectSilentMp4Identity(identity,request,signal,onError,m
    r.destroy();throw Error('Publisher could not verify one unchanged MP4 version.');
   }
   const n=Number(match[3]);if(!Number.isSafeInteger(n)||n>max||n<24||(total!==null&&n!==total)){r.destroy();throw Error('Publisher file exceeds the '+(max/1_000_000)+' MB copy limit or changed.');}
-  if(identity.expectedTag&&(tag!==identity.expectedTag||n!==identity.expectedBytes)){r.destroy();throw Error('Reviewed publisher source changed; new review required.');}
+  if((identity.expectedTag&&tag!==identity.expectedTag)||(identity.expectedBytes&&n!==identity.expectedBytes)){r.destroy();throw Error('Reviewed publisher source changed; new review required.');}
   total=n;etag=tag;return boundedBody(r,end-start+1,end-start+1);
  };
  let header=await range(0,15),off=0,moov=null,ftyp=false,mdat=false,count=0;

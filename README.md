@@ -125,3 +125,14 @@ The same link-only rebuild workspace can recognize full X, Facebook, YouTube and
 - Tokens are server-side. No credentials or provider media URLs are returned to the browser. No API calls are made for unregistered posts or disabled configurations.
 
 An alternative for all four social platforms is a **creator-registered original**: `SOCIAL_REBUILD_SOURCES` maps a provider and exact approved post ID to `{"url":"https://creator-owned.example/original.mp4","sha256":"<verified 64-character lowercase SHA-256>"}`; `SOCIAL_REBUILD_SOURCE_HOSTS` contains the exact administrator-approved creator hostnames. Only independently hosted, rights-cleared, silent source files are permitted. Social CDN links, redirects, unregistered IDs, and changing hashes are rejected. This route does not call the social API, and viewers can submit one social post link after its creator source has been registered. The association is established by creator registration, not independent comparison with the platform's embedded player.
+
+### YouTube link-only counterpart pilot
+
+Three reviewed NASA publisher pages embed specific YouTube IDs and explicitly provide silent MP4 renditions. The trial recognizes ordinary watch, short-share and Shorts URL forms by exact ID and checks the fixed independent publisher file's byte length, SHA-256, MP4 metadata and intended frame count. No viewer login, API key, manually configured registry, YouTube stream extraction, or paid API request is needed for these three links. The browser creates a new lossy encoding and independently re-decodes and checks every frame against a compact RGB signature; the UI exposes only the new downloadable file, plus the publisher credit and provenance. Complex MP4 edits or failed checks are rejected. The independent full-resolution FFmpeg similarity check in CI is additional evidence, not a guarantee of pixel-perfect equality. A public post not in the reviewed catalog or explicitly authorized registry remains playback-only; YouTube does not give this integration the player's video stream. The source and YouTube rendition are not independently proven pixel-identical.
+
+Test links (NASA credits and direct originals are documented in `public/youtube-publisher-catalog.js`):
+- https://www.youtube.com/watch?v=jfmXknX3t_4 — Cassiopeia A, 1280×720.
+- https://youtu.be/hPDyMO1wiPE — Herbig-Haro 49/50, 1080×1080.
+- https://www.youtube.com/watch?v=jS9889YfsPs — Arp 142, 1080×1920.
+
+YouTube developer restrictions: https://developers.google.com/youtube/terms/developer-policies-guide. NASA and STScI usage and attribution: https://www.nasa.gov/nasa-brand-center/images-and-media/ and https://www.stsci.edu/copyright.

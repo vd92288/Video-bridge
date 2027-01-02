@@ -16,7 +16,7 @@ const fbData={id:fb.id,from:{id:page},length:2,source:fbUrl};
 const clone=x=>structuredClone(x);
 test('four platforms classify without making any upstream request',()=>{
  assert.equal(x.provider,'x');assert.equal(fb.provider,'facebook');
- assert.equal(socialPost('https://youtu.be/jfmXknX3t_4').provider,'youtube');
+ assert.equal(socialPost('https://youtu.be/aBcDeFgHiJk').provider,'youtube');
  assert.equal(socialPost('https://www.tiktok.com/@creator/video/1234567890').provider,'tiktok');
  for(const link of ['https://www.instagram.com/reel/ABCDE/','https://example.test/video.mp4','https://x.com.evil.test/user/status/123456','https://vm.tiktok.com/example/'])assert.throws(()=>socialPost(link));
 });
@@ -27,7 +27,7 @@ test('unconfigured, unapproved, malformed, and disabled provider configurations 
  }
  assert.equal(socialEligibility(x,config).ready,true);assert.equal(socialEligibility(fb,config).ready,true);
  for(const env of [{...config,FACEBOOK_PAGE_ACCESS_TOKEN:''},{...config,FACEBOOK_REBUILD_PAGE_ID:''},{...config,FACEBOOK_GRAPH_VERSION:'evil'}])assert.equal(socialEligibility(fb,env).ready,false);
- assert.equal(socialEligibility(socialPost('https://youtu.be/jfmXknX3t_4'),config).ready,false);
+ assert.equal(socialEligibility(socialPost('https://youtu.be/aBcDeFgHiJk'),config).ready,false);
  assert.equal(socialEligibility(socialPost('https://www.tiktok.com/@creator/video/1234567890'),config).ready,false);
 });
 test('X source matches post, creator, attached media key and official HTTPS MP4',()=>{
@@ -108,4 +108,12 @@ test('all four platforms can use a separately registered silent creator original
   const wrong={...env,SOCIAL_REBUILD_SOURCES:JSON.stringify({[post.provider]:{[post.id]:{url:source,sha256:'0'.repeat(64)}}})};
   await assert.rejects(fetchCreatorRebuild(post,wrong,request,AbortSignal.timeout(1000),error,()=>assert.fail('unexpected provider call')),/checksum changed/);
  }
+});
+
+test('reviewed YouTube counterparts resolve from the link alone without API keys',async()=>{
+ for(const id of ['jfmXknX3t_4','hPDyMO1wiPE','jS9889YfsPs']){
+  const variants=[`https://www.youtube.com/watch?v=${id}`,`https://youtu.be/${id}?si=tracking`,`https://m.youtube.com/watch?v=${id}`,`https://www.youtube.com/shorts/${id}`];
+  for(const url of variants){const post=socialPost(url);assert.equal(socialEligibility(post,{}).kind,'publisher-counterpart');const source=await resolveCreatorMedia(post,{},()=>assert.fail('no YouTube or paid API request'));assert.match(source.source,/^https:\/\/assets\.science\.nasa\.gov\//);assert.match(source.sha256,/^[a-f0-9]{64}$/);assert.ok(source.credit);assert.ok(source.expectedBytes>0);}
+ }
+ const other=socialPost('https://youtu.be/aBcDeFgHiJk');assert.equal(socialEligibility(other,{}).ready,false);
 });

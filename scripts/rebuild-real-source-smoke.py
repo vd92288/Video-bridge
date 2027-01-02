@@ -48,7 +48,7 @@ with subprocess.Popen(['node', 'server.js'], env=env) as server:
             # Explicitly ensure arbitrary provider links do not leak into paid
             # calls or show a download. These are test IDs, not live-post tests.
             for provider, url in [
-                ('youtube','https://www.youtube.com/watch?v=jfmXknX3t_4'),
+                ('youtube','https://www.youtube.com/watch?v=aBcDeFgHiJk'),
                 ('x','https://x.com/creator/status/123456789'),
                 ('facebook','https://www.facebook.com/creator/videos/987654321/'),
                 ('tiktok','https://www.tiktok.com/@creator/video/1234567890')]:
