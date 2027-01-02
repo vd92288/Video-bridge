@@ -1,8 +1,8 @@
-import {canonicalCommonsPage} from './commons-link.js?v=1.5.100';
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.100';
-import {approvedOriginalDestination,approvedRebuildDestination} from './frame-core.js?v=1.5.100';
-import {rebuildLinkPath} from './rebuild-entry.js?v=1.5.100';
-import {playerSharePath} from './public-embed.js?v=1.5.100';
+import {canonicalCommonsPage} from './commons-link.js?v=1.5.101';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.101';
+import {approvedOriginalDestination,approvedRebuildDestination} from './frame-core.js?v=1.5.101';
+import {rebuildLinkPath} from './rebuild-entry.js?v=1.5.101';
+import {playerSharePath} from './public-embed.js?v=1.5.101';
 
 // Navigation is local and canonical; it never calls a provider or analysis API.
 export function watchDestination(raw){

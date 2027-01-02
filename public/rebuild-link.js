@@ -1,15 +1,15 @@
-import {rebuildResources} from './rebuild-resources.js?v=1.5.100';
-import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES,PUBLISHER_REBUILD_SECONDS} from './rebuild-limits.js?v=1.5.100';
-import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.100';
-import {readWebmTimeline,compareWebmPackets} from './webm-timing.js?v=1.5.100';
-import {canonicalCommonsPage} from './commons-link.js?v=1.5.100';
-import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.100';
-import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.100';
-import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.100';
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.100';
-import {inspectRebuildLinkPrefill,rebuildLinkPath} from './rebuild-entry.js?v=1.5.100';
-import {parsePublicEmbed,parsePlayerInput} from './public-embed.js?v=1.5.100';
-import {readVerifiedCopy,verifyPublisherSha1,discardVerifiedResponse,readCommonsHeaders} from './verified-copy.js?v=1.5.100';
+import {rebuildResources} from './rebuild-resources.js?v=1.5.101';
+import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES,PUBLISHER_REBUILD_SECONDS} from './rebuild-limits.js?v=1.5.101';
+import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.101';
+import {readWebmTimeline,compareWebmPackets} from './webm-timing.js?v=1.5.101';
+import {canonicalCommonsPage} from './commons-link.js?v=1.5.101';
+import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.101';
+import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.101';
+import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.101';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.101';
+import {inspectRebuildLinkPrefill,rebuildLinkPath} from './rebuild-entry.js?v=1.5.101';
+import {parsePublicEmbed,parsePlayerInput} from './public-embed.js?v=1.5.101';
+import {readVerifiedCopy,verifyPublisherSha1,discardVerifiedResponse,readCommonsHeaders} from './verified-copy.js?v=1.5.101';
 export const LIMITS=Object.freeze({bytes:PUBLISHER_REBUILD_BYTES,socialBytes:SOCIAL_REBUILD_BYTES,output:25_000_000,seconds:PUBLISHER_REBUILD_SECONDS,socialSeconds:30,frames:1800,pixels:1920*1080});
 export const REBUILD_EXAMPLES=Object.freeze({youtube:'https://youtu.be/hPDyMO1wiPE','youtube-portrait':'https://youtu.be/jS9889YfsPs',publisher:'https://www.usgs.gov/media/videos/sf-bay-delta-shoreline'});
 export function rebuildExample(search){
@@ -72,6 +72,20 @@ export function validateGeometry(width,height,duration,maxSeconds=LIMITS.seconds
 export function requireActiveRebuild(signal){if(signal?.aborted)throw Error('Rebuild cancelled.');}
 export function validateTiming(expected,time,duration,prior){
  if(!expected||!Number.isFinite(time)||!Number.isFinite(duration)||duration<=0||time<=prior||Math.abs(time-expected.time)>Math.min(.001,expected.duration/4)||Math.abs(duration-expected.duration)>Math.min(.001,expected.duration/4))throw Error('Rebuilt frame timing differs from source.');
+}
+// Report the precise first failing frame without exposing frame data or URLs.
+// Output frame dimensions must agree before drawing: drawing can silently scale.
+export function verifyOutputFrame(expected,sample,index,initial,prior,width,height,ctx,snapshot){
+ const frame='Frame '+(index+1)+(Number.isFinite(expected?.time)?' at '+expected.time.toFixed(6)+' seconds':'');
+ const fail=reason=>{throw Error(frame+': '+reason+'. No download created.');};
+ if(!expected)fail('Unexpected extra output frame');
+ if(sample.displayWidth!==width||sample.displayHeight!==height)fail('Output frame dimensions differ from source');
+ const time=sample.timestamp-initial;
+ try{validateTiming(expected,time,sample.duration,prior);}catch{fail('Output frame timing differs from source');}
+ let visual;
+ try{sample.draw(ctx,0,0,width,height);visual=compareFrame(expected.colors,snapshot());}
+ catch{fail('Output frame did not pass the visual comparison');}
+ return {time,visual};
 }
 export async function inspectRebuildSource(raw,signal,variant=''){
  requireActiveRebuild(signal);
@@ -231,7 +245,7 @@ export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{},met
   if(vt.length!==1||at.length!==0||await vt[0].getDisplayWidth()!==width||await vt[0].getDisplayHeight()!==height||!await vt[0].canDecode())throw Error('Output track failed verification.');
   let count=0,initial=null,prior=-Infinity,meanTotal=0,peak=0;
   for await(const sample of new VideoSampleSink(vt[0]).samples()){
-   try{check();initial??=sample.timestamp;const time=sample.timestamp-initial;validateTiming(times[count],time,sample.duration,prior);sample.draw(ctx,0,0,width,height);const visual=compareFrame(times[count].colors,snapshot());meanTotal+=visual.mean;peak=Math.max(peak,visual.peak);prior=time;count++;if(count%10===0)onProgress('Checking picture and timing: '+count+' of '+times.length+' frames…');}finally{sample.close();}
+   try{check();initial??=sample.timestamp;const {time,visual}=verifyOutputFrame(times[count],sample,count,initial,prior,width,height,ctx,snapshot);meanTotal+=visual.mean;peak=Math.max(peak,visual.peak);prior=time;count++;if(count%10===0)onProgress('Checking picture and timing: '+count+' of '+times.length+' frames…');}finally{sample.close();}
   }
   const outputDuration=await verification.computeDuration();
   if(count!==times.length||!Number.isFinite(outputDuration)||Math.abs(outputDuration-end)>.001||Math.abs(initial||0)>.001||(mime==='video/mp4'&&Math.abs(readMovieTimeline(new Uint8Array(buf),maxSeconds).seconds-end)>.002))throw Error('Rebuilt video failed frame-count or duration verification.');
