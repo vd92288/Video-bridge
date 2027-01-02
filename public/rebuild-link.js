@@ -1,9 +1,10 @@
-import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.80';
-import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.80';
-import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.80';
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.80';
-import {parsePublicEmbed} from './public-embed.js?v=1.5.80';
-import {readVerifiedCopy} from './verified-copy.js?v=1.5.80';
+import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.81';
+import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.81';
+import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.81';
+import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.81';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.81';
+import {parsePublicEmbed} from './public-embed.js?v=1.5.81';
+import {readVerifiedCopy} from './verified-copy.js?v=1.5.81';
 export const LIMITS=Object.freeze({bytes:15_000_000,output:25_000_000,seconds:30,frames:1800,pixels:1920*1080});
 export function rebuildSource(raw){
  const registered=approvedOriginalDestination(raw);
@@ -20,7 +21,7 @@ export function validateGeometry(width,height,duration){
  if(!Number.isInteger(width)||!Number.isInteger(height)||width<2||height<2||width%2||height%2||width*height>LIMITS.pixels||width>1920||height>1920||!Number.isFinite(duration)||duration<=0||duration>LIMITS.seconds)throw Error('Rebuild supports up to 30 seconds and 1080p-sized even dimensions.');
 }
 export function validateTiming(expected,time,duration,prior){
- if(!expected||!Number.isFinite(time)||!Number.isFinite(duration)||duration<=0||time<=prior||Math.abs(time-expected.time)>.017||Math.abs(duration-expected.duration)>.017)throw Error('Rebuilt frame timing differs from source.');
+ if(!expected||!Number.isFinite(time)||!Number.isFinite(duration)||duration<=0||time<=prior||Math.abs(time-expected.time)>Math.min(.001,expected.duration/4)||Math.abs(duration-expected.duration)>Math.min(.001,expected.duration/4))throw Error('Rebuilt frame timing differs from source.');
 }
 export async function inspectRebuildSource(raw,signal,variant=''){
  const source=rebuildSource(raw);
@@ -73,14 +74,21 @@ export async function fetchRebuildSource(raw,signal,variant=''){
 export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{},metadata=null){
  if(!(bytes instanceof Uint8Array)||bytes.length<24||bytes.length>LIMITS.bytes)throw Error('Invalid or oversized source file.');
  const check=()=>{if(signal?.aborted)throw Error('Rebuild cancelled.');};
- const {Input,BufferSource,MP4,WEBM,VideoSampleSink,CanvasSource,Output,BufferTarget,Mp4OutputFormat,WebMOutputFormat,canEncodeVideo}=lib;
+ const {Input,BufferSource,MP4,WEBM,VideoSampleSink,EncodedPacketSink,CanvasSource,Output,BufferTarget,Mp4OutputFormat,WebMOutputFormat,canEncodeVideo}=lib;
  let input,verification,output,abort;
  try{
   check();input=new Input({source:new BufferSource(bytes),formats:[MP4]});
   const videos=await input.getVideoTracks(),audio=await input.getAudioTracks();
   if(videos.length!==1||audio.length!==0)throw Error('Only verified silent single-video-track sources are supported.');
   const track=videos[0],width=await track.getDisplayWidth(),height=await track.getDisplayHeight(),duration=await input.computeDuration();
-  validateGeometry(width,height,duration);if(!await track.canDecode())throw Error('Source cannot be decoded on this device.');check();
+  const movie=readMovieTimeline(bytes);validateGeometry(width,height,movie.seconds);
+  const packetTimes=[];for await(const packet of new EncodedPacketSink(track).packets()){
+   check();if(packetTimes.length>=LIMITS.frames)throw Error('Too many source frames. No video created.');
+   packetTimes.push({time:packet.timestamp,duration:packet.duration});
+  }
+  packetTimes.sort((a,b)=>a.time-b.time);
+  const sourceEnd=validatePresentation(movie,duration,packetTimes);
+  if(!await track.canDecode())throw Error('Source cannot be decoded on this device.');check();
   const bitrate=Math.min(6_000_000,Math.max(1_000_000,Math.round(width*height*4)));
   const options={width,height,bitrate,frameRate:30,latencyMode:'quality'};
   let codec,format,mime;
@@ -99,13 +107,14 @@ export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{},met
    try{
     check();if(times.length>=LIMITS.frames||sample.displayWidth!==width||sample.displayHeight!==height||!Number.isFinite(sample.timestamp)||sample.timestamp<=last||!Number.isFinite(sample.duration)||sample.duration<=0)throw Error('Invalid or excessive source frames.');
     first??=sample.timestamp;const time=sample.timestamp-first;end=time+sample.duration;
+    validateTiming(packetTimes[times.length],sample.timestamp,sample.duration,last);
     if(end>LIMITS.seconds+.06)throw Error('Source exceeds duration limit.');
     sample.draw(ctx,0,0,width,height);const colors=snapshot();await source.add(time,sample.duration);
     times.push({time,duration:sample.duration,colors});last=sample.timestamp;
     if(times.length%10===0)onProgress('Rebuilt '+times.length+' source frames…');
    }finally{sample.close();}
   }
-  if(!times.length||Math.abs(end-duration)>.06)throw Error('Decoded source coverage is incomplete.');
+  if(times.length!==packetTimes.length||Math.abs(end-sourceEnd)>movie.tolerance||Math.abs(end-movie.seconds)>movie.tolerance)throw Error('Decoded source coverage is incomplete.');
   check();onProgress('Verifying the new video…');await output.finalize();check();
   const buf=target.buffer;if(!buf||buf.byteLength===0||buf.byteLength>LIMITS.output||encoded!==times.length)throw Error('Output size or encoded frame count failed verification.');
   verification=new Input({source:new BufferSource(buf),formats:[MP4,WEBM]});const vt=await verification.getVideoTracks(),at=await verification.getAudioTracks();
@@ -115,7 +124,7 @@ export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{},met
    try{check();initial??=sample.timestamp;const time=sample.timestamp-initial;validateTiming(times[count],time,sample.duration,prior);sample.draw(ctx,0,0,width,height);const visual=compareFrame(times[count].colors,snapshot());meanTotal+=visual.mean;peak=Math.max(peak,visual.peak);prior=time;count++;if(count%10===0)onProgress('Checking picture and timing: '+count+' of '+times.length+' frames…');}finally{sample.close();}
   }
   const outputDuration=await verification.computeDuration();
-  if(count!==times.length||!Number.isFinite(outputDuration)||Math.abs(outputDuration-end)>.06)throw Error('Rebuilt video failed frame-count or duration verification.');
+  if(count!==times.length||!Number.isFinite(outputDuration)||Math.abs(outputDuration-end)>.001||Math.abs(initial||0)>.001||(mime==='video/mp4'&&Math.abs(readMovieTimeline(new Uint8Array(buf)).seconds-end)>.002))throw Error('Rebuilt video failed frame-count or duration verification.');
   check();return {blob:new Blob([buf],{type:mime}),width,height,duration:outputDuration,frames:count,codec,visual:{mean:meanTotal/count,peak}};
  }finally{
   if(abort)signal?.removeEventListener('abort',abort);input?.dispose();verification?.dispose();if(output?.state==='started')await output.cancel().catch(()=>{});
