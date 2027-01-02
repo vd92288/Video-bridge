@@ -31,3 +31,24 @@ test('reviewed YouTube alias checks explicit publisher provenance before source 
   await assert.rejects(inspectRebuildSource('https://youtu.be/hPDyMO1wiPE'),/identity mismatch/);
  }finally{globalThis.fetch=saved;}
 });
+
+test('supported example URLs are fixed, no arbitrary query prefill',async()=>{
+ const {REBUILD_EXAMPLES,rebuildExample}=await import('../public/rebuild-link.js');
+ assert.equal(rebuildExample('?example=youtube'),REBUILD_EXAMPLES.youtube);
+ assert.equal(rebuildExample('?example=publisher'),REBUILD_EXAMPLES.publisher);
+ for(const q of ['?example=unknown','?example=__proto__','?example=youtube&example=publisher','?example=youtube&url=https://evil.example','?url=https://evil.example',''])assert.equal(rebuildExample(q),null);
+});
+test('instant eligibility hints distinguish known publisher link from unreviewed YouTube without a network call',async()=>{
+ const {rebuildEligibilityHint}=await import('../public/rebuild-link.js');
+ assert.match(rebuildEligibilityHint(''),/Most YouTube links/);
+ assert.match(rebuildEligibilityHint('https://youtu.be/hPDyMO1wiPE'),/publisher’s separately available video/);
+ assert.match(rebuildEligibilityHint('https://youtu.be/75iMtyvXpuI'),/most YouTube links will not produce a download/);
+ assert.match(rebuildEligibilityHint('https://www.usgs.gov/media/videos/sf-bay-delta-shoreline'),/Publisher link entered/);
+ assert.match(rebuildEligibilityHint('https://example.test/a.mp4'),/not a supported source format/);
+});
+test('unapproved YouTube failure explains missing authorized file and no download',async()=>{
+ const {inspectRebuildSource}=await import('../public/rebuild-link.js'),saved=globalThis.fetch;
+ try{globalThis.fetch=async()=>Response.json({provider:'youtube',ready:false,reason:'not eligible'});
+ await assert.rejects(inspectRebuildSource('https://youtu.be/75iMtyvXpuI'),/Cannot rebuild this YouTube link.*No download created/);
+ }finally{globalThis.fetch=saved;}
+});

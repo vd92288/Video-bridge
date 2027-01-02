@@ -1,11 +1,27 @@
-import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.82';
-import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.82';
-import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.82';
-import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.82';
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.82';
-import {parsePublicEmbed} from './public-embed.js?v=1.5.82';
-import {readVerifiedCopy} from './verified-copy.js?v=1.5.82';
+import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.83';
+import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.83';
+import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.83';
+import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.83';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.83';
+import {parsePublicEmbed} from './public-embed.js?v=1.5.83';
+import {readVerifiedCopy} from './verified-copy.js?v=1.5.83';
 export const LIMITS=Object.freeze({bytes:15_000_000,output:25_000_000,seconds:45,socialSeconds:30,frames:1800,pixels:1920*1080});
+export const REBUILD_EXAMPLES=Object.freeze({youtube:'https://youtu.be/hPDyMO1wiPE',publisher:'https://www.usgs.gov/media/videos/sf-bay-delta-shoreline'});
+export function rebuildExample(search){
+ const q=new URLSearchParams(search);
+ if([...q.keys()].length!==1||q.getAll('example').length!==1)return null;
+ const key=q.get('example');return Object.hasOwn(REBUILD_EXAMPLES,key)?REBUILD_EXAMPLES[key]:null;
+}
+export function rebuildEligibilityHint(raw){
+ if(!String(raw||'').trim())return 'Most YouTube links cannot be rebuilt. Try the reviewed test example below.';
+ try{
+  const source=rebuildSource(raw);
+  if(source.social&&publisherSocialAlias(source.social))return 'Reviewed YouTube example. Rebuild uses the publisher’s separately available video, not the YouTube player.';
+  if(source.social?.provider==='youtube')return 'This YouTube link is not a reviewed example. A separate creator-authorized video file is needed; most YouTube links will not produce a download.';
+  if(source.social)return 'A separate creator-authorized source is needed for this social link. Watching and downloading are different.';
+  return 'Publisher link entered. Press Rebuild video to check it.';
+ }catch{return 'This link is not a supported source format. Try an eligible publisher link or the reviewed example.';}
+}
 export function rebuildSource(raw){
  const registered=approvedOriginalDestination(raw);
  if(registered){const original=ORIGINALS[new URLSearchParams(registered.split('?')[1]).get('source')];return {original,label:original.title};}
@@ -29,7 +45,10 @@ export async function inspectRebuildSource(raw,signal,variant=''){
  if(source.social){
   const response=await fetch('/api/social-rebuild-status?'+new URLSearchParams({url:source.social.sourceUrl}),{signal,cache:'no-store'});
   const gate=await response.json();
-  if(!response.ok||gate.ready!==true)throw Error(gate.error||gate.reason||'Creator source is not configured.');
+  if(!response.ok||gate.ready!==true){
+   if(response.ok&&gate.ready===false&&source.social.provider==='youtube')throw Error('Cannot rebuild this YouTube link. It does not have a verified separate creator-authorized video file in Video Bridge. No download created. (YouTube playback is not an authorized downloadable source.)');
+   throw Error(gate.error||gate.reason||'Creator source is not configured.');
+  }
   if(gate.provider!==source.social.provider)throw Error('Creator source identity mismatch.');
   const publisher=publisherSocialAlias(source.social);
   if(gate.kind==='publisher-parallel'&&(!publisher||gate.publisherPage!==publisher.page||gate.credit!==publisher.credit))throw Error('Publisher source identity mismatch.');
@@ -132,15 +151,20 @@ export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{},met
  }
 }
 if(typeof document!=='undefined'&&document.getElementById('linkRebuildForm')){
- const $=id=>document.getElementById(id),form=$('linkRebuildForm'),field=$('linkRebuildUrl'),start=$('linkRebuildStart'),cancel=$('linkRebuildCancel'),status=$('linkRebuildStatus'),preview=$('linkRebuildPreview'),save=$('linkRebuildSave'),wrap=$('linkRebuildResult'),canvas=$('linkRebuildCanvas'),choiceBox=$('linkRebuildChoiceBox'),choice=$('linkRebuildChoice');
+ const $=id=>document.getElementById(id),form=$('linkRebuildForm'),field=$('linkRebuildUrl'),start=$('linkRebuildStart'),cancel=$('linkRebuildCancel'),status=$('linkRebuildStatus'),preview=$('linkRebuildPreview'),save=$('linkRebuildSave'),wrap=$('linkRebuildResult'),canvas=$('linkRebuildCanvas'),choiceBox=$('linkRebuildChoiceBox'),choice=$('linkRebuildChoice'),example=$('linkRebuildExample'),eligibility=$('linkRebuildEligibility');
  let active=null,objectUrl=null;
  function clear(){preview.pause();preview.removeAttribute('src');preview.load();if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;save.removeAttribute('href');wrap.hidden=true;}
  function ready(message){status.className='status';status.textContent=message;}
- field.addEventListener('input',()=>{clear();choiceBox.hidden=true;choice.replaceChildren(new Option('Select publisher version',''));ready(field.value.trim()?'Link changed. Press Rebuild video to verify it.':'Ready. Paste an authorized video link.');});
+ function inputChanged(){clear();choiceBox.hidden=true;choice.replaceChildren(new Option('Select publisher version',''));eligibility.textContent=rebuildEligibilityHint(field.value);ready(field.value.trim()?'Link changed. Press Rebuild video to verify it.':'Ready. Paste an authorized video link.');}
+ field.addEventListener('input',inputChanged);
+ example.addEventListener('click',()=>{if(active)return;field.value=REBUILD_EXAMPLES.youtube;inputChanged();});
+ const prefill=typeof location==='undefined'?null:rebuildExample(location.search);
+ if(prefill&&!field.value){field.value=prefill;inputChanged();}
+ else eligibility.textContent=rebuildEligibilityHint(field.value);
  choice.addEventListener('change',()=>{clear();ready(choice.value?'Publisher version changed. Press Rebuild video to verify it.':'Choose a publisher version, then press Rebuild video.');});
  cancel.addEventListener('click',()=>active?.abort());
  form.addEventListener('submit',async event=>{
-  event.preventDefault();if(active)return;clear();const controller=new AbortController();active=controller;start.disabled=true;field.disabled=true;choice.disabled=true;cancel.hidden=false;status.className='status';status.textContent='Verifying authorized source…';const timer=setTimeout(()=>controller.abort(),180000);
+  event.preventDefault();if(active)return;clear();const controller=new AbortController();active=controller;start.disabled=true;field.disabled=true;choice.disabled=true;example.disabled=true;cancel.hidden=false;status.className='status';status.textContent='Verifying authorized source…';const timer=setTimeout(()=>controller.abort(),180000);
   try{
    const raw=field.value,variant=choice.value;const info=await inspectRebuildSource(raw,controller.signal,variant);
    if(info.choices){choice.replaceChildren(new Option('Select publisher version',''),...info.choices.map(c=>new Option(c.label,c.id)));choiceBox.hidden=false;status.textContent='Choose a publisher rendition and press Rebuild video again.';return;}
@@ -152,7 +176,7 @@ if(typeof document!=='undefined'&&document.getElementById('linkRebuildForm')){
    const credit=$('linkRebuildCredit');credit.hidden=!publisher;credit.textContent=publisher?'Credit: '+publisher.credit+' | Source: '+publisher.page:'';
    wrap.hidden=false;status.className='status good';status.textContent='New video verified. Download or preview it below.';
   }catch(e){clear();status.className='status error';status.textContent=controller.signal.aborted?'Rebuild cancelled or timed out.':e.message||'Rebuild failed.';}
-  finally{clearTimeout(timer);active=null;start.disabled=false;field.disabled=false;choice.disabled=false;cancel.hidden=true;}
+  finally{clearTimeout(timer);active=null;start.disabled=false;field.disabled=false;choice.disabled=false;example.disabled=false;cancel.hidden=true;}
  });
  addEventListener('pagehide',()=>{active?.abort();clear();});
 }
