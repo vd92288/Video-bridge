@@ -71,6 +71,12 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as p:
             score=re.search(r'All:([0-9.]+)',quality);assert score,quality[-2000:]
             print('REBUILT',video_id,'SSIM',score.group(1),'bytes',output.stat().st_size,'frames',t['nb_read_frames'],flush=True)
             assert float(score.group(1))>=.90
+            # Independent exact-pixel proof on the already authorized, checksum-
+            # verified silent source. This is NOT the browser/device export.
+            exact=subprocess.run(['python','scripts/prove-lossless-reconstruction.py',str(source),'--sha256',entry['sha256'],'--preset','ultrafast'],capture_output=True,text=True,check=True,timeout=180)
+            report=json.loads(exact.stdout)
+            assert report['frames']==report['identical_sha256_frames']==entry['frames']
+            print('OFFLINE EXACT PROOF',video_id,json.dumps(report),flush=True)
             # Unknown YouTube link: no downloadable original or replacement,
             # offer only ordinary official-player navigation instead.
             page.locator('#linkRebuildUrl').fill('https://youtu.be/aBcDeFgHiJk')
@@ -86,3 +92,4 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as p:
             server.terminate();server.wait(timeout=10)
     browser.close()
     if failures:raise RuntimeError('One or more independent reconstructions failed: '+repr(failures))
+

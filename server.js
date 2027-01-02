@@ -395,7 +395,7 @@ function pinnedRequest(url, records, range, signal, ifMatch=null, userAgent=null
     if (signal?.aborted) return reject(new Error('Client disconnected.'));
     const req = transport.request(url, {
       method: 'GET',
-      headers: { 'user-agent': userAgent||'VideoBridge/1.1 (+link-based video review)', ...(range ? { range } : {}), ...(ifMatch?{'if-match':ifMatch}:{}) },
+      headers: { 'user-agent': userAgent||'VideoBridge/1.1 (+link-based video review)', 'accept-encoding':'identity', ...(range ? { range } : {}), ...(ifMatch?{'if-match':ifMatch}:{}) },
       lookup: pinnedLookup,
       servername: net.isIP(url.hostname) ? undefined : url.hostname,
       timeout: REQUEST_TIMEOUT_MS,
@@ -888,3 +888,4 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   server.listen(PORT, '0.0.0.0', () => console.log(`Video Bridge listening on http://localhost:${PORT}`));
 }
 export { server, isPublicAddress, pinnedRequest };
+

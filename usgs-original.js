@@ -220,7 +220,11 @@ export async function inspectSilentMp4Identity(identity,request,signal,onError,m
  const get=async(url,range=null,etag=null)=>{
   if(signal?.aborted)throw Error('Copy cancelled.');
   const r=await request(url,range,etag,signal);
-  if(r.statusCode!==(range?206:200)){r.destroy();throw onError(r.statusCode,r.headers['retry-after']);}
+  if(r.statusCode!==(range?206:200)){
+   r.destroy();const error=onError(r.statusCode,r.headers['retry-after']);
+   if(identity.kind==='publisher-counterpart')error.message+=' Publisher metadata check: '+(range||'full request')+'.';
+   throw error;
+  }
   return r;
  };
  const pinned=pinnedCounterpart(identity);let total=null,etag=pinned?identity.expectedTag:null;
@@ -264,7 +268,11 @@ export async function openUsgsOriginal(info,request,signal,onError){
  if(signal?.aborted)throw Error('Copy cancelled.');
  const {source,etag,total}=info;
  const full=await request(source,null,etag,signal);
- if(full.statusCode!==200){full.destroy();throw onError(full.statusCode,full.headers['retry-after']);}
+ if(full.statusCode!==200){
+  full.destroy();const error=onError(full.statusCode,full.headers['retry-after']);
+  if(info.kind==='publisher-counterpart')error.message+=' Publisher source transfer.';
+  throw error;
+ }
  if(!identityEncoding(full)||(pinnedCounterpart(info)?!counterpartVersionMatches(info,full.headers):full.headers.etag!==etag)||Number(full.headers['content-length'])!==total||String(full.headers['content-type']||'').split(';')[0].toLowerCase()!=='video/mp4'){
   full.destroy();throw Error('Publisher file version changed. No copy made.');
  }
@@ -351,3 +359,4 @@ export class PlaybackSessions{
  consume(s,count){if(!Number.isSafeInteger(count)||count<0||s.used+count>s.limit)return false;s.used+=count;return true;}
  finish(s){s.active=Math.max(0,s.active-1);this.clean();}
 }
+

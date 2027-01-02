@@ -14,6 +14,16 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/probe-youtube-publisher-versions.mjs
+  lossless-offline-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get install -y ffmpeg
+      - run: python scripts/test-lossless-reconstruction.py
   browser-encode:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -38,3 +48,4 @@ jobs:
         run: python scripts/rebuild-real-source-smoke.py
       - name: Three ordinary YouTube links with independent silent publisher counterparts (no provider keys)
         run: python scripts/rebuild-youtube-catalog-smoke.py
+
