@@ -19,3 +19,15 @@ test('unsupported link and invalid media fail before external requests or codec 
  await assert.rejects(fetchRebuildSource('https://example.com/video.mp4'),/does not expose/);
  await assert.rejects(rebuildBytes(new Uint8Array(0),{},{}),/Invalid or oversized/);
 });
+
+test('reviewed YouTube alias checks explicit publisher provenance before source download',async()=>{
+ const saved=globalThis.fetch;
+ const {inspectRebuildSource}=await import('../public/rebuild-link.js');
+ try{
+  globalThis.fetch=async(url)=>{assert.match(url,/^\/api\/social-rebuild-status/);return Response.json({ready:true,provider:'youtube',kind:'publisher-parallel',publisherPage:'https://science.nasa.gov/asset/webb/herbig-haro-4950-fade-spitzer-webb/',credit:'NASA, ESA, CSA, STScI, NASA-JPL, SSC'});};
+  assert.deepEqual(await inspectRebuildSource('https://youtu.be/hPDyMO1wiPE'),{social:true,kind:'publisher-parallel'});
+  await assert.rejects(inspectRebuildSource('https://youtu.be/75iMtyvXpuI'),/identity mismatch/);
+  globalThis.fetch=async()=>Response.json({ready:true,provider:'youtube',kind:'publisher-parallel',publisherPage:'https://evil.example/',credit:'Other'});
+  await assert.rejects(inspectRebuildSource('https://youtu.be/hPDyMO1wiPE'),/identity mismatch/);
+ }finally{globalThis.fetch=saved;}
+});

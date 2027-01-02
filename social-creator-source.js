@@ -1,3 +1,4 @@
+import {publisherSocialAlias} from './public/publisher-social-alias.js';
 import {parsePublicEmbed} from './public/public-embed.js';
 import {inspectSilentMp4Identity,fetchVerifiedSilentMp4,MAX_PUBLISHER_BYTES} from './usgs-original.js';
 
@@ -31,6 +32,8 @@ function registeredCreatorSource(post,env){
  return {source:u.href,page:post.page,provider:'Registered creator source',credit:'Administrator-registered creator file',sha256:record.sha256,kind:'registered'};
 }
 export function socialEligibility(post,env=process.env){
+ const publisher=publisherSocialAlias(post);
+ if(publisher)return {ready:true,kind:publisher.kind,reason:'A reviewed NASA publisher file is associated with this YouTube ID. The YouTube player is not the media source.',publisherPage:publisher.page,credit:publisher.credit};
  const approved=settings(env)[post.provider];
  const creatorApproved=Array.isArray(approved)&&approved.includes(post.id);
  if(creatorApproved&&registeredCreatorSource(post,env))return {ready:true,kind:'registered',reason:'A creator-registered, checksum-pinned file is available. Matching the social player visually is not independently verified.'};
@@ -82,6 +85,7 @@ export function parseFacebookCreatorMedia(data,post,pageId){
 }
 export async function resolveCreatorMedia(post,env,fetchImpl=fetch,signal=AbortSignal.timeout(25000)){
  const gate=socialEligibility(post,env);if(!gate.ready)throw Error(gate.reason);
+ if(gate.kind==='publisher-parallel')return publisherSocialAlias(post);
  if(gate.kind==='registered')return registeredCreatorSource(post,env);
  if(post.provider==='x'){
   const endpoint=new URL('https://api.x.com/2/tweets/'+post.id);
@@ -98,8 +102,8 @@ export async function fetchCreatorRebuild(post,env,request,signal,onError,fetchI
  const identity=await resolveCreatorMedia(post,env,fetchImpl,signal);
  // No complete media body is fetched unless an independently parsed MP4
  // metadata header confirms exactly one silent video track and a stable version.
- const info=await inspectSilentMp4Identity({...identity,requireShortDuration:true},request,signal,onError,MAX_PUBLISHER_BYTES);
+ const info=await inspectSilentMp4Identity({...identity,requireShortDuration:true},request,signal,onError,Math.min(MAX_PUBLISHER_BYTES,15_000_000));
  const copy=await fetchVerifiedSilentMp4(info,request,signal,onError);
- if(identity.kind==='registered'&&copy.sha256!==identity.sha256)throw Error('Registered creator file checksum changed. No export created.');
+ if(['registered','publisher-parallel'].includes(identity.kind)&&copy.sha256!==identity.sha256)throw Error('Reviewed source file checksum changed. No export created.');
  return {...copy,kind:identity.kind||'official'};
 }

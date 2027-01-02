@@ -1,7 +1,8 @@
-import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.78';
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.78';
-import {parsePublicEmbed} from './public-embed.js?v=1.5.78';
-import {readVerifiedCopy} from './verified-copy.js?v=1.5.78';
+import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.79';
+import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.79';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.79';
+import {parsePublicEmbed} from './public-embed.js?v=1.5.79';
+import {readVerifiedCopy} from './verified-copy.js?v=1.5.79';
 export const LIMITS=Object.freeze({bytes:15_000_000,output:25_000_000,seconds:30,frames:1800,pixels:1920*1080});
 export function rebuildSource(raw){
  const registered=approvedOriginalDestination(raw);
@@ -28,6 +29,8 @@ export async function inspectRebuildSource(raw,signal,variant=''){
   const gate=await response.json();
   if(!response.ok||gate.ready!==true)throw Error(gate.error||gate.reason||'Creator source is not configured.');
   if(gate.provider!==source.social.provider)throw Error('Creator source identity mismatch.');
+  const publisher=publisherSocialAlias(source.social);
+  if(gate.kind==='publisher-parallel'&&(!publisher||gate.publisherPage!==publisher.page||gate.credit!==publisher.credit))throw Error('Publisher source identity mismatch.');
   return {social:true,kind:gate.kind};
  }
  const nasa=canonicalNasaPage(source.page);
@@ -50,8 +53,12 @@ export async function fetchRebuildSource(raw,signal,variant=''){
   const resp=await fetch('/api/social-rebuild-source',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:source.social.sourceUrl}),signal,cache:'no-store'});
   if(!resp.ok){let reason='Creator source unavailable.';try{reason=(await resp.json()).error||reason;}catch{}throw Error(reason);}
   const kind=resp.headers.get('x-video-source-kind');
-  if(!['registered','official'].includes(kind))throw Error('Creator source provenance is unavailable.');
-  return {...await readVerifiedCopy(resp),label:source.label,kind};
+  if(!['registered','official','publisher-parallel'].includes(kind))throw Error('Creator source provenance is unavailable.');
+  const publisher=kind==='publisher-parallel'?publisherSocialAlias(source.social):null;
+  if(kind==='publisher-parallel'&&!publisher)throw Error('Publisher association is not verified.');
+  const copy=await readVerifiedCopy(resp);
+  if(publisher&&(copy.sha!==publisher.sha256||copy.bytes.length!==publisher.expectedBytes))throw Error('Reviewed publisher source changed.');
+  return {...copy,label:source.label,kind,publisher};
  }
  if(variant&&!/^[a-f0-9]{64}$/.test(variant))throw Error('Invalid publisher rendition.');
  const nasa=canonicalNasaPage(source.page);
@@ -62,7 +69,7 @@ export async function fetchRebuildSource(raw,signal,variant=''){
  if(!resp.ok){let error='Publisher file is not eligible for reconstruction.';try{error=(await resp.json()).error||error;}catch{}throw Error(error);}
  return {...await readVerifiedCopy(resp),label:source.label};
 }
-export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{}){
+export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{},metadata=null){
  if(!(bytes instanceof Uint8Array)||bytes.length<24||bytes.length>LIMITS.bytes)throw Error('Invalid or oversized source file.');
  const check=()=>{if(signal?.aborted)throw Error('Rebuild cancelled.');};
  const {Input,BufferSource,MP4,WEBM,VideoSampleSink,CanvasSource,Output,BufferTarget,Mp4OutputFormat,WebMOutputFormat,canEncodeVideo}=lib;
@@ -82,7 +89,9 @@ export async function rebuildBytes(bytes,lib,canvas,signal,onProgress=()=>{}){
   check();canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw Error('Canvas not available.');
   const target=new BufferTarget();output=new Output({format,target});let encoded=0;
   const source=new CanvasSource(canvas,{codec,bitrate,latencyMode:'quality',onEncodedPacket:()=>encoded++});
-  output.addVideoTrack(source);await output.start();
+  output.addVideoTrack(source);
+  if(metadata)output.setMetadataTags({title:metadata.title,artist:metadata.credit,comment:'New encoding of publisher-provided silent video: '+metadata.page+' | Usage: '+metadata.policy+' | Not extracted from YouTube; no endorsement implied.'});
+  await output.start();
   abort=()=>{input?.dispose();verification?.dispose();if(output?.state==='started')output.cancel().catch(()=>{});};signal?.addEventListener('abort',abort,{once:true});
   const times=[];let first=null,last=-Infinity,end=0;
   for await(const sample of new VideoSampleSink(track).samples()){
@@ -124,11 +133,12 @@ if(typeof document!=='undefined'&&document.getElementById('linkRebuildForm')){
   try{
    const raw=field.value,variant=choice.value;const info=await inspectRebuildSource(raw,controller.signal,variant);
    if(info.choices){choice.replaceChildren(new Option('Select publisher version',''),...info.choices.map(c=>new Option(c.label,c.id)));choiceBox.hidden=false;status.textContent='Choose a publisher rendition and press Rebuild video again.';return;}
-   const [{bytes,kind},lib]=await Promise.all([fetchRebuildSource(raw,controller.signal,variant),import('/mediabunny-1.66.8.js')]);if(info.social&&kind!==info.kind)throw Error('Creator source provenance changed during verification.');if(!info.social&&bytes.length!==info.size)throw Error('Publisher source length changed during verification.');
-   const result=await rebuildBytes(bytes,lib,canvas,controller.signal,message=>{status.textContent=message;});
+   const [{bytes,kind,publisher},lib]=await Promise.all([fetchRebuildSource(raw,controller.signal,variant),import('/mediabunny-1.66.8.js')]);if(info.social&&kind!==info.kind)throw Error('Creator source provenance changed during verification.');if(!info.social&&bytes.length!==info.size)throw Error('Publisher source length changed during verification.');
+   const result=await rebuildBytes(bytes,lib,canvas,controller.signal,message=>{status.textContent=message;},publisher);
    if(controller.signal.aborted)throw Error('Rebuild cancelled.');
    objectUrl=URL.createObjectURL(result.blob);preview.src=objectUrl;save.href=objectUrl;save.download='VideoBridge-rebuilt.'+(result.blob.type==='video/mp4'?'mp4':'webm');
-   $('linkRebuildDetails').textContent=result.frames+' frames · '+result.width+' × '+result.height+' · '+result.duration.toFixed(2)+' seconds · '+(result.blob.size/1e6).toFixed(2)+' MB · '+result.codec.toUpperCase()+' · silent'+(kind==='registered'?' · creator-registered original; visual match to embed not independently verified':kind==='official'?' · creator-authorized platform source':'');
+   $('linkRebuildDetails').textContent=result.frames+' frames · '+result.width+' × '+result.height+' · '+result.duration.toFixed(2)+' seconds · '+(result.blob.size/1e6).toFixed(2)+' MB · '+result.codec.toUpperCase()+' · silent'+(kind==='registered'?' · creator-registered original; visual match to embed not independently verified':kind==='official'?' · creator-authorized platform source':kind==='publisher-parallel'?' · publisher-provided file; YouTube rendition not independently compared':'');
+   const credit=$('linkRebuildCredit');credit.hidden=!publisher;credit.textContent=publisher?'Credit: '+publisher.credit+' | Source: '+publisher.page:'';
    wrap.hidden=false;status.className='status good';status.textContent='New video verified. Preview or download it below.';
   }catch(e){clear();status.className='status error';status.textContent=controller.signal.aborted?'Rebuild cancelled or timed out.':e.message||'Rebuild failed.';}
   finally{clearTimeout(timer);active=null;start.disabled=false;field.disabled=false;choice.disabled=false;cancel.hidden=true;}

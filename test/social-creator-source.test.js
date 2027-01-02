@@ -109,3 +109,29 @@ test('all four platforms can use a separately registered silent creator original
   await assert.rejects(fetchCreatorRebuild(post,wrong,request,AbortSignal.timeout(1000),error,()=>assert.fail('unexpected provider call')),/checksum changed/);
  }
 });
+
+test('reviewed YouTube ID resolves to independently published NASA file without provider request',async()=>{
+ const post=socialPost('https://youtu.be/hPDyMO1wiPE');
+ const gate=socialEligibility(post,{});
+ assert.equal(gate.kind,'publisher-parallel');
+ assert.match(gate.publisherPage,/herbig-haro-4950-fade-spitzer-webb/);
+ assert.match(gate.credit,/NASA, ESA, CSA, STScI/);
+ const identity=await resolveCreatorMedia(post,{},()=>assert.fail('must not request YouTube'));
+ assert.equal(identity.expectedBytes,553537);
+ assert.equal(new URL(identity.source).hostname,'assets.science.nasa.gov');
+ assert.equal(identity.sha256,'74618f4443640c9026036d23454155a10935f9781328c255195f1a29a8ec455c');
+ assert.equal(socialEligibility(socialPost('https://www.youtube.com/watch?v=hPDyMO1wiPE'),{}).kind,gate.kind);
+ for(const link of ['https://youtu.be/hPDyMO1wiPe','https://youtu.be/hPDyMO1wiPF','https://youtu.be/75iMtyvXpuI','https://www.tiktok.com/@creator/video/1234567890'])assert.equal(socialEligibility(socialPost(link),{}).ready,false);
+});
+
+test('reviewed publisher version change refuses whole-file fetch',async()=>{
+ const post=socialPost('https://youtu.be/hPDyMO1wiPE');let calls=0;
+ const request=async(url,range)=>{
+  calls++;assert.equal(new URL(url).hostname,'assets.science.nasa.gov');assert.ok(range);
+  const r=Readable.from([Buffer.alloc(16)]);r.statusCode=206;
+  r.headers={'content-type':'video/mp4','content-range':'bytes 0-15/553537','content-length':'16',etag:'"changed"'};
+  return r;
+ };
+ await assert.rejects(fetchCreatorRebuild(post,{},request,AbortSignal.timeout(1000),error,()=>assert.fail('unexpected provider call')),/Reviewed publisher source changed/);
+ assert.equal(calls,1);
+});
