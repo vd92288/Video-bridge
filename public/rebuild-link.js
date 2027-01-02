@@ -1,11 +1,11 @@
-import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES,PUBLISHER_REBUILD_SECONDS} from './rebuild-limits.js?v=1.5.86';
-import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.86';
-import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.86';
-import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.86';
-import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.86';
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.86';
-import {parsePublicEmbed} from './public-embed.js?v=1.5.86';
-import {readVerifiedCopy} from './verified-copy.js?v=1.5.86';
+import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES,PUBLISHER_REBUILD_SECONDS} from './rebuild-limits.js?v=1.5.87';
+import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.87';
+import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.87';
+import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.87';
+import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.87';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.87';
+import {parsePublicEmbed,parsePlayerInput} from './public-embed.js?v=1.5.87';
+import {readVerifiedCopy} from './verified-copy.js?v=1.5.87';
 export const LIMITS=Object.freeze({bytes:PUBLISHER_REBUILD_BYTES,socialBytes:SOCIAL_REBUILD_BYTES,output:25_000_000,seconds:PUBLISHER_REBUILD_SECONDS,socialSeconds:30,frames:1800,pixels:1920*1080});
 export const REBUILD_EXAMPLES=Object.freeze({youtube:'https://youtu.be/hPDyMO1wiPE',publisher:'https://www.usgs.gov/media/videos/sf-bay-delta-shoreline'});
 export function rebuildExample(search){
@@ -13,8 +13,22 @@ export function rebuildExample(search){
  if([...q.keys()].length!==1||q.getAll('example').length!==1)return null;
  const key=q.get('example');return Object.hasOwn(REBUILD_EXAMPLES,key)?REBUILD_EXAMPLES[key]:null;
 }
+export function rebuildShareInput(raw){
+ try{const p=parsePlayerInput(raw);return p.shareLink&&['facebook','tiktok'].includes(p.provider)?p:null;}catch{return null;}
+}
+export async function resolveRebuildShare(raw,signal){
+ const share=rebuildShareInput(raw);
+ if(!share)throw Error('Use a supported Facebook or TikTok shared video link.');
+ const response=await fetch('/api/social-rebuild-normalize',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:share.sourceUrl}),signal,cache:'no-store'});
+ const result=await response.json();
+ if(!response.ok)throw Error(result.error||'Could not resolve the shared link.');
+ const canonical=parsePublicEmbed(result.sourceUrl);
+ if(result.provider!==share.provider||canonical.provider!==share.provider||!canonical.id||canonical.sourceUrl!==result.sourceUrl)throw Error('Shared post identity mismatch.');
+ return canonical.sourceUrl;
+}
 export function rebuildEligibilityHint(raw){
  if(!String(raw||'').trim())return 'Most YouTube links cannot be rebuilt. Try the reviewed test example below.';
+ if(rebuildShareInput(raw))return 'Shared video link. Press Resolve shared link to identify the full post first. Download still requires a verified source.';
  try{
   const source=rebuildSource(raw);
   if(source.social&&publisherSocialAlias(source.social))return 'Reviewed YouTube example. Rebuild uses the publisher’s separately available video, not the YouTube player.';
@@ -177,18 +191,25 @@ if(typeof document!=='undefined'&&document.getElementById('linkRebuildForm')){
  let active=null,objectUrl=null;
  function clear(){preview.pause();preview.removeAttribute('src');preview.load();if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;save.removeAttribute('href');wrap.hidden=true;}
  function ready(message){status.className='status';status.textContent=message;}
- function inputChanged(){clear();choiceBox.hidden=true;choice.replaceChildren(new Option('Select publisher version',''));eligibility.textContent=rebuildEligibilityHint(field.value);ready(field.value.trim()?'Link changed. Press Rebuild video to verify it.':'Ready. Paste an authorized video link.');}
+ function inputChanged(){clear();choiceBox.hidden=true;choice.replaceChildren(new Option('Select publisher version',''));eligibility.textContent=rebuildEligibilityHint(field.value);const shared=Boolean(rebuildShareInput(field.value));start.textContent=shared?'Resolve shared link':'Rebuild video';ready(field.value.trim()?(shared?'Link changed. Press Resolve shared link first.':'Link changed. Press Rebuild video to verify it.'):'Ready. Paste an authorized video link.');}
  field.addEventListener('input',inputChanged);
  example.addEventListener('click',()=>{if(active)return;field.value=REBUILD_EXAMPLES.youtube;inputChanged();});
  const prefill=typeof location==='undefined'?null:rebuildExample(location.search);
  if(prefill&&!field.value){field.value=prefill;inputChanged();}
- else eligibility.textContent=rebuildEligibilityHint(field.value);
+ else {eligibility.textContent=rebuildEligibilityHint(field.value);start.textContent=rebuildShareInput(field.value)?'Resolve shared link':'Rebuild video';}
  choice.addEventListener('change',()=>{clear();ready(choice.value?'Publisher version changed. Press Rebuild video to verify it.':'Choose a publisher version, then press Rebuild video.');});
  cancel.addEventListener('click',()=>active?.abort());
  form.addEventListener('submit',async event=>{
   event.preventDefault();if(active)return;clear();const controller=new AbortController();active=controller;start.disabled=true;field.disabled=true;choice.disabled=true;example.disabled=true;cancel.hidden=false;status.className='status';status.textContent='Verifying authorized source…';const timer=setTimeout(()=>controller.abort(),180000);
   try{
-   const raw=field.value,variant=choice.value;const info=await inspectRebuildSource(raw,controller.signal,variant);
+   const raw=field.value,variant=choice.value;
+   if(rebuildShareInput(raw)){
+    status.textContent='Resolving public shared link…';
+    const canonical=await resolveRebuildShare(raw,controller.signal);
+    if(controller.signal.aborted)throw Error('Rebuild cancelled.');
+    field.value=canonical;inputChanged();ready('Shared link resolved. Press Rebuild video to check source eligibility.');return;
+   }
+   const info=await inspectRebuildSource(raw,controller.signal,variant);
    if(info.choices){choice.replaceChildren(new Option('Select publisher version',''),...info.choices.map(c=>new Option(c.label,c.id)));choiceBox.hidden=false;status.textContent='Choose a publisher rendition and press Rebuild video again.';return;}
    const [{bytes,kind,publisher},lib]=await Promise.all([fetchRebuildSource(raw,controller.signal,variant,info),import('/mediabunny-1.66.8.js')]);if(info.social&&kind!==info.kind)throw Error('Creator source provenance changed during verification.');if(!info.social&&bytes.length!==info.size)throw Error('Publisher source length changed during verification.');
    const result=await rebuildBytes(bytes,lib,canvas,controller.signal,message=>{status.textContent=message;},publisher,info.social?LIMITS.socialSeconds:LIMITS.seconds);

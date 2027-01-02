@@ -1,5 +1,5 @@
 import {publisherSocialAlias} from './public/publisher-social-alias.js';
-import {parsePublicEmbed} from './public/public-embed.js';
+import {parsePublicEmbed,parsePlayerInput,resolvePublicShare,PUBLIC_EMBED_BUDGET_MS} from './public/public-embed.js';
 import {inspectSilentMp4Identity,fetchVerifiedSilentMp4,MAX_PUBLISHER_BYTES} from './usgs-original.js';
 
 const numeric=/^\d{5,30}$/;
@@ -8,6 +8,16 @@ export function socialPost(raw){
  const parsed=parsePublicEmbed(raw);
  if(!providers.has(parsed.provider)||!parsed.id)throw Error('Use a full public video post link from X, Facebook, YouTube or TikTok.');
  return {provider:parsed.provider,id:parsed.id,page:parsed.sourceUrl};
+}
+// Resolve only an explicit Facebook/TikTok public share URL into a canonical
+// post. This identifies a post, never its media or its download eligibility.
+export async function normalizeCreatorShare(raw,fetchImpl=fetch,signal=AbortSignal.timeout(PUBLIC_EMBED_BUDGET_MS)){
+ const input=parsePlayerInput(raw);
+ if(!input.shareLink||!['facebook','tiktok'].includes(input.provider))throw Error('Use a supported Facebook or TikTok shared video link.');
+ const normalized=await resolvePublicShare(input,fetchImpl,signal);
+ const post=socialPost(normalized.sourceUrl);
+ if(post.provider!==input.provider||!post.id)throw Error('Shared post identity could not be verified.');
+ return {provider:post.provider,sourceUrl:post.page};
 }
 function settings(env){
  let approved={};

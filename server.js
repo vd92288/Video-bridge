@@ -4,7 +4,7 @@ import {fetchUsgsOriginal,inspectUsgsOriginal,fetchPublisherOriginal,inspectPubl
 import {pipeline} from 'node:stream/promises';
 import {Readable} from 'node:stream';
 import {PUBLISHER_REBUILD_BYTES} from './public/rebuild-limits.js';
-import {socialPost,socialEligibility,fetchCreatorRebuild} from './social-creator-source.js';
+import {socialPost,socialEligibility,fetchCreatorRebuild,normalizeCreatorShare} from './social-creator-source.js';
 import {canonicalYouTubeSource} from './public/youtube-source.js';
 import { parsePublicEmbed, verifyPublicEmbed, PUBLIC_EMBED_BUDGET_MS } from './public/public-embed.js';
 import { AUTHENTICITY_INSTRUCTION, AUTHENTICITY_RESPONSE_FORMAT, suppliedFrameResponseFormat, attachSampleEvidence, normalizeAuthenticityAssessment, formatAuthenticityAssessment } from './public/authenticity-review.js';
@@ -514,7 +514,7 @@ const server = http.createServer(async (req, res) => {
       const html='<blockquote class="instagram-media" data-instgrm-permalink="'+link+'" data-instgrm-version="14">'+anchor+'</blockquote>';
       const script='https://www.instagram.com/embed.js';
       res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-robots-tag':'noindex, nofollow, noarchive'});
-      return res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Platform viewer</title><link rel="stylesheet" href="/style.css?v=1.5.86"></head><body class="embed-widget-body '+embed.provider+'-widget"><div id="providerWidget">'+html+'</div><p class="hint">The provider controls embedding and playback eligibility.</p><script async defer src="'+script+'"></script></body></html>');
+      return res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Platform viewer</title><link rel="stylesheet" href="/style.css?v=1.5.87"></head><body class="embed-widget-body '+embed.provider+'-widget"><div id="providerWidget">'+html+'</div><p class="hint">The provider controls embedding and playback eligibility.</p><script async defer src="'+script+'"></script></body></html>');
     }catch(error){res.writeHead(400,{'content-type':'text/plain; charset=utf-8','cache-control':'no-store'});return res.end(error.message||'Invalid public widget.');}
   }
   if (req.method === 'POST' && url.pathname === '/api/public-embed') {
@@ -536,7 +536,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === 'GET' && url.pathname === '/api/health') {
     res.writeHead(200, { 'content-type':'application/json', 'cache-control':'no-store' });
-    return res.end(JSON.stringify({ ok:true, version:'1.5.86', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','usgs-publisher-original','usgs-streamed-original','usgs-original-playback','nasa-publisher-original','publisher-frame-rebuild','creator-social-rebuild-gated','local-frame-analysis','supplied-frame-authenticity','public-embed-player','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_API_ENABLE_ANALYSIS==='true'&&process.env.X_BEARER_TOKEN) }));
+    return res.end(JSON.stringify({ ok:true, version:'1.5.87', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','usgs-publisher-original','usgs-streamed-original','usgs-original-playback','nasa-publisher-original','publisher-frame-rebuild','creator-social-rebuild-gated','local-frame-analysis','supplied-frame-authenticity','public-embed-player','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_API_ENABLE_ANALYSIS==='true'&&process.env.X_BEARER_TOKEN) }));
   }
   if (req.method === 'POST' && url.pathname === '/api/platform') {
     try {
@@ -565,6 +565,21 @@ const server = http.createServer(async (req, res) => {
   }
   // Creator-authorized reconstruction is separate from public embedding.
   // A capability check does not call providers or initiate billable requests.
+  if(req.method==='POST'&&url.pathname==='/api/social-rebuild-normalize'){
+    if(rateLimited('public-share:'+String(req.socket.remoteAddress||'unknown'),8))return sendJson(res,429,{error:'Too many shared-link checks. Try later.'});
+    const disconnect=new AbortController(),budget=AbortSignal.timeout(PUBLIC_EMBED_BUDGET_MS);
+    const cancel=()=>disconnect.abort();res.once('close',cancel);
+    try{
+      const body=await readJsonBody(req,8192);
+      if(!body||typeof body.url!=='string'||Object.keys(body).length!==1)throw Error('Supply one public shared video URL.');
+      if(disconnect.signal.aborted||res.destroyed)return;
+      const result=await normalizeCreatorShare(body.url,fetch,AbortSignal.any([disconnect.signal,budget]));
+      if(!disconnect.signal.aborted&&!res.destroyed)return budget.aborted?sendJson(res,504,{error:'Shared link check timed out.'}):sendJson(res,200,result);
+    }catch(error){
+      if(!disconnect.signal.aborted&&!res.destroyed)return sendJson(res,budget.aborted?504:400,{error:error.message||'Shared link could not be resolved.'});
+    }finally{res.off('close',cancel);}
+    return;
+  }
   if(req.method==='GET'&&url.pathname==='/api/social-rebuild-status'){
     try{
       if(url.searchParams.getAll('url').length!==1||[...url.searchParams.keys()].length!==1)throw Error('Enter one full public social video URL.');
