@@ -5,6 +5,15 @@ on:
 permissions:
   contents: read
 jobs:
+  publisher-diagnostics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/probe-youtube-publisher-versions.mjs
   browser-encode:
     runs-on: ubuntu-latest
     timeout-minutes: 10
