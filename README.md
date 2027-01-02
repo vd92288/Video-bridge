@@ -25,7 +25,7 @@ Google currently documents YouTube URL input as a preview feature available at n
 
 Gemini frame-interpretation requests also set `store: false`. This prevents the Interactions API from retaining those still-frame requests as stored interaction records. Provider-side abuse monitoring and processing still apply under Google's terms.
 
-The X path performs browser-local frame sampling and visual-change triage. After sampling, the user can explicitly ask Gemini to interpret the selected still frames; only those still images and post text are sent to Google, not the original video or audio. Frame interpretation uses the standard Gemini API model `gemini-3.6-flash`; normal API quotas and pricing apply.
+The X path performs browser-local frame sampling and visual-change triage. After sampling, the user can explicitly ask Gemini to interpret the selected still frames; only those still images and post text are sent to Google, not the original video or audio. Frame interpretation uses the cost-efficient Gemini API model `gemini-3.5-flash-lite`; normal API quotas and pricing apply. Temporary capacity, quota, configuration and connection failures are reported separately without automatic retries.
 
 ### Direct video-file URLs
 

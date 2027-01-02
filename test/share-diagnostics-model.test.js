@@ -31,10 +31,10 @@ const jpg=Buffer.from([255,216,255,217]).toString('base64');
 test('general frame interpretation selects supported model and labels result honestly',async()=>{
  let calls=0;const result=await analyzeFramesWithGemini([{timeSeconds:0,data:jpg}],'test','','key',async(url,options)=>{
   calls++;assert.equal(url,'https://generativelanguage.googleapis.com/v1beta/interactions');const body=JSON.parse(options.body);
-  assert.equal(body.model,'gemini-3.6-flash');assert.equal(body.store,false);assert.equal(body.generation_config.thinking_level,'minimal');assert.equal(body.generation_config.max_output_tokens,2000);assert.equal(body.input.filter(x=>x.type==='image').length,1);
+  assert.equal(body.model,'gemini-3.5-flash-lite');assert.equal(body.store,false);assert.equal(body.generation_config.thinking_level,'minimal');assert.equal(body.generation_config.max_output_tokens,2000);assert.equal(body.input.filter(x=>x.type==='image').length,1);
   return {ok:true,status:200,json:async()=>({output_text:'Visible scene.'})};
  });
- assert.equal(calls,1);assert.equal(result.model,'gemini-3.6-flash');assert.equal(result.outputText,'Visible scene.');
+ assert.equal(calls,1);assert.equal(result.model,'gemini-3.5-flash-lite');assert.equal(result.outputText,'Visible scene.');
 });
 test('general frame interpretation never retries missing model or quota',async()=>{
  for(const status of [404,429]){let calls=0;await assert.rejects(analyzeFramesWithGemini([{timeSeconds:0,data:jpg}],'test','','key',async()=>{calls++;return {ok:false,status,json:async()=>({error:{message:'HTTP '+status}})};}),new RegExp('HTTP '+status));assert.equal(calls,1);}

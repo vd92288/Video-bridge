@@ -172,7 +172,7 @@ function formatFrameOffset(t){const ms=Math.round(t*1000);return Math.floor(ms/6
 export async function analyzeFramesWithGemini(frames, prompt, sourceContext, apiKey, fetchImpl = fetch) {
   if (!apiKey) throw new Error('Gemini is not configured on this server. Add GEMINI_API_KEY in the hosting environment.');
   if (!Array.isArray(frames) || frames.length < 1 || frames.length > 40) throw new Error('Send between 1 and 40 selected frames.');
-  const model='gemini-3.6-flash';
+  const model='gemini-3.5-flash-lite';
   const input = [{ type:'text', text:[
     'You are interpreting selected still frames sampled from a video, not the continuous original video. Do not claim these samples represent every event in the source.',
     'The frames follow in chronological order. Each is preceded by its source-media timestamp.',
@@ -188,15 +188,33 @@ export async function analyzeFramesWithGemini(frames, prompt, sourceContext, api
     input.push({type:'text',text:'Caller-supplied source-media timestamp: '+formatFrameOffset(time)});
     input.push({type:'image',data:frame.data,mime_type:'image/jpeg'});
   }
-  const response = await fetchImpl('https://generativelanguage.googleapis.com/v1beta/interactions', {
-    method:'POST', headers:{ 'content-type':'application/json', 'x-goog-api-key':apiKey },
-    body:JSON.stringify({ model, store:false, generation_config:{thinking_level:'minimal',max_output_tokens:2000}, input }), signal:AbortSignal.timeout(180_000)
-  });
-  let data;
-  try { data = await response.json(); } catch { throw new Error(`Gemini returned an unreadable response (HTTP ${response.status}).`); }
-  if (!response.ok) throw new Error(`Gemini could not interpret the selected frames: ${data?.error?.message || `HTTP ${response.status}`}`);
-  const outputText = extractInteractionText(data);
-  if (!outputText) throw new Error('Gemini returned no frame interpretation.');
+  const fail=(statusCode,message)=>{const error=new Error(message);error.statusCode=statusCode;return error;};
+  let response;
+  try{
+    response = await fetchImpl('https://generativelanguage.googleapis.com/v1beta/interactions', {
+      method:'POST', headers:{ 'content-type':'application/json', 'x-goog-api-key':apiKey },
+      body:JSON.stringify({ model, store:false, generation_config:{thinking_level:'minimal',max_output_tokens:2000}, input }), signal:AbortSignal.timeout(180_000)
+    });
+  }catch(error){
+    if(error?.name==='TimeoutError'||error?.name==='AbortError')throw fail(504,'Gemini frame interpretation timed out. No automatic retry was made.');
+    throw fail(502,'Could not reach Gemini for frame interpretation. No automatic retry was made.');
+  }
+  let data,unreadable=false;
+  try{data=await response.json();}catch{unreadable=true;}
+  if(!response.ok){
+    const code=response.status, suffix=Number.isInteger(code)&&code>=100&&code<=599?' (HTTP '+code+').':'.';
+    const detail=typeof data?.error?.message==='string'?data.error.message:'';
+    // Classify provider errors without exposing private provider diagnostics, API
+    // credentials, or input. Explicit quota/permission/model errors take priority.
+    if(code===429)throw fail(429,'Gemini rate limit or quota reached'+suffix+' No automatic retry was made.');
+    if(code===401||code===403)throw fail(502,'Gemini access or configuration problem'+suffix+' No automatic retry was made.');
+    if(code===404)throw fail(502,'Gemini model unavailable'+suffix+' No automatic retry was made.');
+    if(code===503||/high demand|overloaded|capacity unavailable/i.test(detail))throw fail(503,'Gemini is temporarily busy'+suffix+' Please try again later.');
+    throw fail(502,'Gemini rejected the frame interpretation request'+suffix+' No automatic retry was made.');
+  }
+  if(unreadable)throw fail(502,'Gemini returned an unreadable frame interpretation response.');
+  const outputText=extractInteractionText(data);
+  if(!outputText)throw fail(502,'Gemini returned no frame interpretation.');
   return { model, outputText, frameCount:frames.length, createdAt:new Date().toISOString() };
 }
 
@@ -515,7 +533,7 @@ const server = http.createServer(async (req, res) => {
       const html='<blockquote class="instagram-media" data-instgrm-permalink="'+link+'" data-instgrm-version="14">'+anchor+'</blockquote>';
       const script='https://www.instagram.com/embed.js';
       res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-robots-tag':'noindex, nofollow, noarchive'});
-      return res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Platform viewer</title><link rel="stylesheet" href="/style.css?v=1.5.89"></head><body class="embed-widget-body '+embed.provider+'-widget"><div id="providerWidget">'+html+'</div><p class="hint">The provider controls embedding and playback eligibility.</p><script async defer src="'+script+'"></script></body></html>');
+      return res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Platform viewer</title><link rel="stylesheet" href="/style.css?v=1.5.90"></head><body class="embed-widget-body '+embed.provider+'-widget"><div id="providerWidget">'+html+'</div><p class="hint">The provider controls embedding and playback eligibility.</p><script async defer src="'+script+'"></script></body></html>');
     }catch(error){res.writeHead(400,{'content-type':'text/plain; charset=utf-8','cache-control':'no-store'});return res.end(error.message||'Invalid public widget.');}
   }
   if (req.method === 'POST' && url.pathname === '/api/public-embed') {
@@ -537,7 +555,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === 'GET' && url.pathname === '/api/health') {
     res.writeHead(200, { 'content-type':'application/json', 'cache-control':'no-store' });
-    return res.end(JSON.stringify({ ok:true, version:'1.5.89', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','usgs-publisher-original','usgs-streamed-original','usgs-original-playback','nasa-publisher-original','publisher-frame-rebuild','creator-social-rebuild-gated','local-frame-analysis','supplied-frame-authenticity','public-embed-player','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_API_ENABLE_ANALYSIS==='true'&&process.env.X_BEARER_TOKEN) }));
+    return res.end(JSON.stringify({ ok:true, version:'1.5.90', youtubeModel:'gemini-3.5-flash-lite', revision:/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT || '') ? process.env.RENDER_GIT_COMMIT : null, features:['direct-video-url','usgs-publisher-original','usgs-streamed-original','usgs-original-playback','nasa-publisher-original','publisher-frame-rebuild','creator-social-rebuild-gated','local-frame-analysis','supplied-frame-authenticity','public-embed-player','youtube-gemini-analysis','youtube-analysis-jobs','youtube-sampled-visual-frames','x-api-video-resolution','gemini-frame-interpretation'], geminiConfigured:Boolean(process.env.GEMINI_API_KEY), xApiConfigured:Boolean(process.env.X_API_ENABLE_ANALYSIS==='true'&&process.env.X_BEARER_TOKEN) }));
   }
   if (req.method === 'POST' && url.pathname === '/api/platform') {
     try {
