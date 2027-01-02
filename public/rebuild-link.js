@@ -1,15 +1,15 @@
-import {rebuildResources} from './rebuild-resources.js?v=1.5.99';
-import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES,PUBLISHER_REBUILD_SECONDS} from './rebuild-limits.js?v=1.5.99';
-import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.99';
-import {readWebmTimeline,compareWebmPackets} from './webm-timing.js?v=1.5.99';
-import {canonicalCommonsPage} from './commons-link.js?v=1.5.99';
-import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.99';
-import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.99';
-import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.99';
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.99';
-import {inspectRebuildLinkPrefill,rebuildLinkPath} from './rebuild-entry.js?v=1.5.99';
-import {parsePublicEmbed,parsePlayerInput} from './public-embed.js?v=1.5.99';
-import {readVerifiedCopy,verifyPublisherSha1,discardVerifiedResponse,readCommonsHeaders} from './verified-copy.js?v=1.5.99';
+import {rebuildResources} from './rebuild-resources.js?v=1.5.100';
+import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES,PUBLISHER_REBUILD_SECONDS} from './rebuild-limits.js?v=1.5.100';
+import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.100';
+import {readWebmTimeline,compareWebmPackets} from './webm-timing.js?v=1.5.100';
+import {canonicalCommonsPage} from './commons-link.js?v=1.5.100';
+import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.100';
+import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.100';
+import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.100';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.100';
+import {inspectRebuildLinkPrefill,rebuildLinkPath} from './rebuild-entry.js?v=1.5.100';
+import {parsePublicEmbed,parsePlayerInput} from './public-embed.js?v=1.5.100';
+import {readVerifiedCopy,verifyPublisherSha1,discardVerifiedResponse,readCommonsHeaders} from './verified-copy.js?v=1.5.100';
 export const LIMITS=Object.freeze({bytes:PUBLISHER_REBUILD_BYTES,socialBytes:SOCIAL_REBUILD_BYTES,output:25_000_000,seconds:PUBLISHER_REBUILD_SECONDS,socialSeconds:30,frames:1800,pixels:1920*1080});
 export const REBUILD_EXAMPLES=Object.freeze({youtube:'https://youtu.be/hPDyMO1wiPE','youtube-portrait':'https://youtu.be/jS9889YfsPs',publisher:'https://www.usgs.gov/media/videos/sf-bay-delta-shoreline'});
 export function rebuildExample(search){

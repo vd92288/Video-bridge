@@ -1,5 +1,5 @@
-import {canonicalCommonsPage} from './commons-link.js?v=1.5.99';
-import {readVerifiedCopy,verifyPublisherSha1,readCommonsHeaders} from './verified-copy.js?v=1.5.99';
+import {canonicalCommonsPage} from './commons-link.js?v=1.5.100';
+import {readVerifiedCopy,verifyPublisherSha1,readCommonsHeaders} from './verified-copy.js?v=1.5.100';
 export {verifyPublisherSha1};
 if(typeof document!=='undefined'&&document.getElementById('commonsLoad')){
  const $=id=>document.getElementById(id);

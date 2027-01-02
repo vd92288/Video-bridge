@@ -1,8 +1,8 @@
 // A local handoff, never a claim of download readiness and never a provider call.
-import {parsePlayerInput} from './public-embed.js?v=1.5.99';
-import {canonicalPublisherPage} from './usgs-link.js?v=1.5.99';
-import {canonicalCommonsPage} from './commons-link.js?v=1.5.99';
-import {approvedOriginalDestination,ORIGINALS} from './frame-core.js?v=1.5.99';
+import {parsePlayerInput} from './public-embed.js?v=1.5.100';
+import {canonicalPublisherPage} from './usgs-link.js?v=1.5.100';
+import {canonicalCommonsPage} from './commons-link.js?v=1.5.100';
+import {approvedOriginalDestination,ORIGINALS} from './frame-core.js?v=1.5.100';
 const allowed=new Set(['youtube','facebook','tiktok','x']);
 export function canonicalRebuildInput(raw){
  if(typeof raw!=='string'||raw.length>2048)return null;

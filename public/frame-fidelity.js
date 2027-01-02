@@ -12,18 +12,28 @@ export function compactFrame(rgba){
 }
 export function compareFrame(expected,actual){
  if(!(expected instanceof Uint8Array)||!(actual instanceof Uint8Array)||expected.length!==pixels*channels||actual.length!==expected.length)throw Error('Invalid frame comparison data.');
- let total=0,peak=0;
- for(let y=0;y<FIDELITY_SIDE;y+=FIDELITY_TILE){
-  for(let x=0;x<FIDELITY_SIDE;x+=FIDELITY_TILE){
-   let tile=0;
-   for(let row=y;row<y+FIDELITY_TILE;row++){
-    let start=(row*FIDELITY_SIDE+x)*channels;
-    for(let i=start;i<start+FIDELITY_TILE*channels;i++)tile+=Math.abs(expected[i]-actual[i]);
-   }
-   total+=tile;peak=Math.max(peak,tile/(FIDELITY_TILE**2*channels));
+ // An integral image of absolute RGB error allows every overlapping 8x8
+ // region to be checked. Fixed, nonoverlapping tiles diluted a localized
+ // error across tile borders. Keep the same 48x48 retained frame signature;
+ // this temporary table is only 49x49 32-bit integers per comparison.
+ const stride=FIDELITY_SIDE+1,integral=new Uint32Array(stride*stride);
+ for(let y=1;y<=FIDELITY_SIDE;y++){
+  let row=0;
+  for(let x=1;x<=FIDELITY_SIDE;x++){
+   const i=((y-1)*FIDELITY_SIDE+x-1)*channels;
+   row+=Math.abs(expected[i]-actual[i])+Math.abs(expected[i+1]-actual[i+1])+Math.abs(expected[i+2]-actual[i+2]);
+   integral[y*stride+x]=integral[(y-1)*stride+x]+row;
   }
  }
- const mean=total/expected.length;
+ let peak=0;
+ for(let y=0;y<=FIDELITY_SIDE-FIDELITY_TILE;y++){
+  for(let x=0;x<=FIDELITY_SIDE-FIDELITY_TILE;x++){
+   const bottom=y+FIDELITY_TILE,right=x+FIDELITY_TILE;
+   const sum=integral[bottom*stride+right]-integral[y*stride+right]-integral[bottom*stride+x]+integral[y*stride+x];
+   peak=Math.max(peak,sum/(FIDELITY_TILE**2*channels));
+  }
+ }
+ const mean=integral[integral.length-1]/expected.length;
  if(mean>FIDELITY_LIMITS.mean||peak>FIDELITY_LIMITS.tile)throw Error('A rebuilt frame differs too much in the visual comparison. No download created.');
  return {mean,peak};
 }
