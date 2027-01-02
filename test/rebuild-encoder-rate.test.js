@@ -1,0 +1,10 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {sourceRatePlan,validateEncodedOutput,enforceOutputBudget,LIMITS} from '../public/rebuild-link.js';
+const cfr=(rate,n)=>Array.from({length:n},(_,i)=>({time:i/rate,duration:1/rate}));
+test('60fps publisher source uses 60fps capability and track metadata, no guessed 30fps',()=>{const plan=sourceRatePlan(cfr(60,1167),1167/60);assert.deepEqual(plan,{capabilityRate:60,trackRate:60});});
+test('fractional NTSC rates preserve exact rational cadence',()=>{for(const rate of [24000/1001,30000/1001,60000/1001]){const p=sourceRatePlan(cfr(rate,120),120/rate);assert.ok(Math.abs(p.trackRate-rate)<1e-10);assert.equal(p.trackRate,p.capabilityRate);}});
+test('variable frame durations never get a snapping track hint',()=>{const p=sourceRatePlan([{time:0,duration:.025},{time:.025,duration:.075}],.1);assert.equal(p.trackRate,null);assert.equal(p.capabilityRate,20);});
+test('nominal constant rate with a small nonconstant timestamp remains explicit',()=>{const p=cfr(30,30);p[10].time+=.000001;assert.equal(sourceRatePlan(p,1).trackRate,null);});
+test('empty or invalid source timing cannot configure a codec',()=>{for(const [packets,end] of [[[],1],[cfr(30,1),0],[cfr(30,1),Infinity]])assert.throws(()=>sourceRatePlan(packets,end),/Invalid source frame rate/);});
+test('encoded missing or extra frame count fails separately with observed counts',()=>{for(const n of [1166,1168])assert.throws(()=>validateEncodedOutput({byteLength:10_000_000},n,1167),new RegExp('Encoder produced '+n+' of 1167'));});
+test('output size failure is precise; cap still enforced',()=>{assert.throws(()=>validateEncodedOutput({byteLength:26_250_000},1167,1167),/26.25 MB, exceeding the 25 MB/);assert.doesNotThrow(()=>validateEncodedOutput({byteLength:LIMITS.output},1167,1167));assert.throws(()=>validateEncodedOutput(null,0,1),/created no video/);});
+test('encoded data budget stops before a huge file can continue to grow',()=>{assert.doesNotThrow(()=>enforceOutputBudget(LIMITS.output));assert.throws(()=>enforceOutputBudget(LIMITS.output+1),/Encoded frames exceeded the 25 MB/);});
