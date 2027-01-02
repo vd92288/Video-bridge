@@ -1,6 +1,6 @@
 # Verified YouTube counterpart reconstruction checkpoint — 2027-01-01 (ET)
 
-**Status: all automated checks passed for the reviewed, silent publisher counterpart pilot.** This is an isolated trial, not a production release, unrestricted YouTube download support, or a Samsung Galaxy Fold 4 device certification.
+**Status: the reviewed, silent publisher counterpart pilot passed a full run, but repeat testing exposed an intermittent upstream source refusal. Do not treat the pilot as a generally available release.** This is an isolated trial, not a production release, unrestricted YouTube download support, or a Samsung Galaxy Fold 4 device certification.
 
 ## Verification record
 
@@ -15,6 +15,12 @@ Runtime commit: `090f4b51f9cc3dae04c8d15a98fceb465a984d55`. [GitHub Actions run 
 Browser tests ran in mobile-emulated Chromium. Each exported file had a different container byte sequence, preserved the decoded frame count and dimensions, was independently re-decoded, and passed the per-frame visual guard. Actual source/output timing and full-resolution SSIM were checked independently. Unsupported IDs did not offer a download. The separate NASA creator-registration smoke case also passed (266 frames, SSIM 0.978693).
 
 The **offline** verifier uses local, explicitly authorized silent MP4 test inputs and an independently created H.264 lossless encode. The decoded YUV420P frame SHA-256 hashes, presentation times and durations matched for all 1,487 real catalog frames (zero timing difference); output container hashes differed. The generated 108-frame synthetic test and rejection tests also passed. Lossless proofs are temporary test files, not the browser exports: the desktop H.264 High 4:4:4 Predictive profile has not been tested on the Fold 4, and the portrait proof exceeds the browser's 25 MB output cap.
+
+## Repeat-run finding
+
+[Run 53224093308](https://github.com/vd92288/Video-bridge/actions/runs/53224093308) repeated the successful offline lossless and publisher metadata diagnostics, and passed 279 Node regressions. The landscape browser case again passed (317 frames, SSIM 0.970626, exact offline frame and timing proof). The square and Shorts cases returned HTTP 412 on the first conditional metadata request. They correctly produced no export. This proves an intermittent publisher-side availability/version negotiation issue, not a pixel-verification failure.
+
+The follow-up change adds a metadata-only HEAD check of the exact reviewed strong ETag, Last-Modified, type, and byte length, using one validated DNS resolution for the same source throughout each verification. It retains If-Match on every media request and refuses any non-successful or changed response. It does not retry, weaken, or bypass a failed precondition. Local regression suite: 280/280 after adding explicit HEAD mismatch and HTTP 412 refusal checks. Await the follow-up run before certifying availability.
 
 ## Release scope / fail-closed contract
 

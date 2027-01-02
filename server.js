@@ -384,7 +384,7 @@ export async function validatePublicUrl(raw) {
   return { url: u, records };
 }
 
-function pinnedRequest(url, records, range, signal, ifMatch=null, userAgent=null) {
+function pinnedRequest(url, records, range, signal, ifMatch=null, userAgent=null, method='GET') {
   return new Promise((resolve, reject) => {
     const transport = url.protocol === 'https:' ? https : http;
     const chosen = records[0];
@@ -394,7 +394,7 @@ function pinnedRequest(url, records, range, signal, ifMatch=null, userAgent=null
     };
     if (signal?.aborted) return reject(new Error('Client disconnected.'));
     const req = transport.request(url, {
-      method: 'GET',
+      method,
       headers: { 'user-agent': userAgent||'VideoBridge/1.1 (+link-based video review)', 'accept-encoding':'identity', ...(range ? { range } : {}), ...(ifMatch?{'if-match':ifMatch}:{}) },
       lookup: pinnedLookup,
       servername: net.isIP(url.hostname) ? undefined : url.hostname,
@@ -589,9 +589,13 @@ const server = http.createServer(async (req, res) => {
       socialRebuildActive=true;ownsSlot=true;controller=new AbortController();
       timer=setTimeout(()=>controller.abort(),75000);
       res.on('close',()=>{if(!res.writableEnded)controller.abort();});
-      const request=async(raw,range,tag,signal)=>{
-        const {url:upstream,records}=await validatePublicUrl(raw);
-        return pinnedRequest(upstream,records,range,signal,tag);
+      // Resolve and validate each approved source once for this verification.
+      // Preserve the same DNS pin from HEAD through the conditional transfer.
+      const verifiedHosts=new Map();
+      const request=async(raw,range,tag,signal,method='GET')=>{
+        if(!verifiedHosts.has(raw))verifiedHosts.set(raw,await validatePublicUrl(raw));
+        const {url:upstream,records}=verifiedHosts.get(raw);
+        return pinnedRequest(upstream,records,range,signal,tag,null,method);
       };
       const copy=await fetchCreatorRebuild(post,process.env,request,controller.signal,publisherVideoError);
       if(controller.signal.aborted||res.destroyed)return;

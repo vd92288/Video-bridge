@@ -15,11 +15,11 @@ const moov=box('moov',track('vide'));const bytes=Buffer.concat([box('ftyp',Buffe
 const sha=createHash('sha256').update(bytes).digest('hex');
 function mock(overrides={}){
  const requests=[];
- const request=async(url,range,etag)=>{
-  requests.push({url,range,etag});if(url===page){const r=Readable.from([Buffer.from(overrides.html??html())]);r.statusCode=200;r.headers={'content-type':'text/html'};return r;}
+ const request=async(url,range,etag,signal,method='GET')=>{
+  requests.push({url,range,etag,method});if(url===page){const r=Readable.from([Buffer.from(overrides.html??html())]);r.statusCode=200;r.headers={'content-type':'text/html'};return r;}
   assert.equal(url,source);let b=bytes,statusCode=200,headers={'content-type':'video/mp4','content-length':String(bytes.length),etag:'"stable"'};
   if(range){const m=/bytes=(\d+)-(\d+)/.exec(range),a=+m[1],z=+m[2];b=bytes.subarray(a,z+1);statusCode=206;headers={'content-type':'video/mp4',etag:'"stable"','content-range':`bytes ${a}-${z}/${overrides.total??bytes.length}`};}
-  if(overrides.mutate)({b,statusCode,headers}=overrides.mutate({b,statusCode,headers,range,etag,requests}));
+  if(overrides.mutate)({b,statusCode,headers}=overrides.mutate({b,statusCode,headers,range,etag,requests,method}));
   const r=Readable.from([b]);r.statusCode=statusCode;r.headers=headers;return r;
  };
  return {requests,request};
@@ -310,9 +310,22 @@ test('long reviewed file has bounded playback time, ordinary sources unchanged',
 
 test('only a hash-pinned reviewed counterpart can tolerate omitted ETag with exact pinned Last-Modified and size',async()=>{
  const modified='Fri, 15 Aug 2025 04:33:34 GMT',identity={source,page,kind:'publisher-counterpart',expectedBytes:bytes.length,expectedTag:'"stable"',expectedModified:modified,sha256:sha};
- const omit=x=>{const headers={...x.headers,'last-modified':modified};delete headers.etag;return {...x,headers};};
- const m=mock({mutate:omit});const info=await inspectSilentMp4Identity(identity,m.request,null,err);const copy=await fetchVerifiedSilentMp4(info,m.request,null,err);assert.equal(copy.sha256,sha);assert.ok(m.requests.every(x=>x.etag==='"stable"'));
- for(const bad of [{...identity,kind:'registered'},{...identity,expectedModified:'Thu, 14 Aug 2025 04:33:34 GMT'}]){const x=mock({mutate:omit});await assert.rejects(inspectSilentMp4Identity(bad,x.request,null,err),/version/);assert.ok(x.requests.every(r=>r.range));}
+ const omit=x=>{const headers={...x.headers,'last-modified':modified};if(x.method!=='HEAD')delete headers.etag;return {...x,headers};};
+ const m=mock({mutate:omit});const info=await inspectSilentMp4Identity(identity,m.request,null,err);const copy=await fetchVerifiedSilentMp4(info,m.request,null,err);assert.equal(copy.sha256,sha);assert.equal(m.requests[0].method,'HEAD');assert.ok(m.requests.slice(1).every(x=>x.etag==='"stable"'));
+ for(const bad of [{...identity,kind:'registered'},{...identity,expectedModified:'Thu, 14 Aug 2025 04:33:34 GMT'}]){const x=mock({mutate:omit});await assert.rejects(inspectSilentMp4Identity(bad,x.request,null,err),/version/);assert.ok(x.requests.every(r=>r.range||r.method==='HEAD'));}
  const changed=mock({mutate:x=>({...x,headers:{...x.headers,etag:'"wrong"','last-modified':modified}})});await assert.rejects(inspectSilentMp4Identity(identity,changed.request,null,err),/version/);
  const wrong={...identity,sha256:'0'.repeat(64)},y=mock({mutate:omit});const wi=await inspectSilentMp4Identity(wrong,y.request,null,err);await assert.rejects(fetchVerifiedSilentMp4(wi,y.request,null,err),/checksum changed/);
+});
+
+test('catalog HEAD checks reviewed identity before first conditional read and a 412 is never retried',async()=>{
+ const modified='Fri, 15 Aug 2025 04:33:34 GMT',identity={source,page,kind:'publisher-counterpart',expectedBytes:bytes.length,expectedTag:'"stable"',expectedModified:modified,sha256:sha};
+ const good=x=>({...x,headers:{...x.headers,'last-modified':modified}});
+ const wrong=mock({mutate:x=>({...good(x),headers:{...good(x).headers,etag:'"wrong"'}})});
+ await assert.rejects(inspectSilentMp4Identity(identity,wrong.request,null,err),/HEAD version/);
+ assert.equal(wrong.requests.length,1);assert.equal(wrong.requests[0].method,'HEAD');
+ const refused=mock({mutate:x=>({...good(x),statusCode:x.range?412:x.statusCode})});
+ await assert.rejects(inspectSilentMp4Identity(identity,refused.request,null,err),/412/);
+ assert.deepEqual(refused.requests.map(({range,etag,method})=>({range,etag,method})),[
+  {range:null,etag:null,method:'HEAD'},{range:'bytes=0-15',etag:'"stable"',method:'GET'}
+ ]);
 });

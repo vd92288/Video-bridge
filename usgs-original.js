@@ -228,6 +228,18 @@ export async function inspectSilentMp4Identity(identity,request,signal,onError,m
   return r;
  };
  const pinned=pinnedCounterpart(identity);let total=null,etag=pinned?identity.expectedTag:null;
+ if(pinned){
+  // HEAD contains no media body. Independently confirm the reviewed strong
+  // ETag and length before the first conditional GET. Never reset the pin
+  // or retry on a refusal; all ranges and the full transfer keep If-Match.
+  if(signal?.aborted)throw Error('Copy cancelled.');
+  const head=await request(source,null,null,signal,'HEAD');
+  const status=head.statusCode,headers=head.headers;head.destroy();
+  if(status!==200){const error=onError(status,headers['retry-after']);error.message+=' Publisher HEAD version check.';throw error;}
+  if(!identityEncoding({headers})||headers.etag!==identity.expectedTag||headers['last-modified']!==identity.expectedModified||Number(headers['content-length'])!==identity.expectedBytes||String(headers['content-type']||'').split(';')[0].toLowerCase()!=='video/mp4'){
+   throw Error('Reviewed publisher HEAD version or length changed. No export created.');
+  }
+ }
  const range=async(start,end)=>{
   const r=await get(source,'bytes='+start+'-'+end,etag);
   const match=/^bytes (\d+)-(\d+)\/(\d+)$/.exec(r.headers['content-range']||'');
