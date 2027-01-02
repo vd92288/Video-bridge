@@ -1,15 +1,15 @@
-import {rebuildResources} from './rebuild-resources.js?v=1.5.98';
-import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES,PUBLISHER_REBUILD_SECONDS} from './rebuild-limits.js?v=1.5.98';
-import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.98';
-import {readWebmTimeline,compareWebmPackets} from './webm-timing.js?v=1.5.98';
-import {canonicalCommonsPage} from './commons-link.js?v=1.5.98';
-import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.98';
-import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.98';
-import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.98';
-import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.98';
-import {inspectRebuildLinkPrefill,rebuildLinkPath} from './rebuild-entry.js?v=1.5.98';
-import {parsePublicEmbed,parsePlayerInput} from './public-embed.js?v=1.5.98';
-import {readVerifiedCopy,verifyPublisherSha1} from './verified-copy.js?v=1.5.98';
+import {rebuildResources} from './rebuild-resources.js?v=1.5.99';
+import {PUBLISHER_REBUILD_BYTES,SOCIAL_REBUILD_BYTES,PUBLISHER_REBUILD_SECONDS} from './rebuild-limits.js?v=1.5.99';
+import {readMovieTimeline,validatePresentation} from './presentation-timing.js?v=1.5.99';
+import {readWebmTimeline,compareWebmPackets} from './webm-timing.js?v=1.5.99';
+import {canonicalCommonsPage} from './commons-link.js?v=1.5.99';
+import {frameSampler,compareFrame} from './frame-fidelity.js?v=1.5.99';
+import {publisherSocialAlias} from './publisher-social-alias.js?v=1.5.99';
+import {ORIGINALS,approvedOriginalDestination,fetchOriginalBounded} from './frame-core.js?v=1.5.99';
+import {canonicalPublisherPage,canonicalNasaPage} from './usgs-link.js?v=1.5.99';
+import {inspectRebuildLinkPrefill,rebuildLinkPath} from './rebuild-entry.js?v=1.5.99';
+import {parsePublicEmbed,parsePlayerInput} from './public-embed.js?v=1.5.99';
+import {readVerifiedCopy,verifyPublisherSha1,discardVerifiedResponse,readCommonsHeaders} from './verified-copy.js?v=1.5.99';
 export const LIMITS=Object.freeze({bytes:PUBLISHER_REBUILD_BYTES,socialBytes:SOCIAL_REBUILD_BYTES,output:25_000_000,seconds:PUBLISHER_REBUILD_SECONDS,socialSeconds:30,frames:1800,pixels:1920*1080});
 export const REBUILD_EXAMPLES=Object.freeze({youtube:'https://youtu.be/hPDyMO1wiPE','youtube-portrait':'https://youtu.be/jS9889YfsPs',publisher:'https://www.usgs.gov/media/videos/sf-bay-delta-shoreline'});
 export function rebuildExample(search){
@@ -117,9 +117,8 @@ export async function fetchRebuildSource(raw,signal,variant='',info=null){
   if(variant||info?.commons!==true||info.kind!=='commons-verified')throw Error('Commons source was not selected for verification.');
   const response=await fetch('/api/commons-original?'+new URLSearchParams({source:source.commons}),{signal,cache:'no-store'});
   if(!response.ok){let message='Commons source could not be verified.';try{message=(await response.json()).error||message;}catch{}throw Error(message);}
-  const credit=response.headers.get('x-video-credit'),license=response.headers.get('x-video-license');
-  if(!credit||credit.length>120||license!=='CC0 1.0')throw Error('Commons creator credit or permission not verified.');
-  const copy=await readVerifiedCopy(response,'video/webm');await verifyPublisherSha1(copy.bytes,response.headers.get('x-publisher-sha1'));
+  const {credit,sha1}=await readCommonsHeaders(response);
+  const copy=await readVerifiedCopy(response,'video/webm');await verifyPublisherSha1(copy.bytes,sha1);
   return {...copy,label:source.label,kind:'commons-verified',publisher:{title:source.commons.split(':').at(-1).replace(/_/g,' '),credit,page:source.commons,policy:'https://creativecommons.org/publicdomain/zero/1.0/'}};
  }
  if(source.social){
@@ -127,11 +126,11 @@ export async function fetchRebuildSource(raw,signal,variant='',info=null){
   const resp=await fetch('/api/social-rebuild-source',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:source.social.sourceUrl,...(info.version?{version:info.version}:{})}),signal,cache:'no-store'});
   if(!resp.ok){let reason='Creator source unavailable.';try{reason=(await resp.json()).error||reason;}catch{}throw Error(reason);}
   const kind=resp.headers.get('x-video-source-kind');
-  if(kind!==info.kind){await resp.body?.cancel().catch(()=>{});throw Error('Creator source provenance changed. No video created.');}
-  if(resp.headers.get('x-video-version')!==(info.version??null)){await resp.body?.cancel().catch(()=>{});throw Error('Creator source version changed. No video created.');}
+  if(kind!==info.kind){await discardVerifiedResponse(resp);throw Error('Creator source provenance changed. No video created.');}
+  if(resp.headers.get('x-video-version')!==(info.version??null)){await discardVerifiedResponse(resp);throw Error('Creator source version changed. No video created.');}
   const publisher=kind==='publisher-parallel'?publisherSocialAlias(source.social):null;
-  if(kind==='publisher-parallel'&&!publisher)throw Error('Publisher association is not verified.');
-  const copy=await readVerifiedCopy(resp);
+  if(kind==='publisher-parallel'&&!publisher){await discardVerifiedResponse(resp);throw Error('Publisher association is not verified.');}
+  const copy=await readVerifiedCopy(resp,'video/mp4',LIMITS.socialBytes,publisher?{size:publisher.expectedBytes,sha:publisher.sha256}:{});
   if(publisher&&(copy.sha!==publisher.sha256||copy.bytes.length!==publisher.expectedBytes))throw Error('Reviewed publisher source changed.');
   return {...copy,label:source.label,kind,publisher};
  }
@@ -142,8 +141,8 @@ export async function fetchRebuildSource(raw,signal,variant='',info=null){
  const params=new URLSearchParams({source:source.page,version:info.version,...(variant?{variant}:{})});
  const resp=await fetch('/api/publisher-rebuild-source?'+params,{signal,cache:'no-store'});
  if(!resp.ok){let error='Publisher file is not eligible for reconstruction.';try{error=(await resp.json()).error||error;}catch{}throw Error(error);}
- if(resp.headers.get('x-video-version')!==info.version)throw Error('Publisher version changed. No video created.');
- return {...await readVerifiedCopy(resp,'video/mp4',LIMITS.bytes),label:source.label};
+ if(resp.headers.get('x-video-version')!==info.version){await discardVerifiedResponse(resp);throw Error('Publisher version changed. No video created.');}
+ return {...await readVerifiedCopy(resp,'video/mp4',LIMITS.bytes,{size:info.size}),label:source.label};
 }
 // Do not start a full media transfer until the browser has loaded its local
 // conversion engine. A failed engine load must not leave a download running.

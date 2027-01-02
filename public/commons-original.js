@@ -1,5 +1,5 @@
-import {canonicalCommonsPage} from './commons-link.js?v=1.5.98';
-import {readVerifiedCopy,verifyPublisherSha1} from './verified-copy.js?v=1.5.98';
+import {canonicalCommonsPage} from './commons-link.js?v=1.5.99';
+import {readVerifiedCopy,verifyPublisherSha1,readCommonsHeaders} from './verified-copy.js?v=1.5.99';
 export {verifyPublisherSha1};
 if(typeof document!=='undefined'&&document.getElementById('commonsLoad')){
  const $=id=>document.getElementById(id);
@@ -25,9 +25,9 @@ if(typeof document!=='undefined'&&document.getElementById('commonsLoad')){
   try{
    const r=await fetch('/api/commons-original?'+new URLSearchParams({source:page}),{signal:abort.signal,cache:'no-store'});
    if(!r.ok){let error='Commons source could not be verified.';try{error=(await r.json()).error||error;}catch{}throw Error(error);}
-   const {bytes,sha}=await readVerifiedCopy(r,'video/webm'),hash=await verifyPublisherSha1(bytes,r.headers.get('x-publisher-sha1'));
+   const {credit:creator,sha1}=await readCommonsHeaders(r);
+   const {bytes,sha}=await readVerifiedCopy(r,'video/webm'),hash=await verifyPublisherSha1(bytes,sha1);
    if(token!==generation||abort.signal.aborted)return;
-   const creator=r.headers.get('x-video-credit'),license=r.headers.get('x-video-license');if(!creator||license!=='CC0 1.0')throw Error('Publisher credit not verified.');
    objectUrl=URL.createObjectURL(new Blob([bytes],{type:'video/webm'}));
    save.href=objectUrl;save.download=page.slice(page.lastIndexOf(':')+1);save.hidden=false;watch.disabled=false;wrap.hidden=false;
    credit.textContent='Creator: '+creator+' · CC0 1.0 public-domain dedication · Wikimedia Commons';
