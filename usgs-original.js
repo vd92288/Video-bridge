@@ -219,7 +219,8 @@ export async function inspectSilentMp4Identity(identity,request,signal,onError,m
   const match=/^bytes (\d+)-(\d+)\/(\d+)$/.exec(r.headers['content-range']||'');
   const tag=r.headers.etag;
   if(!identityEncoding(r)||!match||Number(match[1])!==start||Number(match[2])!==end||!/^"[^"\r\n]{1,100}"$/.test(tag||'')||(etag&&tag!==etag)||String(r.headers['content-type']||'').split(';')[0].toLowerCase()!=='video/mp4'){
-   r.destroy();throw Error('Publisher could not verify one unchanged MP4 version.');
+   const reason=!identityEncoding(r)?'unexpected encoding':!match||Number(match[1])!==start||Number(match[2])!==end?'response range mismatch':!/^\"[^\"\\r\\n]{1,100}\"$/.test(tag||'')?'missing strong version tag':etag&&tag!==etag?'version tag changed':'unexpected media type';
+   r.destroy();throw Error('Publisher could not verify one unchanged MP4 version ('+reason+').');
   }
   const n=Number(match[3]);if(!Number.isSafeInteger(n)||n>max||n<24||(total!==null&&n!==total)){r.destroy();throw Error('Publisher file exceeds the '+(max/1_000_000)+' MB copy limit or changed.');}
   if((identity.expectedTag&&tag!==identity.expectedTag)||(identity.expectedBytes&&n!==identity.expectedBytes)){r.destroy();throw Error('Reviewed publisher source changed; new review required.');}

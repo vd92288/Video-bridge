@@ -25,11 +25,13 @@ def inspect(path):
 
 with tempfile.TemporaryDirectory() as directory, sync_playwright() as p:
     browser=p.chromium.launch(headless=True)
+    failures=[]
     for i,(video_id,entry) in enumerate(CATALOG.items()):
         url = ['https://www.youtube.com/watch?v='+video_id, 'https://youtu.be/'+video_id, 'https://www.youtube.com/shorts/'+video_id][i]
         # Fresh local process for each independent check to respect production
         # rate limits; no env-provided registry, token or API budget is inherited.
         server=subprocess.Popen(['node','server.js'],env={**ENV,'PORT':'8744'})
+        page=None
         try:
             for _ in range(30):
                 try:
@@ -76,7 +78,11 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as p:
             expect(page.locator('#linkRebuildStatus')).to_contain_text('not an authorized downloadable source')
             assert page.locator('#linkRebuildSave').is_hidden()
             assert page.locator('#linkRebuildWatch').is_visible()
-            page.close()
+        except Exception as e:
+            failures.append((video_id,str(e)))
+            print('FAILED',video_id,str(e),flush=True)
         finally:
+            if page:page.close()
             server.terminate();server.wait(timeout=10)
     browser.close()
+    if failures:raise RuntimeError('One or more independent reconstructions failed: '+repr(failures))
