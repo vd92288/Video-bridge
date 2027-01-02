@@ -175,7 +175,7 @@ if(typeof document!=='undefined'&&document.getElementById('linkRebuildForm')){
  let active=null,objectUrl=null;
  const fallback=$('linkRebuildFallback'),watch=$('linkRebuildWatch'),credit=$('linkRebuildCredit'),referenceBox=$('linkRebuildReferenceBox'),reference=$('linkRebuildReference');
  const prefill=new URLSearchParams(location.search).getAll('url');if(prefill.length===1){try{const p=parsePublicEmbed(prefill[0]);if(p.provider==='youtube')field.value=p.sourceUrl;}catch{}}
- function clear(){preview.pause();preview.removeAttribute('src');preview.load();if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;save.removeAttribute('href');wrap.hidden=true;fallback.hidden=true;watch.removeAttribute('href');credit.hidden=true;referenceBox.hidden=true;reference.removeAttribute('href');}
+ function clear(){preview.pause();preview.removeAttribute('src');preview.load();if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;save.removeAttribute('href');save.hidden=true;wrap.hidden=true;fallback.hidden=true;watch.removeAttribute('href');credit.hidden=true;referenceBox.hidden=true;reference.removeAttribute('href');}
  field.addEventListener('input',()=>{clear();choiceBox.hidden=true;choice.replaceChildren(new Option('Select publisher version',''));});
  choice.addEventListener('change',clear);
  cancel.addEventListener('click',()=>active?.abort());
@@ -183,7 +183,7 @@ if(typeof document!=='undefined'&&document.getElementById('linkRebuildForm')){
   event.preventDefault();if(active)return;clear();const controller=new AbortController();active=controller;start.disabled=true;field.disabled=true;choice.disabled=true;cancel.hidden=false;status.className='status';status.textContent='Verifying authorized source…';const timer=setTimeout(()=>controller.abort(),180000);
   try{
    const raw=field.value,variant=choice.value;const info=await inspectRebuildSource(raw,controller.signal,variant);
-   if(info.choices){choice.replaceChildren(new Option('Select publisher version',''),...info.choices.map(c=>new Option(c.label,c.id)));choiceBox.hidden=false;status.textContent='Choose a publisher rendition and press Rebuild video again.';return;}
+   if(info.choices){choice.replaceChildren(new Option('Select publisher version',''),...info.choices.map(c=>new Option(c.label,c.id)));choiceBox.hidden=false;status.textContent='Choose a publisher rendition and press Recreate video again.';return;}
    const [{bytes,kind,counterpart},lib]=await Promise.all([fetchRebuildSource(raw,controller.signal,variant),import('/mediabunny-1.66.8.js')]);if(info.social&&kind!==info.kind)throw Error('Creator source provenance changed during verification.');if(!info.social&&bytes.length!==info.size)throw Error('Publisher source length changed during verification.');
    const result=await rebuildBytes(bytes,lib,canvas,controller.signal,message=>{status.textContent=message;});
    if(controller.signal.aborted)throw Error('Rebuild cancelled.');
@@ -191,10 +191,11 @@ if(typeof document!=='undefined'&&document.getElementById('linkRebuildForm')){
    objectUrl=URL.createObjectURL(result.blob);preview.src=objectUrl;save.href=objectUrl;save.download='VideoBridge-rebuilt.'+(result.blob.type==='video/mp4'?'mp4':'webm');
    $('linkRebuildDetails').textContent=result.frames+' frames · '+result.width+' × '+result.height+' · '+result.duration.toFixed(2)+' seconds · '+(result.blob.size/1e6).toFixed(2)+' MB · '+result.codec.toUpperCase()+' · silent · every frame passed visual guard'+(kind==='publisher-counterpart'?' · independently hosted publisher counterpart; visual match to YouTube playback not independently verified':kind==='registered'?' · creator-registered original; visual match to embed not independently verified':kind==='official'?' · creator-authorized platform source':'');
    if(counterpart){credit.textContent=counterpart.title+' · Credit: '+counterpart.credit;credit.hidden=false;reference.href=counterpart.reference;referenceBox.hidden=false;}
-   wrap.hidden=false;status.className='status good';status.textContent='New video verified. Preview or download it below.';
+   save.hidden=false;wrap.hidden=false;status.className='status good';status.textContent='Verified. Your recreated video is ready to download.';
   }catch(e){clear();status.className='status error';status.textContent=controller.signal.aborted?'Rebuild cancelled or timed out.':e.message||'Rebuild failed.';
    if(!controller.signal.aborted){try{const p=parsePublicEmbed(field.value);if(p.provider==='youtube'){watch.href=playerSharePath(p.sourceUrl);fallback.hidden=false;}}catch{}}}
   finally{clearTimeout(timer);active=null;start.disabled=false;field.disabled=false;choice.disabled=false;cancel.hidden=true;}
  });
  addEventListener('pagehide',()=>{active?.abort();clear();});
 }
+

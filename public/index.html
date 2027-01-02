@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0b1220"><meta name="description" content="Review public video links and inspect important moments without screen recording.">
-  <link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="/style.css?v=1.5.77">
+  <link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="/style.css?v=1.5.77"><link rel="stylesheet" href="/rebuild-download.css?v=1">
   <title>Video Bridge — Link-first video review</title>
 </head>
 <body>
@@ -12,8 +12,9 @@
   <section class="hero watch-hero"><p class="eyebrow">VIDEO BRIDGE · PLAYBACK FIRST</p><h1>Watch public links.</h1><p class="sub">Paste a video link from YouTube, Facebook, Instagram, TikTok or X. Watch here when the platform allows public playback. Known publisher test links can also be opened without rebuilding.</p></section>
   <section class="panel watch-entry" aria-label="Watch public video">
     <form data-watch-entry action="/public-player.html"><label for="watchUrl">PUBLIC VIDEO OR POST URL</label><div class="urlrow"><input id="watchUrl" type="url" inputmode="url" required autocomplete="url" placeholder="Paste a video link"><button type="submit">Watch video →</button></div><p class="status error" role="status" data-watch-status hidden></p></form>
+    <a class="branch-action rebuild-home-action" href="/rebuild-link.html">Recreate &amp; download a video</a>
     <p class="hint">No automatic playback or AI request. Review the link, then press Load in the player. Private or login-only posts may not work.</p>
-    <p><a class="window-source-link" href="/detector.html">AI visual screening</a> · <a class="window-source-link" href="/playback-checklist.html">Try the playback tests</a> · <a class="window-source-link" href="/original-player.html">Watch authorized test videos</a> · <a class="window-source-link" href="/rebuild-link.html">Rebuild &amp; download a video</a></p>
+    <p><a class="window-source-link" href="/detector.html">AI visual screening</a> · <a class="window-source-link" href="/playback-checklist.html">Try the playback tests</a> · <a class="window-source-link" href="/original-player.html">Watch authorized test videos</a></p>
   </section>
   <section class="panel analysis-workspace" aria-label="Video link workspace">
     <p class="eyebrow">SEPARATE ANALYSIS WORKSPACE</p><h2>Look closer when you want</h2><p class="hint">Analysis uses a different link field and may use Gemini. It is not needed to watch a public video.</p>
@@ -66,3 +67,4 @@
 <script type="module" src="/watch-entry.js?v=1.5.77"></script>
 <script type="module" src="/app.js?v=1.5.77"></script>
 </body></html>
+
